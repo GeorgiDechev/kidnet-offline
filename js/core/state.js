@@ -24,6 +24,16 @@ import {
 } from './daily_mission.js';
 import { WARNING_THRESHOLD_SEC } from './screen_timer.js';
 import { DEFAULT_AGE_PROFILE, isValidAgeProfile, normalizeAgeProfile } from './age_filter.js';
+import {
+  DEFAULT_PINNED_ACTIVITIES,
+  normalizePinnedActivities,
+} from './kid_home.js';
+import {
+  createDefaultScaffoldingMastery,
+  sanitizeScaffoldingMastery,
+  updateModuleMastery,
+  isScaffoldModuleId,
+} from './scaffolding.js';
 import { playCelebration } from './sfx.js';
 
 const STORAGE_KEY = 'kidnet_state_v1';
@@ -194,10 +204,14 @@ async function createDefaultState() {
     ttsEnabled: true,
     sfxEnabled: true,
     ageProfile: DEFAULT_AGE_PROFILE,
+    kidSimpleHome: false,
+    kidHomeLockNav: false,
+    pinnedActivities: [...DEFAULT_PINNED_ACTIVITIES],
     pin: await createPinRecord(DEFAULT_PIN_PLAINTEXT, true),
     rewards: createDefaultRewards(),
     dailyMission: createDailyMissionState(todayKey, 0, DEFAULT_AGE_PROFILE),
     activityStats: createDefaultActivityStats(),
+    scaffoldingMastery: createDefaultScaffoldingMastery(),
   };
 }
 
@@ -424,11 +438,19 @@ export function getState() {
   for (const [actId, rec] of Object.entries(currentState.activityStats.byActivity)) {
     clonedByActivity[actId] = { ...rec };
   }
+  const clonedMastery = {};
+  const rawMastery = sanitizeScaffoldingMastery(currentState.scaffoldingMastery);
+  for (const [modId, rec] of Object.entries(rawMastery)) {
+    clonedMastery[modId] = { ...rec };
+  }
   return {
     ...currentState,
     warningShownForSession: Boolean(currentState.warningShownForSession),
     sfxEnabled: typeof currentState.sfxEnabled === 'boolean' ? currentState.sfxEnabled : true,
     ageProfile: normalizeAgeProfile(currentState.ageProfile),
+    kidSimpleHome: Boolean(currentState.kidSimpleHome),
+    kidHomeLockNav: Boolean(currentState.kidHomeLockNav),
+    pinnedActivities: normalizePinnedActivities(currentState.pinnedActivities),
     enabledModules: { ...currentState.enabledModules },
     pin: {
       isDefaultPin: currentState.pin.isDefaultPin,
@@ -452,6 +474,7 @@ export function getState() {
       lastActivityId: currentState.activityStats.lastActivityId,
       lastActivityAt: currentState.activityStats.lastActivityAt,
     },
+    scaffoldingMastery: clonedMastery,
   };
 }
 
@@ -529,14 +552,40 @@ export async function initState() {
     );
   }
 
+  let normalizedKidSimpleHome = false;
+  if (typeof parsed.kidSimpleHome === 'boolean') {
+    normalizedKidSimpleHome = parsed.kidSimpleHome;
+  } else if (parsed.kidSimpleHome !== undefined) {
+    console.warn(
+      '[KidNet State] Invalid persisted kidSimpleHome; failing closed to false:',
+      parsed.kidSimpleHome,
+    );
+  }
+
+  let normalizedKidHomeLockNav = false;
+  if (typeof parsed.kidHomeLockNav === 'boolean') {
+    normalizedKidHomeLockNav = parsed.kidHomeLockNav;
+  } else if (parsed.kidHomeLockNav !== undefined) {
+    console.warn(
+      '[KidNet State] Invalid persisted kidHomeLockNav; failing closed to false:',
+      parsed.kidHomeLockNav,
+    );
+  }
+
+  const normalizedPinnedActivities = normalizePinnedActivities(parsed.pinnedActivities);
+
   currentState = {
     ...parsed,
     warningShownForSession: Boolean(parsed.warningShownForSession),
     sfxEnabled: normalizedSfxEnabled,
     ageProfile: normalizedAgeProfile,
+    kidSimpleHome: normalizedKidSimpleHome,
+    kidHomeLockNav: normalizedKidHomeLockNav,
+    pinnedActivities: normalizedPinnedActivities,
     rewards: sanitizeRewards(parsed.rewards),
     dailyMission: sanitizeDailyMissionState(parsed.dailyMission, todayKey, normalizedAgeProfile),
     activityStats: sanitizeActivityStats(parsed.activityStats),
+    scaffoldingMastery: sanitizeScaffoldingMastery(parsed.scaffoldingMastery),
   };
 
   // Reset daily screen-time ONLY when the local calendar date changes.
@@ -713,8 +762,8 @@ export function setDailyLimit(seconds) {
 }
 
 /**
- * Update general caregiver preferences (`lang`, `soundEnabled`, `ttsEnabled`, `sfxEnabled`, `ageProfile`, `enabledModules`).
- * @param {{ lang?: string, soundEnabled?: boolean, ttsEnabled?: boolean, sfxEnabled?: boolean, ageProfile?: string, enabledModules?: Record<string, boolean> }} partial
+ * Update general caregiver preferences (`lang`, `soundEnabled`, `ttsEnabled`, `sfxEnabled`, `ageProfile`, `kidSimpleHome`, `kidHomeLockNav`, `pinnedActivities`, `enabledModules`).
+ * @param {{ lang?: string, soundEnabled?: boolean, ttsEnabled?: boolean, sfxEnabled?: boolean, ageProfile?: string, kidSimpleHome?: boolean, kidHomeLockNav?: boolean, pinnedActivities?: string[], enabledModules?: Record<string, boolean> }} partial
  */
 export function updateSettings(partial) {
   if (!currentState || typeof partial !== 'object' || partial === null) {
@@ -735,6 +784,15 @@ export function updateSettings(partial) {
   }
   if (typeof partial.sfxEnabled === 'boolean') {
     currentState.sfxEnabled = partial.sfxEnabled;
+  }
+  if (typeof partial.kidSimpleHome === 'boolean') {
+    currentState.kidSimpleHome = partial.kidSimpleHome;
+  }
+  if (typeof partial.kidHomeLockNav === 'boolean') {
+    currentState.kidHomeLockNav = partial.kidHomeLockNav;
+  }
+  if (partial.pinnedActivities !== undefined) {
+    currentState.pinnedActivities = normalizePinnedActivities(partial.pinnedActivities);
   }
   if (partial.ageProfile !== undefined) {
     if (isValidAgeProfile(partial.ageProfile)) {
@@ -1105,6 +1163,41 @@ export function clearPageStickers(pageId) {
 }
 
 /**
+ * Record adaptive scaffolding mastery progress for an integrated quiz module
+ * after completing a round (`roundAssistedCount` = number of assisted tasks).
+ * Safe to invoke even before `initState()` (returns null fail-closed).
+ *
+ * @param {string} moduleId
+ * @param {number} roundAssistedCount
+ * @returns {ReturnType<typeof updateModuleMastery> | null}
+ */
+export function recordModuleMastery(moduleId, roundAssistedCount) {
+  if (!currentState || !isScaffoldModuleId(moduleId)) {
+    return null;
+  }
+  const masteryMap = sanitizeScaffoldingMastery(currentState.scaffoldingMastery);
+  const nextRec = updateModuleMastery(masteryMap[moduleId], roundAssistedCount);
+  masteryMap[moduleId] = nextRec;
+  currentState.scaffoldingMastery = masteryMap;
+  persistState();
+  notify();
+  return { ...nextRec };
+}
+
+/**
+ * Read the current fail-closed adaptive scaffolding mastery record for `moduleId`.
+ * @param {string} moduleId
+ * @returns {ReturnType<typeof updateModuleMastery> | null}
+ */
+export function getModuleMastery(moduleId) {
+  if (!currentState || !isScaffoldModuleId(moduleId)) {
+    return null;
+  }
+  const masteryMap = sanitizeScaffoldingMastery(currentState.scaffoldingMastery);
+  return { ...masteryMap[moduleId] };
+}
+
+/**
  * Reset all Sticker Album progress (stars, unlocks, and placed scenes),
  * local module activity statistics, and Daily Mission progress while
  * leaving caregiver PIN, timer, and settings completely untouched.
@@ -1117,6 +1210,7 @@ export function resetStickerAlbum() {
   currentState.rewards = createDefaultRewards();
   currentState.activityStats = createDefaultActivityStats();
   currentState.dailyMission = createDailyMissionState(todayKey, 0, currentState.ageProfile);
+  currentState.scaffoldingMastery = createDefaultScaffoldingMastery();
   try {
     localStorage.removeItem(SANDBOX_STORAGE_KEY);
   } catch (error) {
@@ -1137,7 +1231,7 @@ export function applyValidatedBackup(normalizedPayload) {
   if (!currentState || typeof normalizedPayload !== 'object' || normalizedPayload === null) {
     return false;
   }
-  const { settings, rewards, dailyMission, activityStats } = normalizedPayload;
+  const { settings, rewards, dailyMission, activityStats, scaffoldingMastery } = normalizedPayload;
   if (!settings || !rewards || !dailyMission || !activityStats) {
     return false;
   }
@@ -1146,6 +1240,15 @@ export function applyValidatedBackup(normalizedPayload) {
   const nextAgeProfile = normalizeAgeProfile(settings.ageProfile);
   const nextSfxEnabled =
     typeof settings.sfxEnabled === 'boolean' ? settings.sfxEnabled : true;
+  const nextKidSimpleHome =
+    typeof settings.kidSimpleHome === 'boolean' ? settings.kidSimpleHome : false;
+  const nextKidHomeLockNav =
+    typeof settings.kidHomeLockNav === 'boolean' ? settings.kidHomeLockNav : false;
+  const nextPinnedActivities = normalizePinnedActivities(settings.pinnedActivities);
+  const rawMastery =
+    activityStats.scaffoldingMastery !== undefined
+      ? activityStats.scaffoldingMastery
+      : scaffoldingMastery;
   const nextState = {
     ...currentState,
     lang: settings.lang,
@@ -1153,11 +1256,15 @@ export function applyValidatedBackup(normalizedPayload) {
     ttsEnabled: settings.ttsEnabled,
     sfxEnabled: nextSfxEnabled,
     ageProfile: nextAgeProfile,
+    kidSimpleHome: nextKidSimpleHome,
+    kidHomeLockNav: nextKidHomeLockNav,
+    pinnedActivities: nextPinnedActivities,
     dailyLimitSec: settings.dailyLimitSec,
     enabledModules: { ...settings.enabledModules },
     rewards: sanitizeRewards(rewards),
     dailyMission: sanitizeDailyMissionState(dailyMission, todayKey, nextAgeProfile),
     activityStats: sanitizeActivityStats(activityStats),
+    scaffoldingMastery: sanitizeScaffoldingMastery(rawMastery),
   };
 
   nextState.isLocked = nextState.dailyLimitSec > 0 && nextState.usedSec >= nextState.dailyLimitSec;

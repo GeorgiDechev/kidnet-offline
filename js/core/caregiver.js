@@ -34,6 +34,13 @@ import {
   validateBackupJson,
 } from './backup.js';
 import { STICKER_IDS } from '../data/sticker_svgs.js';
+import {
+  DEFAULT_PINNED_ACTIVITIES,
+  KID_HOME_ACTIVITY_CATALOG,
+  MAX_PINNED_ACTIVITIES,
+  MIN_PINNED_ACTIVITIES,
+  normalizePinnedActivities,
+} from './kid_home.js';
 import { t, applyTranslations } from './i18n.js';
 import { playPop, playSuccess, playGentleError, stopSpeech } from './audio.js';
 import { playTap } from './sfx.js';
@@ -188,7 +195,7 @@ export function renderOfflineReadiness() {
   metaEl.textContent = t('caregiver.offlineMeta', {
     cachedCore,
     totalCore,
-    version: status.cacheVersion || 'kidnet-offline-v15',
+    version: status.cacheVersion || 'kidnet-offline-v16',
   });
 
   syncBtn.disabled = isBusy;
@@ -611,6 +618,8 @@ export function renderDashboard(state) {
     }
   });
 
+  renderKidHomeSettings(state);
+
   const stickersSummaryEl = document.getElementById('dash-stickers-summary');
   if (stickersSummaryEl && state.rewards) {
     const totalStars = state.rewards.totalStars || 0;
@@ -622,6 +631,96 @@ export function renderDashboard(state) {
 
   renderCaregiverStatsCard(state);
   renderOfflineReadiness();
+}
+
+/**
+ * Render the Kid-Simple Home toggles and 4–6 pinned favorites checklist inside Caregiver Dashboard.
+ * @param {object} state
+ */
+function renderKidHomeSettings(state) {
+  const simpleToggle = document.getElementById('toggle-kid-simple-home');
+  if (simpleToggle) {
+    simpleToggle.checked = Boolean(state.kidSimpleHome);
+  }
+  const lockNavToggle = document.getElementById('toggle-kid-home-lock-nav');
+  if (lockNavToggle) {
+    lockNavToggle.checked = Boolean(state.kidHomeLockNav);
+  }
+
+  const pinnedList = normalizePinnedActivities(state.pinnedActivities);
+  const pinnedSet = new Set(pinnedList);
+  const countEl = document.getElementById('dash-pinned-count');
+  if (countEl) {
+    countEl.textContent = `${pinnedList.length}/${MAX_PINNED_ACTIVITIES}`;
+  }
+
+  const gridEl = document.getElementById('dash-pinned-activities-list');
+  if (!gridEl) {
+    return;
+  }
+  gridEl.innerHTML = '';
+
+  for (const item of KID_HOME_ACTIVITY_CATALOG) {
+    const isChecked = pinnedSet.has(item.id);
+    const label = document.createElement('label');
+    label.className = `pinned-check-item${isChecked ? ' is-selected' : ''}`;
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.className = 'pinned-check-input';
+    checkbox.value = item.id;
+    checkbox.checked = isChecked;
+
+    checkbox.addEventListener('change', () => {
+      const fb = document.getElementById('kid-home-pinned-feedback');
+      const current = normalizePinnedActivities(getState().pinnedActivities);
+      let next;
+      if (checkbox.checked) {
+        if (current.length >= MAX_PINNED_ACTIVITIES) {
+          checkbox.checked = false;
+          playGentleError();
+          if (fb) {
+            fb.className = 'form-feedback err';
+            fb.textContent = t('caregiver.kidHomePinnedBounds', {
+              min: MIN_PINNED_ACTIVITIES,
+              max: MAX_PINNED_ACTIVITIES,
+            });
+          }
+          return;
+        }
+        next = current.includes(item.id) ? current : [...current, item.id];
+      } else {
+        if (current.length <= MIN_PINNED_ACTIVITIES) {
+          checkbox.checked = true;
+          playGentleError();
+          if (fb) {
+            fb.className = 'form-feedback err';
+            fb.textContent = t('caregiver.kidHomePinnedBounds', {
+              min: MIN_PINNED_ACTIVITIES,
+              max: MAX_PINNED_ACTIVITIES,
+            });
+          }
+          return;
+        }
+        next = current.filter((id) => id !== item.id);
+      }
+
+      playTap();
+      if (fb) {
+        fb.className = 'form-feedback';
+        fb.textContent = '';
+      }
+      updateSettings({ pinnedActivities: next });
+    });
+
+    const textSpan = document.createElement('span');
+    textSpan.className = 'pinned-check-label';
+    textSpan.textContent = t(item.labelKey);
+
+    label.appendChild(checkbox);
+    label.appendChild(textSpan);
+    gridEl.appendChild(label);
+  }
 }
 
 /**
@@ -672,6 +771,19 @@ function renderCaregiverStatsCard(state) {
     const nameSpan = document.createElement('span');
     nameSpan.className = 'stats-bar-name';
     nameSpan.textContent = `${item.icon} ${t(item.labelKey)}`;
+
+    if (item.masteryStatus) {
+      const badge = document.createElement('span');
+      badge.className = `mastery-badge mastery-badge-${item.masteryStatus}`;
+      const badgeKey =
+        item.masteryStatus === 'confident'
+          ? 'caregiver.masteryConfident'
+          : item.masteryStatus === 'needs_hints'
+            ? 'caregiver.masteryNeedsHints'
+            : 'caregiver.masteryInProgress';
+      badge.textContent = t(badgeKey);
+      nameSpan.appendChild(badge);
+    }
 
     const metaSpan = document.createElement('span');
     metaSpan.className = 'stats-bar-meta';
@@ -879,6 +991,26 @@ export function initCaregiver() {
       playPop();
       updateSettings({ enabledModules: { [modKey]: event.target.checked } });
     });
+  });
+
+  document.getElementById('toggle-kid-simple-home')?.addEventListener('change', (event) => {
+    playTap();
+    updateSettings({ kidSimpleHome: event.target.checked });
+  });
+
+  document.getElementById('toggle-kid-home-lock-nav')?.addEventListener('change', (event) => {
+    playTap();
+    updateSettings({ kidHomeLockNav: event.target.checked });
+  });
+
+  document.getElementById('btn-reset-pinned-activities')?.addEventListener('click', () => {
+    playSuccess();
+    updateSettings({ pinnedActivities: [...DEFAULT_PINNED_ACTIVITIES] });
+    const fb = document.getElementById('kid-home-pinned-feedback');
+    if (fb) {
+      fb.className = 'form-feedback ok';
+      fb.textContent = t('caregiver.kidHomePinnedResetOk');
+    }
   });
 
   document.getElementById('btn-sync-offline')?.addEventListener('click', () => {

@@ -134,6 +134,11 @@
       <div id="home-cards" class="home-cards" role="list">
         <!-- Populated dynamically by js/app.js so enabledModules stays in sync -->
       </div>
+
+      <!-- Optional simplified Kid-Simple Home view (enabled by caregiver behind PIN) -->
+      <div id="kid-simple-home" class="kid-simple-home" hidden>
+        <!-- Populated dynamically by js/app.js from pinnedActivities -->
+      </div>
     </section>
 
     <section id="view-module" class="view-module" aria-live="polite" hidden></section>
@@ -431,6 +436,41 @@
             <button type="button" class="preset-btn age-profile-btn" data-age-profile="5-6" data-i18n="caregiver.age56">5–6 г. (Предучилищни)</button>
           </div>
           <p id="dash-age-desc" class="backup-hint"></p>
+        </section>
+
+        <!-- Kid-Simple Home mode & pinned favorites (4-6 activities) -->
+        <section class="dash-section dash-section-wide kid-home-settings-section" id="caregiver-kid-home-section">
+          <div class="offline-status-header">
+            <h3 class="dash-section-title" data-i18n="caregiver.kidHomeTitle">Опростен детски екран (Kid-Simple Home)</h3>
+            <span class="offline-badge offline-badge-ready" data-i18n="caregiver.kidHomeRecBadge">Препоръчано за 3–5 г.</span>
+          </div>
+          <p class="backup-hint" data-i18n="caregiver.kidHomeDesc">
+            Заменя сложните менюта с големи визуални плочки за Дневната мисия, Вечерните приказки и 4–6 любими игри.
+          </p>
+
+          <label class="toggle-row">
+            <span class="setting-label" data-i18n="caregiver.kidHomeToggle">Опростен детски екран</span>
+            <input id="toggle-kid-simple-home" type="checkbox" class="toggle-input" />
+            <span class="toggle-track" aria-hidden="true"></span>
+          </label>
+
+          <label class="toggle-row">
+            <span class="setting-label" data-i18n="caregiver.kidHomeLockNavToggle">Скрий бутона за всички игри</span>
+            <input id="toggle-kid-home-lock-nav" type="checkbox" class="toggle-input" />
+            <span class="toggle-track" aria-hidden="true"></span>
+          </label>
+
+          <div class="pinned-activities-header">
+            <span class="setting-label" data-i18n="caregiver.kidHomePinnedTitle">Любими игри на началния екран (4–6)</span>
+            <span id="dash-pinned-count" class="stats-last-badge">6/6</span>
+          </div>
+          <div id="dash-pinned-activities-list" class="pinned-activities-grid" role="group" aria-label="Pinned activities"></div>
+          <div class="action-row" style="margin-top:10px;">
+            <button id="btn-reset-pinned-activities" type="button" class="pill-btn secondary-btn" data-i18n="caregiver.kidHomeResetPinned">
+              Възстанови препоръчаните 6
+            </button>
+          </div>
+          <p id="kid-home-pinned-feedback" class="form-feedback" role="status" aria-live="polite"></p>
         </section>
 
         <!-- Enabled Modules switches -->

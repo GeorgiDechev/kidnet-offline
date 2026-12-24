@@ -167,6 +167,14 @@ export const DAILY_MISSION_CATALOG = Object.freeze([
     icon: '🧥',
     labelKey: 'activities.seasons_dressup',
   }),
+  Object.freeze({
+    id: 'tangram',
+    bucket: 'play',
+    route: 'play',
+    subtab: 'tangram',
+    icon: '📐',
+    labelKey: 'activities.tangram',
+  }),
 
   // Bucket 3: Create & Music
   Object.freeze({
@@ -192,6 +200,14 @@ export const DAILY_MISSION_CATALOG = Object.freeze([
     subtab: 'musicStudio',
     icon: '🎵',
     labelKey: 'activities.music_studio',
+  }),
+  Object.freeze({
+    id: 'color_lab',
+    bucket: 'create',
+    route: 'create',
+    subtab: 'colorLab',
+    icon: '🧪',
+    labelKey: 'activities.color_lab',
   }),
 ]);
 

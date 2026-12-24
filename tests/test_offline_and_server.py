@@ -169,6 +169,8 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 ("js/app.js", "text/javascript"),
                 ("js/core/media.js", "text/javascript"),
                 ("js/core/age_filter.js", "text/javascript"),
+                ("js/core/kid_home.js", "text/javascript"),
+                ("js/core/scaffolding.js", "text/javascript"),
                 ("js/core/sfx.js", "text/javascript"),
                 ("js/core/daily_mission.js", "text/javascript"),
                 ("js/core/screen_timer.js", "text/javascript"),
@@ -178,6 +180,7 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 ("js/modules/memory_match.js", "text/javascript"),
                 ("js/modules/logic_patterns.js", "text/javascript"),
                 ("js/modules/puzzles.js", "text/javascript"),
+                ("js/modules/tangram.js", "text/javascript"),
                 ("js/modules/tracing.js", "text/javascript"),
                 ("js/modules/connect_dots.js", "text/javascript"),
                 ("js/modules/music_studio.js", "text/javascript"),
@@ -185,6 +188,7 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 ("js/modules/word_builder.js", "text/javascript"),
                 ("js/modules/stickers.js", "text/javascript"),
                 ("js/modules/sticker_sandbox.js", "text/javascript"),
+                ("js/modules/color_lab.js", "text/javascript"),
                 ("js/modules/dinosaurs.js", "text/javascript"),
                 ("js/modules/bedtime_stories.js", "text/javascript"),
                 ("js/modules/seasons_dressup.js", "text/javascript"),
@@ -298,6 +302,11 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 "explore.bedtimeStories.stories.little_fox.scenes.intro",
                 "explore.bedtimeStories.stories.star_bear.scenes.ending_a",
                 "explore.bedtimeStories.stories.magic_dino.scenes.ending_b",
+                "play.tangram.prompt",
+                "create.colorLab.prompt",
+                "create.colorLab.colors.orange",
+                "create.colorLab.colors.lightBlue",
+                "create.colorLab.colors.gray",
             ):
                 for lang in ("bg", "en"):
                     sample_clip = audio_manifest["clips"][lang][sample_key]
@@ -330,17 +339,17 @@ class TestOfflineAuditAndServer(unittest.TestCase):
             server.server_close()
             thread.join(timeout=5)
 
-    def test_sw_v15_precache_manifest_matches_disk(self) -> None:
-        """Verify SW v15 precache manifest lists every core asset on disk and keeps Range 206."""
+    def test_sw_v16_precache_manifest_matches_disk(self) -> None:
+        """Verify SW v16 precache manifest lists every core asset on disk and keeps Range 206."""
         sw_text = (REPO_ROOT / "sw.js").read_text(encoding="utf-8")
-        self.assertIn("const CACHE_NAME = 'kidnet-offline-v15';", sw_text)
+        self.assertIn("const CACHE_NAME = 'kidnet-offline-v16';", sw_text)
         self.assertIn("importScripts('./js/core/sw_range.js');", sw_text)
         self.assertIn("buildRangeResponse", sw_text)
 
         match = re.search(r"const PRECACHE_ASSETS = \[(.*?)\];", sw_text, re.DOTALL)
         self.assertIsNotNone(match, "Could not locate PRECACHE_ASSETS in sw.js")
         entries = re.findall(r"'([^']+)'", match.group(1))
-        self.assertGreaterEqual(len(entries), 55)
+        self.assertGreaterEqual(len(entries), 59)
 
         for rel in entries:
             self.assertTrue(rel.startswith("./"), f"SW asset must be subpath-safe: {rel}")

@@ -34,7 +34,8 @@ import {
   renderMediaVisualHtml,
   attachMediaBehaviors,
 } from '../core/media.js';
-import { awardActivityStar } from '../core/state.js';
+import { awardActivityStar, recordModuleMastery } from '../core/state.js';
+import { createQuestionScaffold } from '../core/scaffolding.js';
 import { PHOTO_CARD_CATALOG, fisherYatesShuffle } from './memory_match.js';
 
 /** Number of tasks in one completed Logic Patterns round. */
@@ -327,6 +328,8 @@ export function mountLogicPatterns(container) {
   let wrongIndices = new Set();
   let lastOddGroupId = null;
   let currentTask = null;
+  let questionScaffold = null;
+  let roundAssistedCount = 0;
   let autoAdvanceTimer = null;
   let mounted = true;
 
@@ -345,15 +348,18 @@ export function mountLogicPatterns(container) {
     seedCounter += 1;
     if (activeMode === 'sequence') {
       currentTask = createSequenceTask(levelId, seed);
+      questionScaffold = createQuestionScaffold(currentTask.choices.length, currentTask.correctIndex);
     } else {
       currentTask = createOddOneOutTask(seed, lastOddGroupId);
       lastOddGroupId = currentTask.mainGroupId;
+      questionScaffold = createQuestionScaffold(currentTask.items.length, currentTask.oddIndex);
     }
   };
 
   const startFreshRound = ({ speakPrompt = false } = {}) => {
     taskIndex = 0;
     roundCompleted = false;
+    roundAssistedCount = 0;
     generateNextTask();
     render();
     if (speakPrompt) {
@@ -371,6 +377,7 @@ export function mountLogicPatterns(container) {
         if (!mounted) return;
         roundCompleted = true;
         playCelebrate();
+        recordModuleMastery('logic_patterns', roundAssistedCount);
         awardActivityStar('logic_patterns', 1);
         void speakKey('play.patterns.roundWin', t('play.patterns.roundWin'), getLang());
         render();
@@ -425,27 +432,36 @@ export function mountLogicPatterns(container) {
       ? `<div class="pattern-slot pattern-slot-missing solved" aria-label="${t(task.answer.labelKey)}">${task.answer.svg}</div>`
       : `<div class="pattern-slot pattern-slot-missing" aria-label="${t('play.patterns.missingSlot')}"><span class="pattern-question-mark">?</span></div>`;
 
+    const scaffoldSnap = questionScaffold
+      ? questionScaffold.getSnapshot()
+      : { hintActive: false, eliminatedIndices: [] };
     const choicesHtml = task.choices
       .map((choice, idx) => {
         const isCorrectShown = taskSolved && idx === task.correctIndex;
         const isWrong = wrongIndices.has(idx);
+        const isDimmed = !taskSolved && scaffoldSnap.eliminatedIndices.includes(idx);
         return `
           <button
             type="button"
-            class="pattern-choice-btn ${isCorrectShown ? 'correct' : ''} ${isWrong ? 'wrong' : ''}"
+            class="pattern-choice-btn ${isCorrectShown ? 'correct' : ''} ${isWrong ? 'wrong' : ''} ${isDimmed ? 'is-scaffold-dimmed' : ''}"
             data-seq-choice="${idx}"
             aria-label="${t(choice.labelKey)}"
-            ${taskSolved ? 'disabled' : ''}
+            ${taskSolved || isDimmed ? 'disabled' : ''}
           >
             ${choice.svg}
           </button>`;
       })
       .join('');
 
+    const scaffoldHintHtml =
+      !taskSolved && scaffoldSnap.hintActive
+        ? `<div class="scaffold-hint-pill" role="status">💡 ${t('scaffolding.tryRemaining')}</div>`
+        : '';
+
     const feedbackText = taskSolved
       ? t('play.patterns.seqCorrect')
       : wrongIndices.size > 0
-        ? t('play.oddTryAgain')
+        ? (scaffoldSnap.hintActive ? t('scaffolding.tryRemaining') : t('play.oddTryAgain'))
         : '';
     const feedbackClass = taskSolved ? 'ok' : wrongIndices.size > 0 ? 'try' : '';
 
@@ -462,6 +478,7 @@ export function mountLogicPatterns(container) {
         ${stripItemsHtml}
         ${answerSlotHtml}
       </div>
+      ${scaffoldHintHtml}
       <div class="pattern-choices-grid">
         ${choicesHtml}
       </div>
@@ -474,12 +491,16 @@ export function mountLogicPatterns(container) {
     const oddItem = task.items[task.oddIndex];
     const oddItemTitle = t(oddItem.titleKey);
 
+    const scaffoldSnap = questionScaffold
+      ? questionScaffold.getSnapshot()
+      : { hintActive: false, eliminatedIndices: [] };
     const cardsHtml = task.items
       .map((item, idx) => {
         const title = t(item.titleKey);
         const isCorrectShown = taskSolved && idx === task.oddIndex;
         const isGroupHighlighted = taskSolved && idx !== task.oddIndex;
         const isWrong = wrongIndices.has(idx);
+        const isDimmed = !taskSolved && scaffoldSnap.eliminatedIndices.includes(idx);
         const visualHtml = renderMediaVisualHtml({
           photoKey: item.photoKey,
           alt: title,
@@ -494,10 +515,10 @@ export function mountLogicPatterns(container) {
         return `
           <button
             type="button"
-            class="odd-photo-card ${isCorrectShown ? 'correct' : ''} ${isGroupHighlighted ? 'same-group' : ''} ${isWrong ? 'wrong' : ''}"
+            class="odd-photo-card ${isCorrectShown ? 'correct' : ''} ${isGroupHighlighted ? 'same-group' : ''} ${isWrong ? 'wrong' : ''} ${isDimmed ? 'is-scaffold-dimmed' : ''}"
             data-odd-choice="${idx}"
             aria-label="${title}"
-            ${taskSolved ? 'disabled' : ''}
+            ${taskSolved || isDimmed ? 'disabled' : ''}
           >
             ${visualHtml}
             <span class="odd-photo-caption">${title}</span>
@@ -505,10 +526,15 @@ export function mountLogicPatterns(container) {
       })
       .join('');
 
+    const scaffoldHintHtml =
+      !taskSolved && scaffoldSnap.hintActive
+        ? `<div class="scaffold-hint-pill" role="status">💡 ${t('scaffolding.tryRemaining')}</div>`
+        : '';
+
     const feedbackText = taskSolved
       ? `${t(task.explainKey)} (${oddItemTitle})`
       : wrongIndices.size > 0
-        ? t('play.oddTryAgain')
+        ? (scaffoldSnap.hintActive ? t('scaffolding.tryRemaining') : t('play.oddTryAgain'))
         : '';
     const feedbackClass = taskSolved ? 'ok' : wrongIndices.size > 0 ? 'try' : '';
 
@@ -520,6 +546,7 @@ export function mountLogicPatterns(container) {
       <div class="logic-prompt-wrap">
         <h2 class="logic-prompt-title">${t('play.patterns.oddPrompt')}</h2>
       </div>
+      ${scaffoldHintHtml}
       <div class="odd-photo-grid">
         ${cardsHtml}
       </div>
@@ -624,16 +651,23 @@ export function mountLogicPatterns(container) {
     if (!roundCompleted && activeMode === 'sequence') {
       container.querySelectorAll('[data-seq-choice]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          if (taskSolved) return;
+          if (taskSolved || btn.disabled) return;
           const idx = Number(btn.getAttribute('data-seq-choice'));
           if (checkSequenceAnswer(currentTask, idx)) {
             taskSolved = true;
+            if (questionScaffold) {
+              const { wasAssisted } = questionScaffold.recordSuccess();
+              if (wasAssisted) roundAssistedCount += 1;
+            }
             playSuccess();
             void speakKey('play.patterns.seqCorrect', t('play.patterns.seqCorrect'), getLang());
             render();
             advanceAfterCorrect();
           } else {
             wrongIndices.add(idx);
+            if (questionScaffold) {
+              questionScaffold.recordError(idx);
+            }
             playGentleError();
             void speakKey('play.oddTryAgain', t('play.oddTryAgain'), getLang());
             render();
@@ -643,16 +677,23 @@ export function mountLogicPatterns(container) {
     } else if (!roundCompleted && activeMode === 'odd') {
       container.querySelectorAll('[data-odd-choice]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          if (taskSolved) return;
+          if (taskSolved || btn.disabled) return;
           const idx = Number(btn.getAttribute('data-odd-choice'));
           if (checkOddOneOutAnswer(currentTask, idx)) {
             taskSolved = true;
+            if (questionScaffold) {
+              const { wasAssisted } = questionScaffold.recordSuccess();
+              if (wasAssisted) roundAssistedCount += 1;
+            }
             playSuccess();
             void speakKey(currentTask.explainKey, t(currentTask.explainKey), getLang());
             render();
             advanceAfterCorrect();
           } else {
             wrongIndices.add(idx);
+            if (questionScaffold) {
+              questionScaffold.recordError(idx);
+            }
             playGentleError();
             void speakKey('play.oddTryAgain', t('play.oddTryAgain'), getLang());
             render();

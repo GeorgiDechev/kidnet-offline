@@ -29,7 +29,8 @@ import {
   renderMediaVisualHtml,
   attachMediaBehaviors,
 } from '../core/media.js';
-import { awardActivityStar } from '../core/state.js';
+import { awardActivityStar, recordModuleMastery } from '../core/state.js';
+import { createQuestionScaffold } from '../core/scaffolding.js';
 import { getAlphabetData } from './alphabet.js';
 import { ANIMAL_SVGS, NATURE_WONDER_SVGS } from '../data/space_animal_svgs.js';
 import { VEHICLES } from './vehicles.js';
@@ -433,6 +434,9 @@ export function mountWordBuilder(container) {
   let taskIndex = 0;
   let roundCompleted = false;
   let currentTask = null;
+  let questionScaffold = null;
+  let mediumErrorCount = 0;
+  let roundAssistedCount = 0;
   let hintedTileId = null;
   let hintedSlotIndex = null;
   let feedbackText = '';
@@ -466,6 +470,14 @@ export function mountWordBuilder(container) {
     const seed = (Date.now() + seedCounter * 179) >>> 0;
     seedCounter += 1;
     currentTask = createWordTask(lang, difficulty, wordIdx, seed);
+    mediumErrorCount = 0;
+    if (currentTask.difficulty === 'easy' && currentTask.missingIndex >= 0) {
+      const targetChar = currentTask.letters[currentTask.missingIndex];
+      const correctTileIdx = currentTask.tiles.findIndex((tile) => tile.letter === targetChar);
+      questionScaffold = createQuestionScaffold(currentTask.tiles.length, correctTileIdx);
+    } else {
+      questionScaffold = null;
+    }
     hintedTileId = null;
     hintedSlotIndex = null;
     feedbackText = '';
@@ -476,6 +488,7 @@ export function mountWordBuilder(container) {
     roundOrder = buildRoundOrder(getLang());
     taskIndex = 0;
     roundCompleted = false;
+    roundAssistedCount = 0;
     loadCurrentWord();
     render();
     if (announcePrompt) {
@@ -544,22 +557,35 @@ export function mountWordBuilder(container) {
       })
       .join('');
 
+    const scaffoldSnap = questionScaffold
+      ? questionScaffold.getSnapshot()
+      : { hintActive: mediumErrorCount >= 2, eliminatedIndices: [] };
     const tilesHtml = currentTask.tiles
-      .map((tile) => {
+      .map((tile, idx) => {
         const isWrongEasy = currentTask.wrongEasyTileIds.includes(tile.tileId);
         const isHinted = hintedTileId === tile.tileId;
+        const isDimmed =
+          !currentTask.solved &&
+          currentTask.difficulty === 'easy' &&
+          scaffoldSnap.eliminatedIndices.includes(idx);
         return `
           <button
             type="button"
-            class="wb-tile ${tile.used ? 'used' : ''} ${isWrongEasy ? 'wrong' : ''} ${isHinted ? 'is-hinted' : ''}"
+            class="wb-tile ${tile.used ? 'used' : ''} ${isWrongEasy ? 'wrong' : ''} ${isHinted ? 'is-hinted' : ''} ${isDimmed ? 'is-scaffold-dimmed' : ''}"
             data-tile-id="${tile.tileId}"
-            ${tile.used || currentTask.solved ? 'disabled' : ''}
+            data-tile-idx="${idx}"
+            ${tile.used || currentTask.solved || isDimmed ? 'disabled' : ''}
             aria-label="${tile.letter}"
           >
             ${tile.letter}
           </button>`;
       })
       .join('');
+
+    const scaffoldHintHtml =
+      !currentTask.solved && scaffoldSnap.hintActive
+        ? `<div class="scaffold-hint-pill" role="status">💡 ${t('scaffolding.tryRemaining')}</div>`
+        : '';
 
     return `
       <div class="wb-stage">
@@ -578,6 +604,8 @@ export function mountWordBuilder(container) {
         <div class="wb-slots-row ${currentTask.solved ? 'is-solved' : ''}" role="group" aria-label="${t('learn.wordBuilder.slotsLabel')}">
           ${slotsHtml}
         </div>
+
+        ${scaffoldHintHtml}
 
         <div class="wb-tiles-tray" role="group" aria-label="${t('learn.wordBuilder.lettersLabel')}">
           ${tilesHtml}
@@ -695,7 +723,9 @@ export function mountWordBuilder(container) {
 
       container.querySelectorAll('.wb-tile[data-tile-id]').forEach((btn) => {
         btn.addEventListener('click', () => {
+          if (btn.disabled) return;
           const tileId = btn.getAttribute('data-tile-id');
+          const tileIdx = Number(btn.getAttribute('data-tile-idx'));
           const tile = currentTask.tiles.find((item) => item.tileId === tileId);
           if (!tile || tile.used || currentTask.solved) return;
 
@@ -705,6 +735,12 @@ export function mountWordBuilder(container) {
           hintedSlotIndex = null;
 
           if (res.outcome === 'correct') {
+            if (questionScaffold) {
+              const { wasAssisted } = questionScaffold.recordSuccess();
+              if (wasAssisted) roundAssistedCount += 1;
+            } else if (mediumErrorCount >= 2) {
+              roundAssistedCount += 1;
+            }
             playSuccess();
             feedbackText = `${t('learn.quizCorrect')} ${currentTask.word}!`;
             feedbackKind = 'ok';
@@ -718,6 +754,7 @@ export function mountWordBuilder(container) {
               if (taskIndex + 1 >= WORD_ROUND_LENGTH) {
                 roundCompleted = true;
                 playCelebrate();
+                recordModuleMastery('word_builder', roundAssistedCount);
                 awardActivityStar('word_builder', 1);
                 void speakKey('learn.wordBuilder.roundWin', t('learn.wordBuilder.roundWin'), getLang());
                 render();
@@ -731,17 +768,30 @@ export function mountWordBuilder(container) {
           }
 
           if (res.outcome === 'wrong_easy') {
+            let hintNow = false;
+            if (questionScaffold) {
+              hintNow = questionScaffold.recordError(tileIdx).hintActive;
+            }
             playGentleError();
             speakLetter(tile.letter);
-            feedbackText = t('learn.quizTryAgain');
+            feedbackText = hintNow ? t('scaffolding.tryRemaining') : t('learn.quizTryAgain');
             feedbackKind = 'try';
             render();
             return;
           }
 
           if (res.outcome === 'mismatch_full') {
+            mediumErrorCount += 1;
+            if (mediumErrorCount >= 2) {
+              const target = getHintTarget(currentTask);
+              hintedTileId = target.tileId;
+              hintedSlotIndex = target.removeSlotIndex;
+            }
             playGentleError();
-            feedbackText = t('learn.wordBuilder.tryMoveLetter');
+            feedbackText =
+              mediumErrorCount >= 2
+                ? t('scaffolding.tryRemaining')
+                : t('learn.wordBuilder.tryMoveLetter');
             feedbackKind = 'try';
             render();
             return;

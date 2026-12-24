@@ -180,6 +180,13 @@ export const MODULE_AGE_BANDS = Object.freeze({
     bands: Object.freeze(['3-4', '5-6']),
     recommendedFor: Object.freeze(['3-4', '5-6']),
   }),
+  'play.tangram': Object.freeze({
+    route: 'play',
+    subtab: 'tangram',
+    activityId: 'tangram',
+    bands: Object.freeze(['3-4', '5-6']),
+    recommendedFor: Object.freeze(['3-4', '5-6']),
+  }),
 
   // ---- Create (Ателие) ----
   'create.sketch': Object.freeze({
@@ -221,6 +228,13 @@ export const MODULE_AGE_BANDS = Object.freeze({
     route: 'create',
     subtab: 'stickerSandbox',
     activityId: 'sticker_sandbox',
+    bands: Object.freeze(['3-4', '5-6']),
+    recommendedFor: Object.freeze(['3-4', '5-6']),
+  }),
+  'create.colorLab': Object.freeze({
+    route: 'create',
+    subtab: 'colorLab',
+    activityId: 'color_lab',
     bands: Object.freeze(['3-4', '5-6']),
     recommendedFor: Object.freeze(['3-4', '5-6']),
   }),

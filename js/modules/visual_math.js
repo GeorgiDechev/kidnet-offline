@@ -24,7 +24,8 @@ import {
   speakKeySequence,
   stopSpeech,
 } from '../core/audio.js';
-import { awardActivityStar } from '../core/state.js';
+import { awardActivityStar, recordModuleMastery } from '../core/state.js';
+import { createQuestionScaffold } from '../core/scaffolding.js';
 
 /** Number of correct tasks required to finish one Visual Math round. */
 export const MATH_ROUND_LENGTH = 5;
@@ -232,6 +233,8 @@ export function mountVisualMath(container) {
   let taskSolved = false;
   let wrongChoices = new Set();
   let currentTask = null;
+  let questionScaffold = null;
+  let roundAssistedCount = 0;
   let advanceTimer = null;
   let mounted = true;
 
@@ -259,11 +262,14 @@ export function mountVisualMath(container) {
     seedCounter += 1;
     currentTask = createMathTask(mode, seed, themeCounter);
     themeCounter += 1;
+    const correctIdx = currentTask.options.indexOf(currentTask.answer);
+    questionScaffold = createQuestionScaffold(currentTask.options.length, correctIdx);
   };
 
   const startFreshRound = ({ announcePrompt = false } = {}) => {
     taskIndex = 0;
     roundCompleted = false;
+    roundAssistedCount = 0;
     buildNextTask();
     render();
     if (announcePrompt) {
@@ -285,6 +291,10 @@ export function mountVisualMath(container) {
 
   const renderVisualGroup = () => {
     const svg = MATH_THEME_SVGS[currentTask.theme] || MATH_THEME_SVGS.apples;
+    const scaffoldPulseClass =
+      !taskSolved && questionScaffold && questionScaffold.getSnapshot().hintActive
+        ? ' is-scaffold-pulse'
+        : '';
 
     if (currentTask.mode === 'add') {
       const groupA = Array.from({ length: currentTask.a }, (_, idx) => (
@@ -295,7 +305,7 @@ export function mountVisualMath(container) {
       )).join('');
 
       return `
-        <div class="vmath-visual-stage vmath-stage-add">
+        <div class="vmath-visual-stage vmath-stage-add${scaffoldPulseClass}">
           <div class="vmath-group" aria-label="${currentTask.a}">${groupA}</div>
           <span class="vmath-op-pill" aria-hidden="true">+</span>
           <div class="vmath-group" aria-label="${currentTask.b}">${groupB}</div>
@@ -315,7 +325,7 @@ export function mountVisualMath(container) {
     }).join('');
 
     return `
-      <div class="vmath-visual-stage vmath-stage-sub">
+      <div class="vmath-visual-stage vmath-stage-sub${scaffoldPulseClass}">
         <div class="vmath-group vmath-group-wide" aria-label="${currentTask.a} ${currentTask.operator} ${currentTask.b}">
           ${itemsHtml}
         </div>
@@ -324,26 +334,34 @@ export function mountVisualMath(container) {
   };
 
   const renderTaskBody = () => {
+    const scaffoldSnap = questionScaffold ? questionScaffold.getSnapshot() : { hintActive: false, eliminatedIndices: [] };
     const optionsHtml = currentTask.options
-      .map((opt) => {
+      .map((opt, idx) => {
         const isCorrectShown = taskSolved && opt === currentTask.answer;
         const isWrong = wrongChoices.has(opt);
+        const isDimmed = !taskSolved && scaffoldSnap.eliminatedIndices.includes(idx);
         return `
           <button
             type="button"
-            class="vmath-choice-btn ${isCorrectShown ? 'correct' : ''} ${isWrong ? 'wrong' : ''}"
+            class="vmath-choice-btn ${isCorrectShown ? 'correct' : ''} ${isWrong ? 'wrong' : ''} ${isDimmed ? 'is-scaffold-dimmed' : ''}"
             data-math-choice="${opt}"
-            ${taskSolved ? 'disabled' : ''}
+            data-math-idx="${idx}"
+            ${taskSolved || isDimmed ? 'disabled' : ''}
           >
             ${opt}
           </button>`;
       })
       .join('');
 
+    const scaffoldHintHtml =
+      !taskSolved && scaffoldSnap.hintActive
+        ? `<div class="scaffold-hint-pill" role="status">💡 ${t('scaffolding.countAndTryRemaining')}</div>`
+        : '';
+
     const feedbackText = taskSolved
       ? t('learn.quizCorrect')
       : wrongChoices.size > 0
-        ? t('learn.quizTryAgain')
+        ? (scaffoldSnap.hintActive ? t('scaffolding.tryRemaining') : t('learn.quizTryAgain'))
         : '';
     const feedbackClass = taskSolved ? 'ok' : wrongChoices.size > 0 ? 'try' : '';
 
@@ -362,6 +380,7 @@ export function mountVisualMath(container) {
       </div>
 
       ${renderVisualGroup()}
+      ${scaffoldHintHtml}
 
       <div class="vmath-choices-grid" role="group" aria-label="${t('learn.visualMath.chooseAnswer')}">
         ${optionsHtml}
@@ -448,10 +467,15 @@ export function mountVisualMath(container) {
     if (!roundCompleted) {
       container.querySelectorAll('[data-math-choice]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          if (taskSolved) return;
+          if (taskSolved || btn.disabled) return;
           const picked = Number(btn.getAttribute('data-math-choice'));
+          const pickedIdx = Number(btn.getAttribute('data-math-idx'));
           if (checkMathAnswer(currentTask, picked)) {
             taskSolved = true;
+            if (questionScaffold) {
+              const { wasAssisted } = questionScaffold.recordSuccess();
+              if (wasAssisted) roundAssistedCount += 1;
+            }
             playSuccess();
             render();
             void speakKey('learn.quizCorrect', t('learn.quizCorrect'), getLang());
@@ -463,6 +487,7 @@ export function mountVisualMath(container) {
               if (taskIndex + 1 >= MATH_ROUND_LENGTH) {
                 roundCompleted = true;
                 playCelebrate();
+                recordModuleMastery('visual_math', roundAssistedCount);
                 awardActivityStar('visual_math', 1);
                 void speakKey('learn.visualMath.roundWin', t('learn.visualMath.roundWin'), getLang());
                 render();
@@ -474,6 +499,9 @@ export function mountVisualMath(container) {
             }, AUTO_ADVANCE_MS);
           } else {
             wrongChoices.add(picked);
+            if (questionScaffold) {
+              questionScaffold.recordError(pickedIdx);
+            }
             playGentleError();
             void speakKey('learn.quizTryAgain', t('learn.quizTryAgain'), getLang());
             render();

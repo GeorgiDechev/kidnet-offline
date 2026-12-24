@@ -30,7 +30,10 @@ export default {
     "noModules": "All modules are currently turned off. A parent can enable them from the Parents button.",
     "bedtimeCardTitle": "Bedtime Stories",
     "bedtimeCardDesc": "Gentle stories with choices and calm night mode",
-    "bedtimeCardBtn": "Listen"
+    "bedtimeCardBtn": "Listen",
+    "allGamesBtn": "All Games",
+    "backToSimpleHomeBtn": "Back to Simple Home",
+    "backToHomeBigBtn": "Back to Home"
   },
   "modules": {
     "explore": {
@@ -164,7 +167,19 @@ export default {
     "backupErrApp": "File rejected: not an Offline KidNet backup.",
     "backupErrVersion": "File rejected: unsupported backup schema version.",
     "backupErrChecksum": "File rejected: SHA-256 checksum mismatch (data was altered or corrupted).",
-    "backupErrPayload": "File rejected: invalid data structure or out-of-range values."
+    "backupErrPayload": "File rejected: invalid data structure or out-of-range values.",
+    "kidHomeTitle": "Simple Kid Home (Kid-Simple Home)",
+    "kidHomeRecBadge": "Recommended for ages 3–5",
+    "kidHomeDesc": "Replaces complex menus with big visual tiles for Daily Mission, Bedtime Stories, and 4–6 favorite games.",
+    "kidHomeToggle": "Kid-Simple Home screen",
+    "kidHomeLockNavToggle": "Hide All Games button",
+    "kidHomePinnedTitle": "Pinned favorite games (4–6)",
+    "kidHomeResetPinned": "Restore recommended 6",
+    "kidHomePinnedBounds": "Please select between {min} and {max} favorite games.",
+    "kidHomePinnedResetOk": "Restored the 6 recommended games.",
+    "masteryConfident": "Confident",
+    "masteryInProgress": "In progress",
+    "masteryNeedsHints": "With hints"
   },
   "explore": {
     "title": "Space Planetarium",
@@ -1990,7 +2005,8 @@ export default {
       "odd": "Odd One Out",
       "shadow": "Shadow Match",
       "sorting": "Shape & Color Sort",
-      "maze": "Adventure Mazes"
+      "maze": "Adventure Mazes",
+      "tangram": "Tangram"
     },
     "memory": {
       "prompt": "Find the matching photo pairs!",
@@ -2211,6 +2227,40 @@ export default {
         "sneakers": "Sneakers",
         "sandals": "Sandals"
       }
+    },
+    "tangram": {
+      "prompt": "Build the figure with the colorful shapes!",
+      "chooseMode": "Choose mode",
+      "modes": {
+        "build": "Build the Figure",
+        "free": "Free Builder"
+      },
+      "chooseFigure": "Choose figure",
+      "piecesTray": "Shape pieces",
+      "buildHint": "Drag the colorful shapes or tap a shape and then its spot.",
+      "freeHint": "Arrange the wooden shapes freely, rotate them, and change colors!",
+      "figureComplete": "Great job! You built {name}!",
+      "nextFigureBtn": "Next Figure",
+      "addShape": "Add shape",
+      "removePiece": "Remove",
+      "clearBoard": "Clear",
+      "shapes": {
+        "triangle": "Triangle",
+        "square": "Square",
+        "rect": "Rectangle",
+        "rhombus": "Diamond",
+        "circle": "Circle"
+      },
+      "figures": {
+        "house": "House",
+        "rocket": "Rocket",
+        "fish": "Fish",
+        "cat": "Cat",
+        "pine_tree": "Pine Tree",
+        "boat": "Boat",
+        "butterfly": "Butterfly",
+        "dinosaur": "Dinosaur"
+      }
     }
   },
   "create": {
@@ -2221,7 +2271,8 @@ export default {
       "xylophone": "Xylophone",
       "coloring": "Coloring Book",
       "musicStudio": "Music Studio",
-      "stickerSandbox": "Sticker Sandbox"
+      "stickerSandbox": "Sticker Sandbox",
+      "colorLab": "Color Lab"
     },
     "stickerSandbox": {
       "prompt": "Decorate the scene with your favorite stickers!",
@@ -2387,6 +2438,34 @@ export default {
       "rhythmLevelClear": "Awesome! Moving to the next level!",
       "rhythmStarEarned": "Hooray! You earned a star! Ready for 5 notes?",
       "rhythmAllClear": "Super musician! You mastered all 4 levels!"
+    },
+    "colorLab": {
+      "prompt": "Mix two colors in the bowl!",
+      "challengeBtn": "Challenge",
+      "challengeTarget": "Challenge: Make {color}!",
+      "challengeWon": "Hooray! You made {color}!",
+      "nextChallengeBtn": "Next Color",
+      "hintBtn": "Hint",
+      "rinseBtn": "Rinse Bowl",
+      "emptyBowlHint": "Tap or drop 2 paint drops into the bowl!",
+      "jarsLabel": "Paint jars",
+      "colors": {
+        "red": "Red",
+        "yellow": "Yellow",
+        "blue": "Blue",
+        "white": "White",
+        "black": "Black",
+        "orange": "Orange",
+        "green": "Green",
+        "purple": "Purple",
+        "pink": "Pink",
+        "lightBlue": "Light blue",
+        "gray": "Gray",
+        "brown": "Brown",
+        "lightYellow": "Light yellow",
+        "darkRed": "Dark red",
+        "darkBlue": "Dark blue"
+      }
     }
   },
   "media": {
@@ -2487,7 +2566,10 @@ export default {
     "dinosaurs": "Dinosaurs & Fossils",
     "seasons_dressup": "Seasons Dress-Up",
     "professions": "Professions",
-    "bedtime_stories": "Bedtime Stories"
+    "bedtime_stories": "Bedtime Stories",
+    "tangram": "Tangram",
+    "color_lab": "Color Lab",
+    "sticker_sandbox": "Sticker Scene"
   },
   "stickerSandbox": {
     "scenesLabel": "Choose a scene",
@@ -2508,5 +2590,9 @@ export default {
       "ocean": "Ocean",
       "city": "City & Road"
     }
+  },
+  "scaffolding": {
+    "tryRemaining": "Try one of the remaining choices!",
+    "countAndTryRemaining": "Count carefully and try one of the remaining choices!"
   }
 };

@@ -7759,3 +7759,575 @@ body.kidnet-night-mode .subtab-btn.active {
     transform: none !important;
   }
 }
+
+/* ==========================================================================
+   PR #15 (Wave 4): Kid-Simple Home, Adaptive Scaffolding, Tangram & Color Lab
+   ========================================================================== */
+
+/* ---------- 1. Kid-Simple Home & Locked Navigation ---------- */
+
+.kid-simple-home {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.kid-simple-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+}
+
+.kid-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 184px;
+  padding: 20px 16px;
+  border-radius: 28px;
+  border: 3px solid #E2E8F0;
+  background: var(--tile-accent, #FFFFFF);
+  color: #0F172A;
+  font-weight: 900;
+  font-size: 1.18rem;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.kid-tile:hover,
+.kid-tile:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px rgba(79, 70, 229, 0.18);
+  border-color: #6366F1;
+}
+
+.kid-tile:active {
+  transform: scale(0.97);
+}
+
+.kid-tile-mission {
+  background: linear-gradient(145deg, #FEF9C3 0%, #FDE68A 100%);
+  border-color: #F59E0B;
+}
+
+.kid-tile-mission.is-complete {
+  background: linear-gradient(145deg, #DCFCE7 0%, #BBF7D0 100%);
+  border-color: #22C55E;
+}
+
+.kid-tile-bedtime {
+  background: linear-gradient(145deg, #312E81 0%, #1E1B4B 100%);
+  border-color: #6366F1;
+  color: #F8FAFC;
+}
+
+.kid-tile-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kid-tile-label {
+  line-height: 1.25;
+}
+
+.kid-tile-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  color: #92400E;
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.kid-simple-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.kid-all-games-btn {
+  min-width: 210px;
+  font-size: 1.05rem;
+}
+
+body.kid-home-locked-nav .subtab-bar {
+  display: none !important;
+}
+
+.kid-locked-back-bar {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 14px;
+}
+
+.kid-locked-back-btn {
+  min-height: 54px;
+  padding: 12px 24px;
+  font-size: 1.15rem;
+}
+
+/* Caregiver pinned checklist & mastery badges */
+.pinned-activities-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  margin-bottom: 8px;
+}
+
+.pinned-activities-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+}
+
+.pinned-check-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 2px solid #E2E8F0;
+  background: #F8FAFC;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #1E293B;
+  cursor: pointer;
+}
+
+.pinned-check-item.is-selected {
+  border-color: #6366F1;
+  background: #EEF2FF;
+}
+
+.pinned-check-input {
+  width: 18px;
+  height: 18px;
+  accent-color: #4F46E5;
+}
+
+.mastery-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  vertical-align: middle;
+}
+
+.mastery-badge-confident {
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.mastery-badge-in_progress {
+  background: #DBEAFE;
+  color: #1E40AF;
+}
+
+.mastery-badge-needs_hints {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+/* ---------- 2. Adaptive Scaffolding & Anti-Guessing ---------- */
+
+.is-scaffold-dimmed {
+  opacity: 0.34 !important;
+  filter: grayscale(0.75);
+  transform: scale(0.95);
+  pointer-events: none;
+  cursor: default !important;
+}
+
+.scaffold-hint-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px auto 12px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: #FEF3C7;
+  border: 2px solid #F59E0B;
+  color: #92400E;
+  font-weight: 800;
+  font-size: 1.02rem;
+}
+
+@keyframes scaffoldCountPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35);
+  }
+  50% {
+    transform: scale(1.025);
+    box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
+  }
+}
+
+.vmath-visual-stage.is-scaffold-pulse {
+  animation: scaffoldCountPulse 1.3s ease-in-out infinite;
+  border-radius: 22px;
+}
+
+/* ---------- 3. Montessori Tangram & Geometric Builder ---------- */
+
+.tangram-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tangram-fig-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.tangram-fig-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 2px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #1E293B;
+  font-weight: 800;
+  font-size: 0.96rem;
+  cursor: pointer;
+}
+
+.tangram-fig-btn.active {
+  background: #4F46E5;
+  border-color: #4338CA;
+  color: #FFFFFF;
+}
+
+.tangram-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(220px, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+
+.tangram-board-wrap {
+  background: #FFFBEB;
+  border: 3px solid #FDE68A;
+  border-radius: 26px;
+  padding: 10px;
+  box-shadow: inset 0 2px 10px rgba(180, 83, 9, 0.08);
+}
+
+.tangram-board-wrap.is-solved {
+  border-color: #22C55E;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
+}
+
+.tangram-board-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: none;
+  user-select: none;
+}
+
+.tangram-tray {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(92px, 1fr));
+  gap: 12px;
+  padding: 14px;
+  background: #F8FAFC;
+  border: 2px solid #E2E8F0;
+  border-radius: 22px;
+}
+
+.tangram-tray-piece {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 92px;
+  border-radius: 18px;
+  border: 3px solid #E2E8F0;
+  background: #FFFFFF;
+  cursor: grab;
+  touch-action: none;
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+
+.tangram-tray-piece.is-selected {
+  border-color: #4F46E5;
+  background: #EEF2FF;
+  transform: scale(1.05);
+}
+
+.tangram-tray-piece.is-used {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.tangram-free-palette {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.tangram-free-add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 78px;
+  height: 78px;
+  border-radius: 18px;
+  border: 2px solid #CBD5E1;
+  background: #FFFFFF;
+  cursor: pointer;
+}
+
+.tangram-free-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.tangram-color-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.tangram-color-dot {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+  cursor: pointer;
+}
+
+/* ---------- 4. Montessori Color Mixing Lab ---------- */
+
+.color-lab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.color-lab-challenge-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: 22px;
+  background: #EEF2FF;
+  border: 2px solid #A5B4FC;
+}
+
+.color-lab-challenge-card.is-won {
+  background: #DCFCE7;
+  border-color: #22C55E;
+}
+
+.color-lab-challenge-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #1E293B;
+}
+
+.color-lab-target-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 3px solid #1E293B;
+  flex-shrink: 0;
+}
+
+.color-lab-hint-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: 800;
+  color: #4338CA;
+}
+
+.color-lab-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+  border: 2px solid #E2E8F0;
+}
+
+.color-lab-bowl-zone {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@keyframes colorWaveSway {
+  0%, 100% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+
+.color-lab-bowl-svg.is-mixing .color-lab-wave {
+  animation: colorWaveSway 0.55s ease-in-out 2;
+}
+
+.color-lab-recipe-wrap {
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.color-lab-recipe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.color-lab-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 2px solid #CBD5E1;
+  font-weight: 800;
+  font-size: 1.02rem;
+}
+
+.color-lab-chip-result {
+  background: #FFFBEB;
+  border-width: 3px;
+}
+
+.color-lab-chip-placeholder {
+  min-width: 44px;
+  justify-content: center;
+  border-style: dashed;
+  color: #64748B;
+}
+
+.color-lab-op {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #475569;
+}
+
+.color-lab-mini-dot {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 2px solid #334155;
+}
+
+.color-jars-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(84px, 1fr));
+  gap: 12px;
+}
+
+.color-jar-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border-radius: 22px;
+  border: 3px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-weight: 800;
+  font-size: 0.96rem;
+  cursor: pointer;
+  touch-action: none;
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+
+.color-jar-btn:hover,
+.color-jar-btn:focus-visible {
+  transform: translateY(-4px);
+  border-color: #6366F1;
+}
+
+.color-jar-btn:active {
+  transform: scale(0.95);
+}
+
+.color-drop-ghost {
+  position: fixed;
+  width: 42px;
+  height: 42px;
+  border-radius: 50% 50% 50% 0;
+  transform: translate(-50%, -50%) rotate(-45deg);
+  border: 3px solid #1E293B;
+  pointer-events: none;
+  z-index: 9999;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.25);
+}
+
+@media (max-width: 780px) {
+  .tangram-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .tangram-tray {
+    grid-template-columns: repeat(3, minmax(82px, 1fr));
+  }
+
+  .color-jars-row {
+    grid-template-columns: repeat(3, minmax(84px, 1fr));
+  }
+
+  .kid-simple-grid {
+    grid-template-columns: repeat(2, minmax(145px, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kid-tile,
+  .tangram-tray-piece,
+  .color-jar-btn,
+  .vmath-visual-stage.is-scaffold-pulse,
+  .color-lab-bowl-svg.is-mixing .color-lab-wave {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
