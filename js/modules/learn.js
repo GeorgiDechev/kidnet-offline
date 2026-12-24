@@ -19,6 +19,7 @@ import {
 } from '../core/audio.js';
 import { mountAlphabet } from './alphabet.js';
 import { mountAnimalKingdom } from './animal_kingdom.js';
+import { mountProfessions } from './professions.js';
 import { mountCounting } from './counting.js';
 import { mountNumberMatch } from './number_match.js';
 import { mountSizeOrder } from './size_order.js';
@@ -196,6 +197,7 @@ export function mountLearn(container, options = {}) {
   const validLearnTabs = [
     'discovery',
     'animalKingdom',
+    'professions',
     'alphabet',
     'wordBuilder',
     'counting',
@@ -556,6 +558,8 @@ export function mountLearn(container, options = {}) {
       renderDiscovery(host);
     } else if (activeSubtab === 'animalKingdom') {
       unmountSub = mountAnimalKingdom(host);
+    } else if (activeSubtab === 'professions') {
+      unmountSub = mountProfessions(host);
     } else if (activeSubtab === 'alphabet') {
       unmountSub = mountAlphabet(host);
     } else if (activeSubtab === 'wordBuilder') {

@@ -22,6 +22,7 @@ import { mountMaze } from './maze.js';
 import { mountPuzzles } from './puzzles.js';
 import { mountMemoryMatch } from './memory_match.js';
 import { mountLogicPatterns } from './logic_patterns.js';
+import { mountSeasonsDressup } from './seasons_dressup.js';
 import { awardActivityStar, getState } from '../core/state.js';
 import {
   getAllowedSubtabs,
@@ -133,7 +134,7 @@ function generateOddPuzzle(roundIndex) {
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountPlay(container, options = {}) {
-  const playTabIds = ['memory', 'patterns', 'puzzles', 'shadow', 'sorting', 'maze'];
+  const playTabIds = ['memory', 'patterns', 'puzzles', 'seasonsDressup', 'shadow', 'sorting', 'maze'];
   const validPlayGames = [...playTabIds, 'odd'];
   const getAgeProfile = () => {
     try {
@@ -328,6 +329,12 @@ export function mountPlay(container, options = {}) {
     if (activeGame === 'puzzles') {
       const host = container.querySelector('#play-subview');
       if (host) unmountSub = mountPuzzles(host);
+      return;
+    }
+
+    if (activeGame === 'seasonsDressup') {
+      const host = container.querySelector('#play-subview');
+      if (host) unmountSub = mountSeasonsDressup(host);
       return;
     }
 

@@ -363,6 +363,42 @@ def extract_spoken_strings(i18n_data: dict[str, Any], lang: str) -> dict[str, st
         )
     clips["break.breathePrompt"] = _require_str(brk, "breathePrompt", f"{lang}.break")
 
+    # 20. PR 13 — Wave 3: Dinosaurs & Fossil Dig, Seasons Dress-Up & Professions (34 clips/lang = 68 total)
+    dinosaurs = _require_dict(explore, "dinosaurs", f"{lang}.explore")
+    for d_key in ("prompt", "digPrompt", "digWin"):
+        clips[f"explore.dinosaurs.{d_key}"] = _require_str(
+            dinosaurs, d_key, f"{lang}.explore.dinosaurs"
+        )
+    dino_items = _require_dict(dinosaurs, "items", f"{lang}.explore.dinosaurs")
+    for dino_key in sorted(dino_items.keys()):
+        dino_obj = _require_dict(dino_items, dino_key, f"{lang}.explore.dinosaurs.items")
+        d_name = _require_str(dino_obj, "name", f"{lang}.explore.dinosaurs.items.{dino_key}")
+        d_fact = _require_str(dino_obj, "fact", f"{lang}.explore.dinosaurs.items.{dino_key}")
+        clips[f"explore.dinosaurs.items.{dino_key}"] = f"{d_name}. {d_fact}"
+
+    seasons_dressup = _require_dict(play, "seasonsDressup", f"{lang}.play")
+    for sd_key in ("prompt", "tryAgain", "roundWin"):
+        clips[f"play.seasonsDressup.{sd_key}"] = _require_str(
+            seasons_dressup, sd_key, f"{lang}.play.seasonsDressup"
+        )
+    sd_prompts = _require_dict(seasons_dressup, "prompts", f"{lang}.play.seasonsDressup")
+    for season_key in sorted(sd_prompts.keys()):
+        clips[f"play.seasonsDressup.prompts.{season_key}"] = _require_str(
+            sd_prompts, season_key, f"{lang}.play.seasonsDressup.prompts"
+        )
+
+    professions = _require_dict(learn, "professions", f"{lang}.learn")
+    for pr_key in ("prompt", "quizPromptTool", "quizPromptWho", "roundWin"):
+        clips[f"learn.professions.{pr_key}"] = _require_str(
+            professions, pr_key, f"{lang}.learn.professions"
+        )
+    prof_items = _require_dict(professions, "items", f"{lang}.learn.professions")
+    for prof_key in sorted(prof_items.keys()):
+        prof_obj = _require_dict(prof_items, prof_key, f"{lang}.learn.professions.items")
+        p_name = _require_str(prof_obj, "name", f"{lang}.learn.professions.items.{prof_key}")
+        p_desc = _require_str(prof_obj, "desc", f"{lang}.learn.professions.items.{prof_key}")
+        clips[f"learn.professions.items.{prof_key}"] = f"{p_name}. {p_desc}"
+
     return dict(sorted(clips.items()))
 
 

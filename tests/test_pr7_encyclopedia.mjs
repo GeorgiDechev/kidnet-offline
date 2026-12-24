@@ -199,7 +199,7 @@ test('PR 7 Complete 111/111 photo manifest coverage, zero external URLs, valid R
 
   assert.equal(allCatalogPhotoKeys.length, 111);
   assert.equal(new Set(allCatalogPhotoKeys).size, 111);
-  assert.equal(Object.keys(PHOTO_MANIFEST.photos).length, 111);
+  assert.ok(Object.keys(PHOTO_MANIFEST.photos).length >= 111);
 
   for (const photoKey of allCatalogPhotoKeys) {
     const entry = PHOTO_MANIFEST.photos[photoKey];

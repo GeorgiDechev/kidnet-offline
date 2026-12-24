@@ -61,7 +61,7 @@ ROOT_ABSOLUTE_ASSET_RE = re.compile(
 MANIFEST_ROOT_START_RE = re.compile(r'"(?:start_url|scope)"\s*:\s*"/"')
 
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
-MIN_PHOTO_COUNT = 111
+MIN_PHOTO_COUNT = 123
 REQUIRED_PNG_ICONS: dict[str, tuple[int, int]] = {
     "assets/icons/icon-192.png": (192, 192),
     "assets/icons/icon-512.png": (512, 512),

@@ -183,6 +183,26 @@ REJECT_TITLE_TOKENS = (
 
 ALLOW_ARTIST_CONCEPT_IDS = {"black_hole", "milky_way", "supernova", "pluto"}
 
+# Dinosaurs are prehistoric, so Wikimedia Commons life restorations and museum
+# reconstructions naturally carry paleoart/model/skeleton keywords in filenames.
+ALLOW_DINOSAUR_RECON_TOKENS = {
+    "drawing",
+    "illustration",
+    "painting",
+    "watercolor",
+    "sketch",
+    "skeleton",
+    "skull",
+    "fossil",
+    "mounted",
+    "statue",
+    "sculpture",
+    "artist_concept",
+    "artist's_concept",
+    "artist_impression",
+    "artist's_impression",
+}
+
 ALLOWED_LICENSE_RE = re.compile(
     r"^(?:"
     r"public\s*domain|"
@@ -352,6 +372,19 @@ PHOTO_CATALOG: tuple[PhotoSpec, ...] = (
     PhotoSpec("nature_wonders", "rainforest", "Rainforest", ("Amazon rainforest", "Tropical rainforest", "Rainforest"), ("Amazon rainforest", "Tropical rainforest")),
     PhotoSpec("nature_wonders", "glacier", "Glacier", ("Perito Moreno Glacier", "Glacier"), ("Perito Moreno Glacier", "Blue glacier")),
     PhotoSpec("nature_wonders", "mountain", "Mountain", ("Matterhorn", "Mount Fuji"), ("Matterhorn", "Snow mountain")),
+    # --- E. DINOSAURS & PREHISTORIC REPTILES (12 — PR #13 Wave 3) ---
+    PhotoSpec("dinosaurs", "trex", "Tyrannosaurus Rex", ("Tyrannosaurus",), ("Tyrannosaurus rex life restoration", "Tyrannosaurus rex model museum")),
+    PhotoSpec("dinosaurs", "triceratops", "Triceratops", ("Triceratops",), ("Triceratops life restoration", "Triceratops dinosaur model")),
+    PhotoSpec("dinosaurs", "stegosaurus", "Stegosaurus", ("Stegosaurus",), ("Stegosaurus life restoration", "Stegosaurus dinosaur model")),
+    PhotoSpec("dinosaurs", "brachiosaurus", "Brachiosaurus", ("Brachiosaurus",), ("Brachiosaurus life restoration", "Brachiosaurus dinosaur")),
+    PhotoSpec("dinosaurs", "velociraptor", "Velociraptor", ("Velociraptor",), ("Velociraptor life restoration", "Velociraptor dinosaur")),
+    PhotoSpec("dinosaurs", "ankylosaurus", "Ankylosaurus", ("Ankylosaurus",), ("Ankylosaurus life restoration", "Ankylosaurus dinosaur")),
+    PhotoSpec("dinosaurs", "diplodocus", "Diplodocus", ("Diplodocus",), ("Diplodocus life restoration", "Diplodocus dinosaur")),
+    PhotoSpec("dinosaurs", "spinosaurus", "Spinosaurus", ("Spinosaurus",), ("Spinosaurus life restoration", "Spinosaurus dinosaur")),
+    PhotoSpec("dinosaurs", "pteranodon", "Pteranodon", ("Pteranodon",), ("Pteranodon life restoration", "Pteranodon museum")),
+    PhotoSpec("dinosaurs", "parasaurolophus", "Parasaurolophus", ("Parasaurolophus",), ("Parasaurolophus life restoration", "Parasaurolophus dinosaur")),
+    PhotoSpec("dinosaurs", "plesiosaurus", "Plesiosaurus", ("Plesiosaurus", "Plesiosauria"), ("Plesiosaurus life restoration", "Plesiosaur museum")),
+    PhotoSpec("dinosaurs", "iguanodon", "Iguanodon", ("Iguanodon",), ("Iguanodon life restoration", "Iguanodon dinosaur")),
 )
 
 
@@ -467,10 +500,32 @@ def is_allowed_commons_license(license_short: str, license_code: str = "") -> st
     return None
 
 
-def is_title_kid_friendly_photo(title: str, item_id: str) -> bool:
+DINOSAUR_TITLE_STEMS: dict[str, tuple[str, ...]] = {
+    "trex": ("tyrannosaur", "t-rex", "t_rex", "trex", "sue_"),
+    "triceratops": ("triceratops",),
+    "stegosaurus": ("stegosaur",),
+    "brachiosaurus": ("brachiosaur", "giraffatitan"),
+    "velociraptor": ("velociraptor",),
+    "ankylosaurus": ("ankylosaur",),
+    "diplodocus": ("diplodoc",),
+    "spinosaurus": ("spinosaur",),
+    "pteranodon": ("pteranodon",),
+    "parasaurolophus": ("parasauroloph",),
+    "plesiosaurus": ("plesiosaur",),
+    "iguanodon": ("iguanodon",),
+}
+
+
+def is_title_kid_friendly_photo(title: str, item_id: str, category: str = "") -> bool:
     """Filter out maps, diagrams, skeletons, logos, and unsuitable images by title."""
     low = title.lower()
+    if category == "dinosaurs":
+        stems = DINOSAUR_TITLE_STEMS.get(item_id)
+        if stems and not any(stem in low for stem in stems):
+            return False
     for token in REJECT_TITLE_TOKENS:
+        if category == "dinosaurs" and token in ALLOW_DINOSAUR_RECON_TOKENS:
+            continue
         if token in (
             "artist_concept",
             "artist's_concept",
@@ -503,7 +558,7 @@ def _parse_commons_page_to_candidate(
 ) -> PhotoCandidate | None:
     """Validate a single Wikimedia Commons File page and convert to PhotoCandidate."""
     title = str(page.get("title", "")).strip()
-    if not title or not is_title_kid_friendly_photo(title, spec.item_id):
+    if not title or not is_title_kid_friendly_photo(title, spec.item_id, spec.category):
         return None
 
     imageinfo_list = page.get("imageinfo")
@@ -560,7 +615,14 @@ def _parse_commons_page_to_candidate(
 
     aspect_penalty = abs(aspect - (TARGET_WIDTH / TARGET_HEIGHT)) * 10.0
     jpeg_bonus = 6.0 if mime == "image/jpeg" else 0.0
-    score = base_score - aspect_penalty + jpeg_bonus
+    dino_bonus = 0.0
+    if spec.category == "dinosaurs":
+        low_title = title.lower()
+        if any(tok in low_title for tok in ("restoration", "reconstruction", "life", "model", "statue")):
+            dino_bonus += 12.0
+        if any(tok in low_title for tok in ("skull", "tooth", "teeth", "bone", "footprint")):
+            dino_bonus -= 18.0
+    score = base_score - aspect_penalty + jpeg_bonus + dino_bonus
 
     clean_title = title.removeprefix("File:")
     clean_title = re.sub(r"\.[a-zA-Z0-9]+$", "", clean_title).replace("_", " ").strip()
@@ -663,7 +725,7 @@ def search_wikipedia_curated_candidates(
         lead = page.get("pageimage")
         if isinstance(lead, str) and lead.lower().endswith((".jpg", ".jpeg", ".png")):
             ft = f"File:{lead}"
-            if ft.lower() not in seen and is_title_kid_friendly_photo(ft, spec.item_id):
+            if ft.lower() not in seen and is_title_kid_friendly_photo(ft, spec.item_id, spec.category):
                 seen.add(ft.lower())
                 lead_files.append(ft)
 
@@ -673,7 +735,7 @@ def search_wikipedia_curated_candidates(
             ft = str(img.get("title", ""))
             if not ft.lower().endswith((".jpg", ".jpeg", ".png")):
                 continue
-            if ft.lower() in seen or not is_title_kid_friendly_photo(ft, spec.item_id):
+            if ft.lower() in seen or not is_title_kid_friendly_photo(ft, spec.item_id, spec.category):
                 continue
             seen.add(ft.lower())
             extra_files.append(ft)
@@ -681,8 +743,9 @@ def search_wikipedia_curated_candidates(
     candidates: list[PhotoCandidate] = []
     if lead_files:
         candidates.extend(fetch_commons_file_metadata(fetcher, lead_files, spec, base_score=120.0))
-    if not candidates and extra_files:
-        candidates.extend(fetch_commons_file_metadata(fetcher, extra_files[:15], spec, base_score=95.0))
+    if (not candidates or spec.category == "dinosaurs") and extra_files:
+        candidates.extend(fetch_commons_file_metadata(fetcher, extra_files[:18], spec, base_score=115.0))
+    candidates.sort(key=lambda c: c.score, reverse=True)
     return candidates
 
 
@@ -952,7 +1015,7 @@ def write_attribution_doc(records: list[dict[str, str]]) -> None:
     lines = [
         "# Offline KidNet — Real-Photo Encyclopedia Attribution",
         "",
-        "All 111 real photographs bundled in `assets/photos/` were fetched at build time",
+        f"All {len(records)} real photographs bundled in `assets/photos/` were fetched at build time",
         "from Public Domain (NASA Images API) and Wikimedia Commons (`Public domain`,",
         "`CC0`, `CC BY`, `CC BY-SA`), resized to `640×480` WebP for 100% offline playback.",
         "",
@@ -986,9 +1049,9 @@ def run_fetch(force: bool = False) -> int:
         print(f"[PhotoFetcher] Import error: {exc}", file=sys.stderr)
         return 1
 
-    if len(PHOTO_CATALOG) != 111:
+    if len(PHOTO_CATALOG) != 123:
         print(
-            f"[PhotoFetcher] Internal catalog count error: expected 111, got {len(PHOTO_CATALOG)}.",
+            f"[PhotoFetcher] Internal catalog count error: expected 123, got {len(PHOTO_CATALOG)}.",
             file=sys.stderr,
         )
         return 1

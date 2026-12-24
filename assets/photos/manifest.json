@@ -2,7 +2,7 @@
   "version": 1,
   "width": 640,
   "height": 480,
-  "count": 111,
+  "count": 123,
   "photos": {
     "animals.ant": {
       "path": "assets/photos/animals/ant.webp",
@@ -483,6 +483,102 @@
       "bytes": 92718,
       "sha256": "d3ce28af6464f99b856923a43fdd0f7bf9a7d556bb30d476621d1bda65c42007",
       "credit": "Rainbirder (CC BY-SA 2.0)"
+    },
+    "dinosaurs.ankylosaurus": {
+      "path": "assets/photos/dinosaurs/ankylosaurus.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 69180,
+      "sha256": "d052a75766edbb6273db8860c52205b2b3cdcfe7d2955e160b244ef1c825d026",
+      "credit": "Tim Evanson (CC BY-SA 2.0)"
+    },
+    "dinosaurs.brachiosaurus": {
+      "path": "assets/photos/dinosaurs/brachiosaurus.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 13924,
+      "sha256": "2a2b1c0629f061619637dfae872a7289f8394b64558fae33504dee56b4574ab7",
+      "credit": "Matt Wedel (CC BY 3.0)"
+    },
+    "dinosaurs.diplodocus": {
+      "path": "assets/photos/dinosaurs/diplodocus.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 62682,
+      "sha256": "2a70424aec9ec291dbbba6d16e26ace5d376f02d11f168dc1db6fbd96f4b94d0",
+      "credit": "ScottRobertAnselmo (CC BY-SA 3.0)"
+    },
+    "dinosaurs.iguanodon": {
+      "path": "assets/photos/dinosaurs/iguanodon.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 84266,
+      "sha256": "2db72bc4c63698374799116687e96b38712eee5e4a0b7038b49df1c91b2793be",
+      "credit": "Ben2 (CC BY-SA 3.0)"
+    },
+    "dinosaurs.parasaurolophus": {
+      "path": "assets/photos/dinosaurs/parasaurolophus.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 59842,
+      "sha256": "3ac016f53617fbc9da015fb74c13ad8da09e66d5612b1016d61965a33055ebf6",
+      "credit": "Zissoudisctrucker (CC BY-SA 4.0)"
+    },
+    "dinosaurs.plesiosaurus": {
+      "path": "assets/photos/dinosaurs/plesiosaurus.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 29904,
+      "sha256": "306644709cb889049988be83af4c6ad2663ec2be39ab39aa1a88a6f930a74fdd",
+      "credit": "Kim Alaniz (CC BY 2.0)"
+    },
+    "dinosaurs.pteranodon": {
+      "path": "assets/photos/dinosaurs/pteranodon.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 27266,
+      "sha256": "19aaef1ab9403e49b262370e6c7071c063603f5e2cb90eb48740a2380e068109",
+      "credit": "Matt Martyniuk (CC BY 3.0)"
+    },
+    "dinosaurs.spinosaurus": {
+      "path": "assets/photos/dinosaurs/spinosaurus.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 26692,
+      "sha256": "819f0c57f2f3348f9d841cf8f9505e2f57028651f70d3c4f803a13dd67537156",
+      "credit": "Paul C Sereno, Nathan Myhrvold, Donald M Henderson, Frank E Fish, Dan (CC BY 4.0)"
+    },
+    "dinosaurs.stegosaurus": {
+      "path": "assets/photos/dinosaurs/stegosaurus.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 26616,
+      "sha256": "177e3ba5083178172b98550fe1f651af3f72e18710da86d6165f5aabbfc53f52",
+      "credit": "Evolutionnumber9 (CC BY-SA 4.0)"
+    },
+    "dinosaurs.trex": {
+      "path": "assets/photos/dinosaurs/trex.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 75192,
+      "sha256": "7e5a4fd1db3bbc3ed56f220e4f768c40c62dfeab0e2ab756ee0cc2b70b229163",
+      "credit": "ScottRobertAnselmo (CC BY-SA 3.0)"
+    },
+    "dinosaurs.triceratops": {
+      "path": "assets/photos/dinosaurs/triceratops.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 80070,
+      "sha256": "d88427d089b237124b436a152c90d947df0b0804f63f767a3fa03f0ed5d56fc8",
+      "credit": "IJReid (CC BY 4.0)"
+    },
+    "dinosaurs.velociraptor": {
+      "path": "assets/photos/dinosaurs/velociraptor.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 19504,
+      "sha256": "25e9701538937a224345f6080cb388576108bef7f2dd29a7b97778734dcff5e5",
+      "credit": "Eduard Solà Vázquez (CC BY 3.0)"
     },
     "nature_wonders.coral_reef": {
       "path": "assets/photos/nature_wonders/coral_reef.webp",
