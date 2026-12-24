@@ -22,6 +22,7 @@ import {
   stopSpeech,
 } from '../core/audio.js';
 import { MAZE_THEME_SVGS } from '../data/svg_library.js';
+import { awardActivityStar } from '../core/state.js';
 
 export const MAZE_LEVELS = [
   { id: 'easy', rows: 5, cols: 5, labelKey: 'play.maze.levels.easy' },
@@ -460,6 +461,7 @@ export function mountMaze(container) {
       clearTimers();
       playCelebrate();
       playMazeThemeSound(themeId);
+      awardActivityStar('maze', 1);
       render();
       void speakKey(`play.maze.wins.${themeId}`, t(`play.maze.wins.${themeId}`), getLang());
     }

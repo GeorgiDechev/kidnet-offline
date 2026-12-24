@@ -74,6 +74,22 @@
       <div class="home-hero">
         <h1 id="home-greeting" class="home-greeting" data-i18n="home.greeting">Здравей, малък изследователю!</h1>
         <p class="home-subtitle" data-i18n="home.subtitle">Избери какво искаш да правим днес</p>
+        <div class="home-sticker-shortcut-wrap">
+          <button
+            id="btn-home-stickers"
+            type="button"
+            class="home-sticker-badge"
+            aria-label="Албум със стикери"
+          >
+            <span class="home-sticker-icon" aria-hidden="true">
+              <svg viewBox="0 0 36 36" width="32" height="32">
+                <path d="M18 3l4.2 8.8 9.6 1.2-7 6.7 1.8 9.5L18 24.6 9.4 29.2l1.8-9.5-7-6.7 9.6-1.2z" fill="#FACC15" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span class="home-sticker-label" data-i18n="home.stickersBtn">Албум</span>
+            <span id="home-sticker-progress" class="home-sticker-progress">⭐ 0 • 0/36</span>
+          </button>
+        </div>
       </div>
       <div id="home-cards" class="home-cards" role="list">
         <!-- Populated dynamically by js/app.js so enabledModules stays in sync -->
@@ -336,6 +352,44 @@
               Синхронизирай офлайн кеша
             </button>
           </div>
+        </section>
+
+        <!-- Sticker Album Reset control (independent of PIN/timer) -->
+        <section class="dash-section dash-section-wide">
+          <div class="offline-status-header">
+            <h3 class="dash-section-title" data-i18n="caregiver.stickersTitle">Албум със стикери</h3>
+            <span id="dash-stickers-summary" class="offline-badge offline-badge-ready">⭐ 0 • 0/36</span>
+          </div>
+          <div class="action-row" id="reset-stickers-initial-row">
+            <button
+              id="btn-reset-stickers"
+              type="button"
+              class="pill-btn secondary-btn"
+              data-i18n="caregiver.resetStickersBtn"
+            >
+              Нулирай албума със стикери
+            </button>
+          </div>
+          <div class="action-row reset-stickers-confirm-row" id="reset-stickers-confirm-row" hidden>
+            <span class="setting-label" data-i18n="caregiver.resetStickersConfirm">Сигурни ли сте? Всички звезди и стикери ще бъдат нулирани.</span>
+            <button
+              id="btn-reset-stickers-yes"
+              type="button"
+              class="pill-btn danger-btn"
+              data-i18n="caregiver.resetStickersYes"
+            >
+              Да, нулирай
+            </button>
+            <button
+              id="btn-reset-stickers-no"
+              type="button"
+              class="pill-btn secondary-btn"
+              data-i18n="common.cancel"
+            >
+              Отказ
+            </button>
+          </div>
+          <p id="reset-stickers-feedback" class="form-feedback" role="status" aria-live="polite"></p>
         </section>
 
         <!-- Change PIN form -->

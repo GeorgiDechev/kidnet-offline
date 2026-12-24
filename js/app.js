@@ -6,7 +6,7 @@
  * enforcement, and the 1-second active screen-time ticker.
  */
 
-import { initState, getState, subscribe, tickActiveSecond } from './core/state.js';
+import { initState, getState, subscribe, tickActiveSecond, setOnStickerUnlocked } from './core/state.js';
 import { initI18n, setLang, t, applyTranslations } from './core/i18n.js';
 import {
   syncAudioPreferences,
@@ -29,6 +29,7 @@ import { mountExplore } from './modules/explore.js';
 import { mountLearn } from './modules/learn.js';
 import { mountPlay } from './modules/play.js';
 import { mountCreate } from './modules/create.js';
+import { mountStickers, showStickerUnlockedToast, STICKER_CATALOG } from './modules/stickers.js';
 
 const MODULE_REGISTRY = {
   explore: {
@@ -112,6 +113,21 @@ function renderHomeCards(state) {
   });
 }
 
+/** Update the Home screen Sticker Album progress badge live from state. */
+function renderHomeStickerBadge(state) {
+  const progressEl = document.getElementById('home-sticker-progress');
+  const btnEl = document.getElementById('btn-home-stickers');
+  if (!progressEl || !state || !state.rewards) return;
+  const totalStars = state.rewards.totalStars || 0;
+  const unlockedCount = Array.isArray(state.rewards.unlockedStickerIds)
+    ? state.rewards.unlockedStickerIds.length
+    : 0;
+  progressEl.textContent = `⭐ ${totalStars} • ${unlockedCount}/${STICKER_CATALOG.length}`;
+  if (btnEl) {
+    btnEl.setAttribute('aria-label', `${t('stickers.title')} (${progressEl.textContent})`);
+  }
+}
+
 /** Update the subtle remaining-time chip in the top header. */
 function renderTimerChip(state) {
   const chip = document.getElementById('timer-chip');
@@ -145,11 +161,15 @@ function renderBreakOverlay(state) {
   syncBodyModalClass();
 }
 
-/** Navigate cleanly between `'home'` and any enabled module route. */
+/** Navigate cleanly between `'home'`, `'stickers'`, and any enabled module route. */
 function navigateTo(route) {
   const state = getState();
   const targetRoute =
-    route !== 'home' && MODULE_REGISTRY[route] && state.enabledModules[route] ? route : 'home';
+    route === 'stickers'
+      ? 'stickers'
+      : route !== 'home' && MODULE_REGISTRY[route] && state.enabledModules[route]
+        ? route
+        : 'home';
 
   if (unmountCurrentModule) {
     try {
@@ -177,6 +197,7 @@ function navigateTo(route) {
     if (homeBtn) homeBtn.hidden = true;
     if (headerTitle) headerTitle.textContent = t('app.title');
     renderHomeCards(state);
+    renderHomeStickerBadge(state);
     return;
   }
 
@@ -186,10 +207,14 @@ function navigateTo(route) {
     moduleView.innerHTML = '';
   }
   if (homeBtn) homeBtn.hidden = false;
-  if (headerTitle) headerTitle.textContent = t(`modules.${targetRoute}.title`);
+  if (headerTitle) {
+    headerTitle.textContent =
+      targetRoute === 'stickers' ? t('stickers.title') : t(`modules.${targetRoute}.title`);
+  }
 
   try {
-    unmountCurrentModule = MODULE_REGISTRY[targetRoute].mount(moduleView, {
+    const mountFn = targetRoute === 'stickers' ? mountStickers : MODULE_REGISTRY[targetRoute].mount;
+    unmountCurrentModule = mountFn(moduleView, {
       navigateTo,
       announceWelcome: !isCaregiverUiOpen(),
     });
@@ -243,8 +268,9 @@ function handleStateUpdate(state) {
   renderTimerChip(state);
   renderBreakOverlay(state);
   renderDashboard(state);
+  renderHomeStickerBadge(state);
 
-  if (activeRoute !== 'home' && !state.enabledModules[activeRoute]) {
+  if (activeRoute !== 'home' && activeRoute !== 'stickers' && !state.enabledModules[activeRoute]) {
     navigateTo('home');
   } else if (activeRoute === 'home') {
     renderHomeCards(state);
@@ -284,6 +310,17 @@ async function bootstrap() {
     document.getElementById('btn-home')?.addEventListener('click', () => {
       playPop();
       navigateTo('home');
+    });
+
+    document.getElementById('btn-home-stickers')?.addEventListener('click', () => {
+      playPop();
+      navigateTo('stickers');
+    });
+
+    setOnStickerUnlocked((newlyUnlockedIds) => {
+      showStickerUnlockedToast(newlyUnlockedIds, {
+        onOpenAlbum: () => navigateTo('stickers'),
+      });
     });
 
     initCaregiver();

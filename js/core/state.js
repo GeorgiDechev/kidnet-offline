@@ -14,6 +14,7 @@
  */
 
 import { sha256Hex as sha256PureJsHex } from './sha256.js';
+import { STICKER_IDS, STICKER_PAGE_IDS } from '../data/sticker_svgs.js';
 
 const STORAGE_KEY = 'kidnet_state_v1';
 const SCHEMA_VERSION = 1;
@@ -25,6 +26,10 @@ const MODULE_KEYS = ['explore', 'learn', 'play', 'create'];
 const VALID_LANGS = ['bg', 'en'];
 const HEX_REGEX = /^[0-9a-f]+$/;
 const DATE_KEY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+const STARS_PER_STICKER = 2;
+const MAX_PLACED_STICKERS = 80;
+const VALID_STICKER_ID_SET = new Set(STICKER_IDS);
+const VALID_PAGE_ID_SET = new Set(STICKER_PAGE_IDS);
 
 const GALLERY_DB_NAME = 'kidnet_gallery_v1';
 const GALLERY_DB_VERSION = 1;
@@ -34,6 +39,7 @@ const MAX_GALLERY_ITEMS = 24;
 let currentState = null;
 const listeners = new Set();
 let hasWarnedCryptoFallback = false;
+let onStickerUnlockedCallback = null;
 
 /**
  * Return today's local calendar date key as `YYYY-MM-DD`.
@@ -129,6 +135,18 @@ async function createPinRecord(pinStr, isDefaultPin) {
 }
 
 /**
+ * Create a brand-new fail-closed default rewards object for the Sticker Album.
+ * @returns {{ totalStars: number, unlockedStickerIds: string[], placedStickers: Array<{ id: string, pageId: string, x: number, y: number, scale: number }> }}
+ */
+function createDefaultRewards() {
+  return {
+    totalStars: 0,
+    unlockedStickerIds: [],
+    placedStickers: [],
+  };
+}
+
+/**
  * Create a brand-new fail-closed default state object.
  * @returns {Promise<object>}
  */
@@ -149,6 +167,86 @@ async function createDefaultState() {
     soundEnabled: true,
     ttsEnabled: true,
     pin: await createPinRecord(DEFAULT_PIN_PLAINTEXT, true),
+    rewards: createDefaultRewards(),
+  };
+}
+
+/**
+ * Strictly validate and sanitize a persisted `rewards` payload.
+ * Missing `rewards` (upgrading from earlier versions) initializes cleanly;
+ * corrupted or tampered `rewards` fail closed to safe defaults without
+ * disturbing timer or PIN state.
+ * @param {unknown} rawRewards
+ * @returns {{ totalStars: number, unlockedStickerIds: string[], placedStickers: Array<{ id: string, pageId: string, x: number, y: number, scale: number }> }}
+ */
+function sanitizeRewards(rawRewards) {
+  if (rawRewards === undefined) {
+    return createDefaultRewards();
+  }
+  if (typeof rawRewards !== 'object' || rawRewards === null || Array.isArray(rawRewards)) {
+    console.error('[KidNet State] Corrupted rewards payload; failing closed to default rewards.');
+    return createDefaultRewards();
+  }
+
+  let totalStars = 0;
+  if (isNonNegInt(rawRewards.totalStars) && rawRewards.totalStars <= 1_000_000) {
+    totalStars = rawRewards.totalStars;
+  } else {
+    console.error('[KidNet State] Invalid rewards.totalStars; failing closed to 0:', rawRewards.totalStars);
+  }
+
+  const unlockedSet = new Set();
+  if (Array.isArray(rawRewards.unlockedStickerIds)) {
+    for (const id of rawRewards.unlockedStickerIds) {
+      if (typeof id === 'string' && VALID_STICKER_ID_SET.has(id)) {
+        unlockedSet.add(id);
+      } else {
+        console.warn('[KidNet State] Skipping invalid unlocked sticker ID:', id);
+      }
+    }
+  } else if (rawRewards.unlockedStickerIds !== undefined) {
+    console.error('[KidNet State] Corrupted rewards.unlockedStickerIds; failing closed to [].');
+  }
+
+  const placedStickers = [];
+  if (Array.isArray(rawRewards.placedStickers)) {
+    for (const entry of rawRewards.placedStickers) {
+      if (placedStickers.length >= MAX_PLACED_STICKERS) {
+        break;
+      }
+      if (
+        typeof entry === 'object' &&
+        entry !== null &&
+        typeof entry.id === 'string' &&
+        VALID_STICKER_ID_SET.has(entry.id) &&
+        typeof entry.pageId === 'string' &&
+        VALID_PAGE_ID_SET.has(entry.pageId) &&
+        typeof entry.x === 'number' &&
+        Number.isFinite(entry.x) &&
+        typeof entry.y === 'number' &&
+        Number.isFinite(entry.y) &&
+        typeof entry.scale === 'number' &&
+        Number.isFinite(entry.scale)
+      ) {
+        placedStickers.push({
+          id: entry.id,
+          pageId: entry.pageId,
+          x: Math.max(4, Math.min(96, entry.x)),
+          y: Math.max(6, Math.min(94, entry.y)),
+          scale: Math.max(0.5, Math.min(1.8, entry.scale)),
+        });
+      } else {
+        console.warn('[KidNet State] Skipping invalid placed sticker entry:', entry);
+      }
+    }
+  } else if (rawRewards.placedStickers !== undefined) {
+    console.error('[KidNet State] Corrupted rewards.placedStickers; failing closed to [].');
+  }
+
+  return {
+    totalStars,
+    unlockedStickerIds: Array.from(unlockedSet),
+    placedStickers,
   };
 }
 
@@ -256,6 +354,11 @@ export function getState() {
       failedAttempts: currentState.pin.failedAttempts,
       lockoutUntilMs: currentState.pin.lockoutUntilMs,
     },
+    rewards: {
+      totalStars: currentState.rewards.totalStars,
+      unlockedStickerIds: [...currentState.rewards.unlockedStickerIds],
+      placedStickers: currentState.rewards.placedStickers.map((entry) => ({ ...entry })),
+    },
   };
 }
 
@@ -321,7 +424,10 @@ export async function initState() {
     return getState();
   }
 
-  currentState = parsed;
+  currentState = {
+    ...parsed,
+    rewards: sanitizeRewards(parsed.rewards),
+  };
 
   // Reset daily screen-time ONLY when the local calendar date changes.
   const todayKey = getLocalDateKey();
@@ -556,6 +662,183 @@ export async function changePin(newPinStr) {
   persistState();
   notify();
   return true;
+}
+
+/* ---------- Cross-App Sticker Album Rewards ---------- */
+
+/**
+ * Register a UI notification hook fired whenever `awardActivityStar` unlocks
+ * one or more new stickers.
+ * @param {((newlyUnlockedIds: string[], sourceModule: string) => void) | null} callback
+ */
+export function setOnStickerUnlocked(callback) {
+  onStickerUnlockedCallback = typeof callback === 'function' ? callback : null;
+}
+
+/**
+ * Award star(s) for completing an activity and deterministically unlock the
+ * next locked sticker every 2 total stars earned (never creating duplicates).
+ *
+ * Safe to invoke even before `initState()` (returns a zeroed result fail-closed).
+ *
+ * @param {string} sourceModule
+ * @param {number} [count=1]
+ * @returns {{ totalStars: number, newlyUnlocked: string[], unlockedStickerIds: string[] }}
+ */
+export function awardActivityStar(sourceModule, count = 1) {
+  if (!currentState) {
+    return { totalStars: 0, newlyUnlocked: [], unlockedStickerIds: [] };
+  }
+  const safeCount = Number.isFinite(count) ? Math.max(1, Math.min(20, Math.floor(count))) : 1;
+  currentState.rewards.totalStars = Math.min(1_000_000, currentState.rewards.totalStars + safeCount);
+
+  const targetUnlocked = Math.min(
+    STICKER_IDS.length,
+    Math.floor(currentState.rewards.totalStars / STARS_PER_STICKER),
+  );
+  const owned = new Set(currentState.rewards.unlockedStickerIds);
+  const newlyUnlocked = [];
+
+  for (const stickerId of STICKER_IDS) {
+    if (owned.size >= targetUnlocked) {
+      break;
+    }
+    if (!owned.has(stickerId)) {
+      owned.add(stickerId);
+      currentState.rewards.unlockedStickerIds.push(stickerId);
+      newlyUnlocked.push(stickerId);
+    }
+  }
+
+  persistState();
+  notify();
+
+  if (newlyUnlocked.length > 0 && onStickerUnlockedCallback) {
+    try {
+      onStickerUnlockedCallback(newlyUnlocked.slice(), String(sourceModule || 'activity'));
+    } catch (error) {
+      console.error('[KidNet State] Sticker unlock notification handler failed:', error);
+    }
+  }
+
+  return {
+    totalStars: currentState.rewards.totalStars,
+    newlyUnlocked,
+    unlockedStickerIds: [...currentState.rewards.unlockedStickerIds],
+  };
+}
+
+/**
+ * Stamp an unlocked sticker onto an album page's illustrated background scene.
+ * @param {string} stickerId
+ * @param {string} pageId
+ * @param {number} x Horizontal percent in `[6..94]`
+ * @param {number} y Vertical percent in `[10..90]`
+ * @param {number} [scale=1]
+ * @returns {boolean}
+ */
+export function placeSticker(stickerId, pageId, x, y, scale = 1) {
+  if (!currentState) {
+    return false;
+  }
+  if (
+    !VALID_STICKER_ID_SET.has(stickerId) ||
+    !VALID_PAGE_ID_SET.has(pageId) ||
+    !currentState.rewards.unlockedStickerIds.includes(stickerId)
+  ) {
+    return false;
+  }
+  const safeX = Number.isFinite(x) ? Math.max(6, Math.min(94, Math.round(x * 10) / 10)) : 50;
+  const safeY = Number.isFinite(y) ? Math.max(10, Math.min(90, Math.round(y * 10) / 10)) : 50;
+  const safeScale = Number.isFinite(scale) ? Math.max(0.6, Math.min(1.6, scale)) : 1;
+
+  if (currentState.rewards.placedStickers.length >= MAX_PLACED_STICKERS) {
+    currentState.rewards.placedStickers.shift();
+  }
+  currentState.rewards.placedStickers.push({
+    id: stickerId,
+    pageId,
+    x: safeX,
+    y: safeY,
+    scale: safeScale,
+  });
+  persistState();
+  notify();
+  return true;
+}
+
+/**
+ * Update position or scale of a placed sticker by its global array index.
+ * @param {number} placedIndex
+ * @param {{ x?: number, y?: number, scale?: number }} patch
+ * @returns {boolean}
+ */
+export function updatePlacedSticker(placedIndex, patch) {
+  if (!currentState || !Number.isInteger(placedIndex)) {
+    return false;
+  }
+  const entry = currentState.rewards.placedStickers[placedIndex];
+  if (!entry || typeof patch !== 'object' || patch === null) {
+    return false;
+  }
+  if (typeof patch.x === 'number' && Number.isFinite(patch.x)) {
+    entry.x = Math.max(6, Math.min(94, Math.round(patch.x * 10) / 10));
+  }
+  if (typeof patch.y === 'number' && Number.isFinite(patch.y)) {
+    entry.y = Math.max(10, Math.min(90, Math.round(patch.y * 10) / 10));
+  }
+  if (typeof patch.scale === 'number' && Number.isFinite(patch.scale)) {
+    entry.scale = Math.max(0.6, Math.min(1.6, Math.round(patch.scale * 100) / 100));
+  }
+  persistState();
+  notify();
+  return true;
+}
+
+/**
+ * Remove a single placed sticker by its global array index.
+ * @param {number} placedIndex
+ * @returns {boolean}
+ */
+export function removePlacedSticker(placedIndex) {
+  if (!currentState || !Number.isInteger(placedIndex)) {
+    return false;
+  }
+  if (placedIndex < 0 || placedIndex >= currentState.rewards.placedStickers.length) {
+    return false;
+  }
+  currentState.rewards.placedStickers.splice(placedIndex, 1);
+  persistState();
+  notify();
+  return true;
+}
+
+/**
+ * Clear all placed stickers on a specific album page without revoking unlocks.
+ * @param {string} pageId
+ */
+export function clearPageStickers(pageId) {
+  if (!currentState || !VALID_PAGE_ID_SET.has(pageId)) {
+    return;
+  }
+  currentState.rewards.placedStickers = currentState.rewards.placedStickers.filter(
+    (entry) => entry.pageId !== pageId,
+  );
+  persistState();
+  notify();
+}
+
+/**
+ * Reset all Sticker Album progress (stars, unlocks, and placed scenes) while
+ * leaving caregiver PIN, timer, and settings completely untouched.
+ */
+export function resetStickerAlbum() {
+  if (!currentState) {
+    return;
+  }
+  currentState.rewards = createDefaultRewards();
+  persistState();
+  notify();
 }
 
 /* ---------- IndexedDB Drawings Gallery ---------- */
