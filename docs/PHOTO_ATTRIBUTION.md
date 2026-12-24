@@ -1,6 +1,6 @@
 # Offline KidNet — Real-Photo Encyclopedia Attribution
 
-All 111 real photographs bundled in `assets/photos/` were fetched at build time
+All 123 real photographs bundled in `assets/photos/` were fetched at build time
 from Public Domain (NASA Images API) and Wikimedia Commons (`Public domain`,
 `CC0`, `CC BY`, `CC BY-SA`), resized to `640×480` WebP for 100% offline playback.
 
@@ -120,3 +120,15 @@ from Public Domain (NASA Images API) and Wikimedia Commons (`Public domain`,
 | 109 | `nature_wonders.rainforest` | nature_wonders | Amazon17 (5641020319) | CIAT | CC BY-SA 2.0 | [Source](https://commons.wikimedia.org/wiki/File:Amazon17_(5641020319) |
 | 110 | `nature_wonders.glacier` | nature_wonders | Geikie Plateau Glacier | NASA / Christy Hansen | Public domain | [Source](https://commons.wikimedia.org/wiki/File:Geikie_Plateau_Glacier.JPG) |
 | 111 | `nature_wonders.mountain` | nature_wonders | Matterhorn from Domhütte - 2 | Photo: chil, on Camptocamp.org Derivative work: Zacharie Grossen | CC BY-SA 3.0 | [Source](https://commons.wikimedia.org/wiki/File:Matterhorn_from_Domh%C3%BCtte_-_2.jpg) |
+| 112 | `dinosaurs.trex` | dinosaurs | Tyrannosaurus Rex Holotype | ScottRobertAnselmo | CC BY-SA 3.0 | [Source](https://commons.wikimedia.org/wiki/File:Tyrannosaurus_Rex_Holotype.jpg) |
+| 113 | `dinosaurs.triceratops` | dinosaurs | Triceratops herd AM | IJReid | CC BY 4.0 | [Source](https://commons.wikimedia.org/wiki/File:Triceratops_herd_AM.jpg) |
+| 114 | `dinosaurs.stegosaurus` | dinosaurs | HMNS Stegosaurus | Evolutionnumber9 | CC BY-SA 4.0 | [Source](https://commons.wikimedia.org/wiki/File:HMNS_Stegosaurus.jpg) |
+| 115 | `dinosaurs.brachiosaurus` | dinosaurs | Brachiosaurus mount | Matt Wedel | CC BY 3.0 | [Source](https://commons.wikimedia.org/wiki/File:Brachiosaurus_mount.jpg) |
+| 116 | `dinosaurs.velociraptor` | dinosaurs | Velociraptor skeleton white background | Eduard Solà Vázquez | CC BY 3.0 | [Source](https://commons.wikimedia.org/wiki/File:Velociraptor_skeleton_white_background.jpg) |
+| 117 | `dinosaurs.ankylosaurus` | dinosaurs | Ankylosaur head - cast - Custer County Montana - Museum of the Rockies - 2013-07-08 | Tim Evanson | CC BY-SA 2.0 | [Source](https://commons.wikimedia.org/wiki/File:Ankylosaur_head_-_cast_-_Custer_County_Montana_-_Museum_of_the_Rockies_-_2013-07-08.jpg) |
+| 118 | `dinosaurs.diplodocus` | dinosaurs | CM Diplodocus | ScottRobertAnselmo | CC BY-SA 3.0 | [Source](https://commons.wikimedia.org/wiki/File:CM_Diplodocus.jpg) |
+| 119 | `dinosaurs.spinosaurus` | dinosaurs | Digital flesh model of Spinosaurus | Paul C Sereno, Nathan Myhrvold, Donald M Henderson, Frank E Fish, Dan... | CC BY 4.0 | [Source](https://commons.wikimedia.org/wiki/File:Digital_flesh_model_of_Spinosaurus.jpg) |
+| 120 | `dinosaurs.pteranodon` | dinosaurs | Pteranodon amnh martyniuk | Matt Martyniuk | CC BY 3.0 | [Source](https://commons.wikimedia.org/wiki/File:Pteranodon_amnh_martyniuk.jpg) |
+| 121 | `dinosaurs.parasaurolophus` | dinosaurs | FMNH Parasaurolophus fossil | Zissoudisctrucker | CC BY-SA 4.0 | [Source](https://commons.wikimedia.org/wiki/File:FMNH_Parasaurolophus_fossil.jpg) |
+| 122 | `dinosaurs.plesiosaurus` | dinosaurs | Paleo Hall at HMNS plesiosaur | Kim Alaniz | CC BY 2.0 | [Source](https://commons.wikimedia.org/wiki/File:Paleo_Hall_at_HMNS_plesiosaur.jpg) |
+| 123 | `dinosaurs.iguanodon` | dinosaurs | Iguanodon de Bernissart IRSNB 01 | Ben2 | CC BY-SA 3.0 | [Source](https://commons.wikimedia.org/wiki/File:Iguanodon_de_Bernissart_IRSNB_01.JPG) |

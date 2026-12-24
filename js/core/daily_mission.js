@@ -85,6 +85,22 @@ export const DAILY_MISSION_CATALOG = Object.freeze([
     icon: '🚀',
     labelKey: 'activities.space_quiz',
   }),
+  Object.freeze({
+    id: 'dinosaurs',
+    bucket: 'learn',
+    route: 'explore',
+    subtab: 'dinosaurs',
+    icon: '🦖',
+    labelKey: 'activities.dinosaurs',
+  }),
+  Object.freeze({
+    id: 'professions',
+    bucket: 'learn',
+    route: 'learn',
+    subtab: 'professions',
+    icon: '👩‍🚒',
+    labelKey: 'activities.professions',
+  }),
 
   // Bucket 2: Play & Logic
   Object.freeze({
@@ -134,6 +150,14 @@ export const DAILY_MISSION_CATALOG = Object.freeze([
     subtab: 'maze',
     icon: '🧭',
     labelKey: 'activities.maze',
+  }),
+  Object.freeze({
+    id: 'seasons_dressup',
+    bucket: 'play',
+    route: 'play',
+    subtab: 'seasonsDressup',
+    icon: '🧥',
+    labelKey: 'activities.seasons_dressup',
   }),
 
   // Bucket 3: Create & Music

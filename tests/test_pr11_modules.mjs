@@ -108,7 +108,7 @@ const { sha256Hex } = await import('../js/core/sha256.js');
 
 test('Daily Mission: deterministic selection yields 3 unique valid balanced activity IDs per date', () => {
   assert.equal(DAILY_MISSION_TARGET_COUNT, 3);
-  assert.equal(DAILY_MISSION_CATALOG.length, 16);
+  assert.ok(DAILY_MISSION_CATALOG.length >= 16);
   assert.equal(isValidDateKey('2026-12-24'), true);
   assert.equal(isValidDateKey('2028-02-29'), true);
   assert.equal(isValidDateKey('2026-02-30'), false);

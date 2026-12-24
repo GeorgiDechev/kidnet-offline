@@ -15,7 +15,7 @@
 
 importScripts('./js/core/sw_range.js');
 
-const CACHE_NAME = 'kidnet-offline-v13';
+const CACHE_NAME = 'kidnet-offline-v14';
 const AUDIO_PRECACHE_CONCURRENCY = 5;
 const PROGRESS_BROADCAST_INTERVAL = 8;
 
@@ -53,8 +53,10 @@ const PRECACHE_ASSETS = [
   './js/modules/explore.js',
   './js/modules/deep_space.js',
   './js/modules/vehicles.js',
+  './js/modules/dinosaurs.js',
   './js/modules/learn.js',
   './js/modules/animal_kingdom.js',
+  './js/modules/professions.js',
   './js/modules/alphabet.js',
   './js/modules/word_builder.js',
   './js/modules/counting.js',
@@ -65,6 +67,7 @@ const PRECACHE_ASSETS = [
   './js/modules/memory_match.js',
   './js/modules/logic_patterns.js',
   './js/modules/puzzles.js',
+  './js/modules/seasons_dressup.js',
   './js/modules/shadow_match.js',
   './js/modules/sorting.js',
   './js/modules/maze.js',

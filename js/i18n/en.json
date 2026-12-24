@@ -317,7 +317,8 @@
     "tabs": {
       "space": "Space Planetarium",
       "deepSpace": "Deep Space",
-      "vehicles": "Vehicles & Machines"
+      "vehicles": "Vehicles & Machines",
+      "dinosaurs": "Dinosaurs"
     },
     "badges": {
       "sizeTitle": "Size vs. Earth",
@@ -609,12 +610,100 @@
           "fact": "Fills with warm air and floats gently above hills like a colorful cloud!"
         }
       }
+    },
+    "dinosaurs": {
+      "title": "Dinosaurs & Fossil Dig",
+      "prompt": "Meet mighty dinosaurs or brush away sand to uncover a hidden fossil!",
+      "digPrompt": "Brush the sand with your finger or stylus to uncover the hidden fossil!",
+      "digWin": "Hooray! You uncovered a real dinosaur fossil!",
+      "digRoundComplete": "Awesome paleontologist! You completed three digs and earned a star!",
+      "modeEncyclopedia": "Encyclopedia",
+      "modeDig": "Fossil Dig",
+      "filters": {
+        "all": "All (12)",
+        "herbivore": "Plant-Eaters",
+        "carnivore": "Meat-Eaters"
+      },
+      "badges": {
+        "dietLabel": "Diet",
+        "sizeLabel": "Size"
+      },
+      "diets": {
+        "herbivore": "Plant-Eater",
+        "carnivore": "Meat-Eater"
+      },
+      "sizes": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large",
+        "giant": "Giant"
+      },
+      "digProgress": "Sand cleared: {percent}%",
+      "digCounter": "Digs: {done}/{total}",
+      "helpBrushBtn": "Help Brush",
+      "nextDigBtn": "Next Dig",
+      "playAgainBtn": "Dig 3 More",
+      "discoveredTitle": "You found {name}!",
+      "quizPrompt": "Which dinosaur did you uncover?",
+      "quizCorrect": "That is right! You recognized the dinosaur!",
+      "quizTryAgain": "Take a close look at the photo and try again!",
+      "items": {
+        "trex": {
+          "name": "Tyrannosaurus Rex",
+          "fact": "Had a massive head, sharp teeth, and was known as the dinosaur king."
+        },
+        "triceratops": {
+          "name": "Triceratops",
+          "fact": "Had three strong horns and a wide frill to stay safe while eating plants."
+        },
+        "stegosaurus": {
+          "name": "Stegosaurus",
+          "fact": "Wore tall plates along its back and four spikes on its tail."
+        },
+        "brachiosaurus": {
+          "name": "Brachiosaurus",
+          "fact": "Used its extra-long neck to reach the highest treetop leaves."
+        },
+        "velociraptor": {
+          "name": "Velociraptor",
+          "fact": "Was a small, super-fast feathered runner and clever hunter."
+        },
+        "ankylosaurus": {
+          "name": "Ankylosaurus",
+          "fact": "Wore tough bony armor and carried a heavy club at the end of its tail."
+        },
+        "diplodocus": {
+          "name": "Diplodocus",
+          "fact": "One of the longest dinosaurs ever, with a neck and tail like a bridge."
+        },
+        "spinosaurus": {
+          "name": "Spinosaurus",
+          "fact": "Had a huge sail on its back and loved catching fish in rivers."
+        },
+        "pteranodon": {
+          "name": "Pteranodon",
+          "fact": "An ancient flying reptile with giant wings that soared above the sea."
+        },
+        "parasaurolophus": {
+          "name": "Parasaurolophus",
+          "fact": "Wore a long hollow crest on its head that could toot like a trumpet."
+        },
+        "plesiosaurus": {
+          "name": "Plesiosaurus",
+          "fact": "A sea reptile with a long neck and four flippers that glided underwater."
+        },
+        "iguanodon": {
+          "name": "Iguanodon",
+          "fact": "A gentle plant-eating dinosaur with a spiky thumb to protect itself."
+        }
+      }
     }
   },
   "learn": {
     "subtabs": {
       "discovery": "Discovery Cards",
       "animalKingdom": "Animal Kingdom",
+      "professions": "Professions",
       "alphabet": "ABC",
       "counting": "Counting 1–10",
       "numberMatch": "Number Match",
@@ -1721,6 +1810,84 @@
       "slotsLabel": "Word slots",
       "lettersLabel": "Letter tiles",
       "wordCounter": "Word {current} of {total}"
+    },
+    "professions": {
+      "title": "Professions & Tools",
+      "prompt": "Meet friendly helpers and learn which tools they use every day!",
+      "modeExplore": "Explore",
+      "modeQuiz": "Who Uses What?",
+      "quizPromptTool": "Which tool does this helper use?",
+      "quizPromptWho": "Who works with this tool?",
+      "quizQuestionTool": "What does the {name} use?",
+      "quizQuestionWho": "Who uses the {tool}?",
+      "quizCorrect": "Hooray! That is the right match!",
+      "quizTryAgain": "Give it another friendly try!",
+      "roundWin": "Wonderful! You matched all five helpers and earned a star!",
+      "roundWinSub": "A shiny new star joined your album!",
+      "taskCounter": "Task {current}/{total}",
+      "toolsHeading": "Tools",
+      "vehicleHeading": "Work Vehicle",
+      "newRoundBtn": "Play Again",
+      "items": {
+        "firefighter": {
+          "name": "Firefighter",
+          "desc": "The firefighter puts out fires and helps people stay safe."
+        },
+        "doctor": {
+          "name": "Doctor",
+          "desc": "The doctor checks on kids and helps everyone feel healthy."
+        },
+        "astronaut": {
+          "name": "Astronaut",
+          "desc": "The astronaut flies in a rocket to explore stars and planets."
+        },
+        "chef": {
+          "name": "Chef",
+          "desc": "The chef cooks tasty soups, pancakes, and warm meals."
+        },
+        "builder": {
+          "name": "Builder",
+          "desc": "The builder builds sturdy houses, bridges, and cozy schools."
+        },
+        "police": {
+          "name": "Police Officer",
+          "desc": "The police officer keeps streets safe and helps everyone cross."
+        },
+        "teacher": {
+          "name": "Teacher",
+          "desc": "The teacher helps kids learn letters, numbers, and fun songs."
+        },
+        "farmer": {
+          "name": "Farmer",
+          "desc": "The farmer grows fresh fruits, vegetables, and cares for farm animals."
+        }
+      },
+      "tools": {
+        "fire_hose": "Fire Hose",
+        "fire_helmet": "Fire Helmet",
+        "fire_ladder": "Ladder",
+        "stethoscope": "Stethoscope",
+        "thermometer": "Thermometer",
+        "first_aid": "First Aid Kit",
+        "space_helmet": "Space Helmet",
+        "rocket_model": "Rocket",
+        "telescope": "Telescope",
+        "chef_hat": "Chef Hat",
+        "frying_pan": "Frying Pan",
+        "wooden_spoon": "Wooden Spoon",
+        "hammer": "Hammer",
+        "hard_hat": "Hard Hat",
+        "trowel": "Trowel",
+        "police_badge": "Badge",
+        "whistle": "Whistle",
+        "patrol_light": "Patrol Light",
+        "chalkboard": "Chalkboard",
+        "book": "Book",
+        "pencil": "Pencil",
+        "watering_can": "Watering Can",
+        "tractor_tool": "Tractor",
+        "wheat": "Wheat"
+      }
     }
   },
   "play": {
@@ -1728,6 +1895,7 @@
       "memory": "Memory Match",
       "patterns": "Logic Patterns",
       "puzzles": "Photo Puzzles",
+      "seasonsDressup": "Seasons Dress-Up",
       "odd": "Odd One Out",
       "shadow": "Shadow Match",
       "sorting": "Shape & Color Sort",
@@ -1896,7 +2064,63 @@
     "oddCorrect": "Great eye! You found it!",
     "oddTryAgain": "Take one more friendly look!",
     "oddScore": "Stars: {score}",
-    "nextPuzzle": "Next Puzzle"
+    "nextPuzzle": "Next Puzzle",
+    "seasonsDressup": {
+      "title": "Seasons & Dress-Up",
+      "prompt": "Look at the weather outside and pick three right clothes for our friend!",
+      "tryAgain": "Hmm, another outfit fits this weather better! Try again!",
+      "roundWin": "Hooray! You dressed our friend for all four seasons and earned a star!",
+      "roundWinSub": "A shiny new star joined your album!",
+      "seasonComplete": "Great outfit! Our friend is ready to play outside!",
+      "modeGame": "Dress for the Weather",
+      "modeFree": "Free Dress-Up",
+      "nextSeasonBtn": "Next Season",
+      "playAgainBtn": "Play Again",
+      "resetOutfitBtn": "Clear Outfit",
+      "progressLabel": "Dressed: {done}/{total}",
+      "seasonCounter": "Season {current}/{total}",
+      "freeHint": "Pick any season and mix outfits freely!",
+      "slots": {
+        "head": "Head & Accessory",
+        "top": "Top & Coat",
+        "bottom": "Shoes & Bottoms"
+      },
+      "seasonLabels": {
+        "spring": "Spring",
+        "summer": "Summer",
+        "autumn": "Autumn",
+        "winter": "Winter"
+      },
+      "weatherLabels": {
+        "spring": "Rain & Puddles",
+        "summer": "Sun & Heat",
+        "autumn": "Wind & Leaves",
+        "winter": "Snow & Cold"
+      },
+      "prompts": {
+        "spring": "It is spring with rain and puddles! What should we wear?",
+        "summer": "It is summer with bright sun and heat! What should we wear?",
+        "autumn": "It is autumn with wind and falling leaves! What should we wear?",
+        "winter": "It is winter with snow and cold! What should we wear?"
+      },
+      "items": {
+        "winter_hat": "Winter Hat",
+        "sun_cap": "Sun Cap",
+        "sun_glasses": "Sunglasses",
+        "umbrella": "Umbrella",
+        "scarf": "Warm Scarf",
+        "winter_coat": "Winter Coat",
+        "raincoat": "Raincoat",
+        "tshirt": "T-Shirt",
+        "hoodie": "Cozy Hoodie",
+        "windbreaker": "Windbreaker",
+        "winter_boots": "Snow Boots",
+        "rain_boots": "Rain Boots",
+        "shorts": "Shorts",
+        "sneakers": "Sneakers",
+        "sandals": "Sandals"
+      }
+    }
   },
   "create": {
     "tabs": {
@@ -2168,7 +2392,10 @@
     "maze": "Adventure Mazes",
     "tracing": "Stylus Tracing",
     "connect_dots": "Connect the Dots",
-    "music_studio": "Music Studio"
+    "music_studio": "Music Studio",
+    "dinosaurs": "Dinosaurs & Fossils",
+    "seasons_dressup": "Seasons Dress-Up",
+    "professions": "Professions"
   },
   "stickerSandbox": {
     "scenesLabel": "Choose a scene",

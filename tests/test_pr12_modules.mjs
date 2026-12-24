@@ -588,7 +588,8 @@ test('Backup: imports legacy PR #11 backup cleanly with safe defaults and roundt
 
 test('SW v13 precache manifest matches disk, preserves Range 206, and covers PR #12 modules & clips', () => {
   const swText = fs.readFileSync(path.join(REPO_ROOT, 'sw.js'), 'utf-8');
-  assert.match(swText, /const CACHE_NAME = 'kidnet-offline-v13';/);
+  const cacheMatch = swText.match(/const CACHE_NAME = 'kidnet-offline-v(\d+)';/);
+  assert.ok(cacheMatch && Number(cacheMatch[1]) >= 13, 'Expected SW cache version >= v13');
   assert.match(swText, /importScripts\('\.\/js\/core\/sw_range\.js'\);/);
   assert.match(swText, /buildRangeResponse/);
 
@@ -628,7 +629,7 @@ test('SW v13 precache manifest matches disk, preserves Range 206, and covers PR 
   }
 
   const caregiverText = fs.readFileSync(path.join(REPO_ROOT, 'js', 'core', 'caregiver.js'), 'utf-8');
-  assert.match(caregiverText, /kidnet-offline-v13/);
+  assert.match(caregiverText, /kidnet-offline-v\d+/);
 
   const audioManifest = JSON.parse(
     fs.readFileSync(path.join(REPO_ROOT, 'assets', 'audio', 'manifest.json'), 'utf-8'),

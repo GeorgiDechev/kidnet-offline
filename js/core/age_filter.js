@@ -50,6 +50,13 @@ export const MODULE_AGE_BANDS = Object.freeze({
     bands: Object.freeze(['3-4', '5-6']),
     recommendedFor: Object.freeze(['3-4']),
   }),
+  'explore.dinosaurs': Object.freeze({
+    route: 'explore',
+    subtab: 'dinosaurs',
+    activityId: 'dinosaurs',
+    bands: Object.freeze(['3-4', '5-6']),
+    recommendedFor: Object.freeze(['3-4', '5-6']),
+  }),
 
   // ---- Learn (Открития) ----
   'learn.discovery': Object.freeze({
@@ -63,6 +70,13 @@ export const MODULE_AGE_BANDS = Object.freeze({
     route: 'learn',
     subtab: 'animalKingdom',
     activityId: 'animal_quiz',
+    bands: Object.freeze(['3-4', '5-6']),
+    recommendedFor: Object.freeze(['3-4', '5-6']),
+  }),
+  'learn.professions': Object.freeze({
+    route: 'learn',
+    subtab: 'professions',
+    activityId: 'professions',
     bands: Object.freeze(['3-4', '5-6']),
     recommendedFor: Object.freeze(['3-4', '5-6']),
   }),
@@ -128,6 +142,13 @@ export const MODULE_AGE_BANDS = Object.freeze({
     route: 'play',
     subtab: 'puzzles',
     activityId: 'puzzles',
+    bands: Object.freeze(['3-4', '5-6']),
+    recommendedFor: Object.freeze(['3-4', '5-6']),
+  }),
+  'play.seasonsDressup': Object.freeze({
+    route: 'play',
+    subtab: 'seasonsDressup',
+    activityId: 'seasons_dressup',
     bands: Object.freeze(['3-4', '5-6']),
     recommendedFor: Object.freeze(['3-4', '5-6']),
   }),

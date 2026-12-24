@@ -185,6 +185,9 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 ("js/modules/word_builder.js", "text/javascript"),
                 ("js/modules/stickers.js", "text/javascript"),
                 ("js/modules/sticker_sandbox.js", "text/javascript"),
+                ("js/modules/dinosaurs.js", "text/javascript"),
+                ("js/modules/seasons_dressup.js", "text/javascript"),
+                ("js/modules/professions.js", "text/javascript"),
                 ("js/modules/number_match.js", "text/javascript"),
                 ("js/modules/size_order.js", "text/javascript"),
                 ("js/modules/deep_space.js", "text/javascript"),
@@ -282,6 +285,13 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 "create.stickerSandbox.prompt",
                 "create.stickerSandbox.reward",
                 "break.breathePrompt",
+                "explore.dinosaurs.prompt",
+                "explore.dinosaurs.digPrompt",
+                "explore.dinosaurs.items.trex",
+                "play.seasonsDressup.prompts.winter",
+                "play.seasonsDressup.roundWin",
+                "learn.professions.prompt",
+                "learn.professions.items.firefighter",
             ):
                 for lang in ("bg", "en"):
                     sample_clip = audio_manifest["clips"][lang][sample_key]
@@ -290,14 +300,16 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                         self.assertEqual(resp.status, 200)
                         self.assertTrue(resp.headers.get("Content-Type", "").startswith("audio/mpeg"))
 
-            # Verify photo manifest and sample WebP photos across all 4 categories resolve under subpath.
+            # Verify photo manifest and sample WebP photos across all 5 categories resolve under subpath.
             photo_manifest = json.loads(bodies["assets/photos/manifest.json"].decode("utf-8"))
-            self.assertGreaterEqual(len(photo_manifest["photos"]), 111)
+            self.assertGreaterEqual(len(photo_manifest["photos"]), 123)
             for sample_photo_key in (
                 "animals.lion",
                 "space.saturn",
                 "vehicles.helicopter",
                 "nature_wonders.volcano",
+                "dinosaurs.trex",
+                "dinosaurs.triceratops",
             ):
                 photo_rel = photo_manifest["photos"][sample_photo_key]["path"]
                 resolved_photo = urllib.parse.urljoin(base_url, f"./{photo_rel}")
@@ -312,17 +324,17 @@ class TestOfflineAuditAndServer(unittest.TestCase):
             server.server_close()
             thread.join(timeout=5)
 
-    def test_sw_v13_precache_manifest_matches_disk(self) -> None:
-        """Verify SW v13 precache manifest lists every core asset on disk and keeps Range 206."""
+    def test_sw_v14_precache_manifest_matches_disk(self) -> None:
+        """Verify SW v14 precache manifest lists every core asset on disk and keeps Range 206."""
         sw_text = (REPO_ROOT / "sw.js").read_text(encoding="utf-8")
-        self.assertIn("const CACHE_NAME = 'kidnet-offline-v13';", sw_text)
+        self.assertIn("const CACHE_NAME = 'kidnet-offline-v14';", sw_text)
         self.assertIn("importScripts('./js/core/sw_range.js');", sw_text)
         self.assertIn("buildRangeResponse", sw_text)
 
         match = re.search(r"const PRECACHE_ASSETS = \[(.*?)\];", sw_text, re.DOTALL)
         self.assertIsNotNone(match, "Could not locate PRECACHE_ASSETS in sw.js")
         entries = re.findall(r"'([^']+)'", match.group(1))
-        self.assertGreaterEqual(len(entries), 51)
+        self.assertGreaterEqual(len(entries), 54)
 
         for rel in entries:
             self.assertTrue(rel.startswith("./"), f"SW asset must be subpath-safe: {rel}")

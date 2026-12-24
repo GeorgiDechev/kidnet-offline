@@ -17,6 +17,7 @@ import {
 import { playPlanetTone, playPop, speakKey, stopSpeech } from '../core/audio.js';
 import { playTap } from '../core/sfx.js';
 import { mountVehicles } from './vehicles.js';
+import { mountDinosaurs } from './dinosaurs.js';
 import {
   PLANET_BADGES,
   mountDeepSpace,
@@ -138,7 +139,7 @@ function renderBodyArt(key, cx, cy, r) {
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountExplore(container, options = {}) {
-  const validSubtabs = ['space', 'deepSpace', 'vehicles'];
+  const validSubtabs = ['space', 'deepSpace', 'vehicles', 'dinosaurs'];
   const getAgeProfile = () => {
     try {
       return getState().ageProfile || 'all';
@@ -483,6 +484,8 @@ export function mountExplore(container, options = {}) {
           launchRocketFrom(targetId);
         },
       });
+    } else if (activeSubtab === 'dinosaurs') {
+      unmountSub = mountDinosaurs(host);
     } else {
       unmountSub = mountVehicles(host);
     }
