@@ -68,6 +68,19 @@
     </div>
   </header>
 
+  <!-- Gentle 2-minute remaining screen-time banner (non-intrusive) -->
+  <div id="timer-warning-banner" class="timer-warning-banner" role="status" aria-live="polite" hidden>
+    <span class="timer-warning-icon" aria-hidden="true">⏰</span>
+    <span id="timer-warning-text" class="timer-warning-text" data-i18n="timer.warningBanner">Остават 2 минути</span>
+    <span id="timer-warning-countdown" class="timer-warning-countdown">02:00</span>
+    <button
+      id="btn-dismiss-timer-warning"
+      type="button"
+      class="timer-warning-dismiss"
+      aria-label="Затвори"
+    >✕</button>
+  </div>
+
   <!-- Main application viewport switching between Home and active module -->
   <main id="main-viewport" class="main-viewport">
     <section id="view-home" class="view-home" aria-labelledby="home-greeting">
@@ -91,6 +104,12 @@
           </button>
         </div>
       </div>
+
+      <!-- Compact colorful Daily Mission (X/3) card -->
+      <section id="daily-mission-card" class="daily-mission-card" aria-labelledby="daily-mission-title">
+        <!-- Populated dynamically by js/app.js -->
+      </section>
+
       <div id="home-cards" class="home-cards" role="list">
         <!-- Populated dynamically by js/app.js so enabledModules stays in sync -->
       </div>
@@ -159,8 +178,8 @@
         <button
           id="btn-lock-parents-trigger"
           type="button"
-          class="hold-btn parents-btn parents-btn-light"
-          aria-label="Родители"
+          class="hold-btn parents-btn parents-btn-light break-parent-pin-btn"
+          aria-label="За родител (PIN)"
           data-hold-ms="3000"
         >
           <svg class="hold-ring" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
@@ -172,8 +191,33 @@
             <path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
             <circle cx="12" cy="15" r="1.6" fill="currentColor" />
           </svg>
-          <span class="hold-label" data-i18n="nav.parents">Родители</span>
+          <span class="hold-label" data-i18n="break.parentPinShort">PIN</span>
         </button>
+        <span class="break-parent-pin-caption" data-i18n="break.parentPinBtn">За родител (PIN)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parent Break-Unlock Action Modal (shown after PIN verified from Break Overlay) -->
+  <div
+    id="break-unlock-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="break-unlock-title"
+    hidden
+  >
+    <div class="modal-card pin-card break-unlock-card">
+      <div class="modal-header">
+        <h2 id="break-unlock-title" class="modal-title" data-i18n="break.unlockTitle">Удължаване на сесията</h2>
+        <button id="btn-break-unlock-cancel" type="button" class="pill-btn secondary-btn" data-i18n="common.cancel">Отказ</button>
+      </div>
+      <p class="pin-subtitle" data-i18n="break.unlockSubtitle">Изберете колко време да добавите или спрете таймера за днес:</p>
+      <div class="break-unlock-actions">
+        <button id="btn-break-extend-10" type="button" class="pill-btn primary-btn" data-i18n="caregiver.extend10">+10 мин</button>
+        <button id="btn-break-extend-15" type="button" class="pill-btn accent-btn" data-i18n="caregiver.extend15">+15 мин</button>
+        <button id="btn-break-disable-today" type="button" class="pill-btn secondary-btn" data-i18n="break.disableToday">Спри таймера за днес</button>
+        <button id="btn-break-open-dashboard" type="button" class="pill-btn secondary-btn" data-i18n="caregiver.title">Родителски панел</button>
       </div>
     </div>
   </div>
@@ -264,16 +308,17 @@
           </div>
 
           <div class="preset-row" role="group" aria-label="Дневен лимит">
+            <button type="button" class="preset-btn" data-limit="0" data-i18n="caregiver.limitOff">Изкл.</button>
             <button type="button" class="preset-btn" data-limit="900" data-i18n="caregiver.limit15">15 мин</button>
+            <button type="button" class="preset-btn" data-limit="1200" data-i18n="caregiver.limit20">20 мин</button>
             <button type="button" class="preset-btn" data-limit="1800" data-i18n="caregiver.limit30">30 мин</button>
             <button type="button" class="preset-btn" data-limit="2700" data-i18n="caregiver.limit45">45 мин</button>
-            <button type="button" class="preset-btn" data-limit="3600" data-i18n="caregiver.limit60">60 мин</button>
-            <button type="button" class="preset-btn" data-limit="0" data-i18n="caregiver.limitUnlimited">Без лимит</button>
           </div>
 
           <div class="action-row">
+            <button id="btn-extend-10" type="button" class="pill-btn primary-btn" data-i18n="caregiver.extend10">+10 мин</button>
             <button id="btn-extend-15" type="button" class="pill-btn accent-btn" data-i18n="caregiver.extend15">+15 мин</button>
-            <button id="btn-reset-timer" type="button" class="pill-btn secondary-btn" data-i18n="caregiver.resetTimer">Нулирай днешния таймер</button>
+            <button id="btn-reset-timer" type="button" class="pill-btn secondary-btn" data-i18n="caregiver.resetTimer">Нулирай текущата сесия</button>
             <button id="btn-lock-now" type="button" class="pill-btn danger-btn" data-i18n="caregiver.lockNow">Почивка сега</button>
           </div>
         </section>
@@ -352,6 +397,50 @@
               Синхронизирай офлайн кеша
             </button>
           </div>
+        </section>
+
+        <!-- Local Module Statistics card (100% offline) -->
+        <section class="dash-section dash-section-wide caregiver-stats-section" id="caregiver-stats-section" aria-live="polite">
+          <div class="offline-status-header">
+            <h3 class="dash-section-title" data-i18n="caregiver.statsTitle">Статистика по модули</h3>
+            <span id="dash-stats-last" class="stats-last-badge"></span>
+          </div>
+          <div class="stats-kpi-grid">
+            <div class="stat-box">
+              <span class="stat-label" data-i18n="caregiver.statsStars">Общо звезди</span>
+              <strong id="dash-stats-stars" class="stat-value">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label" data-i18n="caregiver.statsStickers">Стикери</span>
+              <strong id="dash-stats-stickers" class="stat-value">0/36</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label" data-i18n="caregiver.statsMissions">Дневни мисии</span>
+              <strong id="dash-stats-missions" class="stat-value">0</strong>
+            </div>
+          </div>
+          <div id="dash-stats-bars" class="stats-bars-list"></div>
+        </section>
+
+        <!-- Fail-Closed JSON Backup Export / Import with SHA-256 -->
+        <section class="dash-section dash-section-wide caregiver-backup-section" id="caregiver-backup-section">
+          <div class="offline-status-header">
+            <h3 class="dash-section-title" data-i18n="caregiver.backupTitle">Резервно копие (JSON + SHA-256)</h3>
+            <span class="offline-badge offline-badge-ready" data-i18n="caregiver.backupOfflineBadge">100% офлайн</span>
+          </div>
+          <p class="backup-hint" data-i18n="caregiver.backupHint">
+            Изтеглете или възстановете прогреса, стикерите и дневните мисии като подписан локален JSON файл (без PIN код).
+          </p>
+          <div class="action-row">
+            <button id="btn-backup-export" type="button" class="pill-btn primary-btn" data-i18n="caregiver.backupExportBtn">
+              Изтегли резервно копие
+            </button>
+            <button id="btn-backup-import" type="button" class="pill-btn accent-btn" data-i18n="caregiver.backupImportBtn">
+              Възстанови от файл (.json)
+            </button>
+            <input id="input-backup-import" type="file" accept=".json,application/json" hidden />
+          </div>
+          <p id="backup-feedback" class="form-feedback" role="status" aria-live="polite"></p>
         </section>
 
         <!-- Sticker Album Reset control (independent of PIN/timer) -->

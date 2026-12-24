@@ -127,7 +127,11 @@ function generateOddPuzzle(roundIndex) {
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountPlay(container, options = {}) {
-  let activeGame = 'memory'; // 'memory' | 'patterns' | 'puzzles' | 'odd' | 'shadow' | 'sorting' | 'maze'
+  const validPlayGames = ['memory', 'patterns', 'puzzles', 'odd', 'shadow', 'sorting', 'maze'];
+  let activeGame =
+    typeof options.initialSubtab === 'string' && validPlayGames.includes(options.initialSubtab)
+      ? options.initialSubtab
+      : 'memory'; // 'memory' | 'patterns' | 'puzzles' | 'odd' | 'shadow' | 'sorting' | 'maze'
   let unmountSub = null;
 
   // Memory Match state

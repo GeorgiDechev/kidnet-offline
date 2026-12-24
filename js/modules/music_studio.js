@@ -28,6 +28,7 @@ import {
   playCelebrate,
   speakKey,
   stopSpeech,
+  registerAudioStopHook,
 } from '../core/audio.js';
 import { awardActivityStar } from '../core/state.js';
 
@@ -1064,8 +1065,15 @@ export function mountMusicStudio(container) {
   render();
   void speakKey('create.musicStudio.prompt', t('create.musicStudio.prompt'), getLang());
 
+  const unregisterAudioStop = registerAudioStopHook(() => {
+    clearTimers();
+    isMelodyDemoPlaying = false;
+    synth.dispose();
+  });
+
   return () => {
     mounted = false;
+    unregisterAudioStop();
     clearTimers();
     detachKeyListener();
     synth.dispose();

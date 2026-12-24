@@ -158,6 +158,6 @@ export function applyTranslations(rootEl = document) {
   }
   const lockParentsBtn = document.getElementById('btn-lock-parents-trigger');
   if (lockParentsBtn) {
-    lockParentsBtn.setAttribute('aria-label', t('nav.parents'));
+    lockParentsBtn.setAttribute('aria-label', t('break.parentPinBtn'));
   }
 }

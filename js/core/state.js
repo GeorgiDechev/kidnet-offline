@@ -15,6 +15,14 @@
 
 import { sha256Hex as sha256PureJsHex } from './sha256.js';
 import { STICKER_IDS, STICKER_PAGE_IDS } from '../data/sticker_svgs.js';
+import {
+  DAILY_MISSION_BONUS_STARS,
+  createDailyMissionState,
+  sanitizeDailyMissionState,
+  recordDailyMissionActivity,
+  isValidActivityId,
+} from './daily_mission.js';
+import { WARNING_THRESHOLD_SEC } from './screen_timer.js';
 
 const STORAGE_KEY = 'kidnet_state_v1';
 const SCHEMA_VERSION = 1;
@@ -40,6 +48,7 @@ let currentState = null;
 const listeners = new Set();
 let hasWarnedCryptoFallback = false;
 let onStickerUnlockedCallback = null;
+let onDailyMissionCompletedCallback = null;
 
 /**
  * Return today's local calendar date key as `YYYY-MM-DD`.
@@ -147,16 +156,30 @@ function createDefaultRewards() {
 }
 
 /**
+ * Create a brand-new fail-closed default local activity statistics object.
+ * @returns {{ byActivity: Record<string, { rounds: number, stars: number, lastPlayedAt: number }>, lastActivityId: string | null, lastActivityAt: number }}
+ */
+function createDefaultActivityStats() {
+  return {
+    byActivity: {},
+    lastActivityId: null,
+    lastActivityAt: 0,
+  };
+}
+
+/**
  * Create a brand-new fail-closed default state object.
  * @returns {Promise<object>}
  */
 async function createDefaultState() {
+  const todayKey = getLocalDateKey();
   return {
     schemaVersion: SCHEMA_VERSION,
-    dateKey: getLocalDateKey(),
+    dateKey: todayKey,
     dailyLimitSec: DEFAULT_DAILY_LIMIT_SEC,
     usedSec: 0,
     isLocked: false,
+    warningShownForSession: false,
     enabledModules: {
       explore: true,
       learn: true,
@@ -168,6 +191,8 @@ async function createDefaultState() {
     ttsEnabled: true,
     pin: await createPinRecord(DEFAULT_PIN_PLAINTEXT, true),
     rewards: createDefaultRewards(),
+    dailyMission: createDailyMissionState(todayKey, 0),
+    activityStats: createDefaultActivityStats(),
   };
 }
 
@@ -247,6 +272,50 @@ function sanitizeRewards(rawRewards) {
     totalStars,
     unlockedStickerIds: Array.from(unlockedSet),
     placedStickers,
+  };
+}
+
+/**
+ * Strictly validate and sanitize persisted local `activityStats`.
+ * Upgrades missing stats cleanly and fails closed on corrupted entries without
+ * affecting rewards, timer, or PIN state.
+ * @param {unknown} rawStats
+ * @returns {{ byActivity: Record<string, { rounds: number, stars: number, lastPlayedAt: number }>, lastActivityId: string | null, lastActivityAt: number }}
+ */
+function sanitizeActivityStats(rawStats) {
+  if (rawStats === undefined) {
+    return createDefaultActivityStats();
+  }
+  if (typeof rawStats !== 'object' || rawStats === null || Array.isArray(rawStats)) {
+    console.error('[KidNet State] Corrupted activityStats payload; failing closed to defaults.');
+    return createDefaultActivityStats();
+  }
+
+  const byActivity = {};
+  if (
+    typeof rawStats.byActivity === 'object' &&
+    rawStats.byActivity !== null &&
+    !Array.isArray(rawStats.byActivity)
+  ) {
+    for (const [actId, rec] of Object.entries(rawStats.byActivity)) {
+      if (!isValidActivityId(actId) || typeof rec !== 'object' || rec === null || Array.isArray(rec)) {
+        continue;
+      }
+      byActivity[actId] = {
+        rounds: isNonNegInt(rec.rounds) && rec.rounds <= 1_000_000 ? rec.rounds : 0,
+        stars: isNonNegInt(rec.stars) && rec.stars <= 1_000_000 ? rec.stars : 0,
+        lastPlayedAt: isNonNegInt(rec.lastPlayedAt) ? rec.lastPlayedAt : 0,
+      };
+    }
+  }
+
+  const lastActivityId = isValidActivityId(rawStats.lastActivityId) ? rawStats.lastActivityId : null;
+  const lastActivityAt = isNonNegInt(rawStats.lastActivityAt) ? rawStats.lastActivityAt : 0;
+
+  return {
+    byActivity,
+    lastActivityId,
+    lastActivityAt,
   };
 }
 
@@ -346,8 +415,13 @@ export function getState() {
   if (!currentState) {
     throw new Error('[KidNet State] getState() called before initState().');
   }
+  const clonedByActivity = {};
+  for (const [actId, rec] of Object.entries(currentState.activityStats.byActivity)) {
+    clonedByActivity[actId] = { ...rec };
+  }
   return {
     ...currentState,
+    warningShownForSession: Boolean(currentState.warningShownForSession),
     enabledModules: { ...currentState.enabledModules },
     pin: {
       isDefaultPin: currentState.pin.isDefaultPin,
@@ -358,6 +432,18 @@ export function getState() {
       totalStars: currentState.rewards.totalStars,
       unlockedStickerIds: [...currentState.rewards.unlockedStickerIds],
       placedStickers: currentState.rewards.placedStickers.map((entry) => ({ ...entry })),
+    },
+    dailyMission: {
+      dateKey: currentState.dailyMission.dateKey,
+      activityIds: [...currentState.dailyMission.activityIds],
+      completedIds: [...currentState.dailyMission.completedIds],
+      bonusClaimed: Boolean(currentState.dailyMission.bonusClaimed),
+      totalMissionsCompleted: currentState.dailyMission.totalMissionsCompleted,
+    },
+    activityStats: {
+      byActivity: clonedByActivity,
+      lastActivityId: currentState.activityStats.lastActivityId,
+      lastActivityAt: currentState.activityStats.lastActivityAt,
     },
   };
 }
@@ -424,17 +510,21 @@ export async function initState() {
     return getState();
   }
 
+  const todayKey = getLocalDateKey();
   currentState = {
     ...parsed,
+    warningShownForSession: Boolean(parsed.warningShownForSession),
     rewards: sanitizeRewards(parsed.rewards),
+    dailyMission: sanitizeDailyMissionState(parsed.dailyMission, todayKey),
+    activityStats: sanitizeActivityStats(parsed.activityStats),
   };
 
   // Reset daily screen-time ONLY when the local calendar date changes.
-  const todayKey = getLocalDateKey();
   if (currentState.dateKey !== todayKey) {
     currentState.dateKey = todayKey;
     currentState.usedSec = 0;
     currentState.isLocked = false;
+    currentState.warningShownForSession = false;
   }
 
   // Enforce lock invariant on boot (survives hard reloads).
@@ -451,32 +541,66 @@ export async function initState() {
  * @returns {boolean} True when the lock state transitioned to locked.
  */
 export function tickActiveSecond() {
+  return applyActiveTimerDelta(1).justLocked;
+}
+
+/**
+ * Advance active screen time by a clamped non-negative integer delta in seconds,
+ * handle midnight calendar rollover (both timer and Daily Mission), optionally
+ * latch the once-per-session 2-minute warning flag, and enforce the break lock.
+ *
+ * @param {number} deltaSec
+ * @param {{ markWarningShown?: boolean }} [options]
+ * @returns {{ justLocked: boolean, rolledOver: boolean }}
+ */
+export function applyActiveTimerDelta(deltaSec, options = {}) {
   if (!currentState) {
-    return false;
+    return { justLocked: false, rolledOver: false };
   }
 
   // Handle midnight rollover while the tablet stays open.
   const todayKey = getLocalDateKey();
+  let rolledOver = false;
   if (currentState.dateKey !== todayKey) {
     currentState.dateKey = todayKey;
     currentState.usedSec = 0;
     currentState.isLocked = false;
+    currentState.warningShownForSession = false;
+    currentState.dailyMission = sanitizeDailyMissionState(currentState.dailyMission, todayKey);
+    rolledOver = true;
   }
 
   if (currentState.isLocked) {
-    return false;
+    if (rolledOver) {
+      persistState();
+      notify();
+    }
+    return { justLocked: false, rolledOver };
   }
 
-  currentState.usedSec += 1;
+  const safeDelta =
+    typeof deltaSec === 'number' && Number.isInteger(deltaSec) && deltaSec > 0
+      ? Math.min(5, deltaSec)
+      : 0;
+
+  if (safeDelta > 0) {
+    currentState.usedSec = Math.min(86400 * 2, currentState.usedSec + safeDelta);
+  }
+  if (options.markWarningShown) {
+    currentState.warningShownForSession = true;
+  }
+
   let justLocked = false;
   if (currentState.dailyLimitSec > 0 && currentState.usedSec >= currentState.dailyLimitSec) {
     currentState.isLocked = true;
     justLocked = true;
   }
 
-  persistState();
-  notify();
-  return justLocked;
+  if (safeDelta > 0 || options.markWarningShown || justLocked || rolledOver) {
+    persistState();
+    notify();
+  }
+  return { justLocked, rolledOver };
 }
 
 /**
@@ -493,6 +617,12 @@ export function extendTimeMinutes(minutes) {
     currentState.dailyLimitSec = Math.min(86400, Math.max(currentState.dailyLimitSec, currentState.usedSec) + addSec);
   }
   currentState.isLocked = false;
+  if (
+    currentState.dailyLimitSec === 0 ||
+    currentState.dailyLimitSec - currentState.usedSec > WARNING_THRESHOLD_SEC
+  ) {
+    currentState.warningShownForSession = false;
+  }
   persistState();
   notify();
 }
@@ -507,6 +637,22 @@ export function resetTodayTimer() {
   currentState.dateKey = getLocalDateKey();
   currentState.usedSec = 0;
   currentState.isLocked = false;
+  currentState.warningShownForSession = false;
+  persistState();
+  notify();
+}
+
+/**
+ * Disable the screen-time limit for the rest of today (`dailyLimitSec = 0`)
+ * and immediately lift any active break lock.
+ */
+export function disableTimerForToday() {
+  if (!currentState) {
+    return;
+  }
+  currentState.dailyLimitSec = 0;
+  currentState.isLocked = false;
+  currentState.warningShownForSession = false;
   persistState();
   notify();
 }
@@ -535,6 +681,9 @@ export function setDailyLimit(seconds) {
   }
   currentState.dailyLimitSec = seconds;
   currentState.isLocked = seconds > 0 && currentState.usedSec >= seconds;
+  if (seconds === 0 || seconds - currentState.usedSec > WARNING_THRESHOLD_SEC) {
+    currentState.warningShownForSession = false;
+  }
   persistState();
   notify();
 }
@@ -676,22 +825,20 @@ export function setOnStickerUnlocked(callback) {
 }
 
 /**
- * Award star(s) for completing an activity and deterministically unlock the
- * next locked sticker every 2 total stars earned (never creating duplicates).
- *
- * Safe to invoke even before `initState()` (returns a zeroed result fail-closed).
- *
- * @param {string} sourceModule
- * @param {number} [count=1]
- * @returns {{ totalStars: number, newlyUnlocked: string[], unlockedStickerIds: string[] }}
+ * Register a UI notification hook fired when the child completes all 3/3
+ * Daily Mission activities for the current local calendar day.
+ * @param {((info: { dateKey: string, totalMissionsCompleted: number, bonusStars: number, bonusStickers: string[] }) => void) | null} callback
  */
-export function awardActivityStar(sourceModule, count = 1) {
-  if (!currentState) {
-    return { totalStars: 0, newlyUnlocked: [], unlockedStickerIds: [] };
-  }
-  const safeCount = Number.isFinite(count) ? Math.max(1, Math.min(20, Math.floor(count))) : 1;
-  currentState.rewards.totalStars = Math.min(1_000_000, currentState.rewards.totalStars + safeCount);
+export function setOnDailyMissionCompleted(callback) {
+  onDailyMissionCompletedCallback = typeof callback === 'function' ? callback : null;
+}
 
+/**
+ * Deterministically unlock any stickers earned by `currentState.rewards.totalStars`
+ * (every 2 stars, up to 36 unique stickers). Returns newly unlocked IDs.
+ * @returns {string[]}
+ */
+function unlockDueStickers() {
   const targetUnlocked = Math.min(
     STICKER_IDS.length,
     Math.floor(currentState.rewards.totalStars / STARS_PER_STICKER),
@@ -709,11 +856,85 @@ export function awardActivityStar(sourceModule, count = 1) {
       newlyUnlocked.push(stickerId);
     }
   }
+  return newlyUnlocked;
+}
+
+/**
+ * Award star(s) for completing an activity and deterministically unlock the
+ * next locked sticker every 2 total stars earned (never creating duplicates).
+ * Also updates local per-activity statistics and automatically tracks progress
+ * toward today's 3-activity Daily Mission (granting a once-per-day bonus reward
+ * upon reaching 3/3).
+ *
+ * Safe to invoke even before `initState()` (returns a zeroed result fail-closed).
+ *
+ * @param {string} sourceModule
+ * @param {number} [count=1]
+ * @returns {{ totalStars: number, newlyUnlocked: string[], unlockedStickerIds: string[], dailyMissionCompleted: boolean, dailyMissionBonusStickers: string[] }}
+ */
+export function awardActivityStar(sourceModule, count = 1) {
+  if (!currentState) {
+    return {
+      totalStars: 0,
+      newlyUnlocked: [],
+      unlockedStickerIds: [],
+      dailyMissionCompleted: false,
+      dailyMissionBonusStickers: [],
+    };
+  }
+  const safeCount = Number.isFinite(count) ? Math.max(1, Math.min(20, Math.floor(count))) : 1;
+  currentState.rewards.totalStars = Math.min(1_000_000, currentState.rewards.totalStars + safeCount);
+
+  const newlyUnlocked = unlockDueStickers();
+
+  // Track 100% local per-module activity statistics for Caregiver Dashboard.
+  const activityId = String(sourceModule || '');
+  const nowMs = Date.now();
+  if (isValidActivityId(activityId)) {
+    const prevRec = currentState.activityStats.byActivity[activityId] || {
+      rounds: 0,
+      stars: 0,
+      lastPlayedAt: 0,
+    };
+    currentState.activityStats.byActivity[activityId] = {
+      rounds: Math.min(1_000_000, prevRec.rounds + 1),
+      stars: Math.min(1_000_000, prevRec.stars + safeCount),
+      lastPlayedAt: nowMs,
+    };
+    currentState.activityStats.lastActivityId = activityId;
+    currentState.activityStats.lastActivityAt = nowMs;
+  }
+
+  // Automatically record Daily Mission progress & idempotently grant 3/3 bonus once per day.
+  const todayKey = getLocalDateKey();
+  const missionStep = recordDailyMissionActivity(currentState.dailyMission, activityId, todayKey);
+  currentState.dailyMission = missionStep.state;
+
+  let bonusStickers = [];
+  if (missionStep.bonusAwarded) {
+    currentState.rewards.totalStars = Math.min(
+      1_000_000,
+      currentState.rewards.totalStars + DAILY_MISSION_BONUS_STARS,
+    );
+    bonusStickers = unlockDueStickers();
+    newlyUnlocked.push(...bonusStickers);
+  }
 
   persistState();
   notify();
 
-  if (newlyUnlocked.length > 0 && onStickerUnlockedCallback) {
+  if (missionStep.missionJustCompleted && onDailyMissionCompletedCallback) {
+    try {
+      onDailyMissionCompletedCallback({
+        dateKey: currentState.dailyMission.dateKey,
+        totalMissionsCompleted: currentState.dailyMission.totalMissionsCompleted,
+        bonusStars: DAILY_MISSION_BONUS_STARS,
+        bonusStickers: bonusStickers.slice(),
+      });
+    } catch (error) {
+      console.error('[KidNet State] Daily Mission completion handler failed:', error);
+    }
+  } else if (newlyUnlocked.length > 0 && onStickerUnlockedCallback) {
     try {
       onStickerUnlockedCallback(newlyUnlocked.slice(), String(sourceModule || 'activity'));
     } catch (error) {
@@ -725,6 +946,8 @@ export function awardActivityStar(sourceModule, count = 1) {
     totalStars: currentState.rewards.totalStars,
     newlyUnlocked,
     unlockedStickerIds: [...currentState.rewards.unlockedStickerIds],
+    dailyMissionCompleted: missionStep.missionJustCompleted,
+    dailyMissionBonusStickers: bonusStickers,
   };
 }
 
@@ -829,16 +1052,63 @@ export function clearPageStickers(pageId) {
 }
 
 /**
- * Reset all Sticker Album progress (stars, unlocks, and placed scenes) while
+ * Reset all Sticker Album progress (stars, unlocks, and placed scenes),
+ * local module activity statistics, and Daily Mission progress while
  * leaving caregiver PIN, timer, and settings completely untouched.
  */
 export function resetStickerAlbum() {
   if (!currentState) {
     return;
   }
+  const todayKey = getLocalDateKey();
   currentState.rewards = createDefaultRewards();
+  currentState.activityStats = createDefaultActivityStats();
+  currentState.dailyMission = createDailyMissionState(todayKey, 0);
   persistState();
   notify();
+}
+
+/**
+ * Atomically apply a strictly pre-validated backup payload (from `validateBackupJson`)
+ * into persisted state without touching caregiver PIN credentials.
+ *
+ * @param {object} normalizedPayload
+ * @returns {boolean}
+ */
+export function applyValidatedBackup(normalizedPayload) {
+  if (!currentState || typeof normalizedPayload !== 'object' || normalizedPayload === null) {
+    return false;
+  }
+  const { settings, rewards, dailyMission, activityStats } = normalizedPayload;
+  if (!settings || !rewards || !dailyMission || !activityStats) {
+    return false;
+  }
+
+  const todayKey = getLocalDateKey();
+  const nextState = {
+    ...currentState,
+    lang: settings.lang,
+    soundEnabled: settings.soundEnabled,
+    ttsEnabled: settings.ttsEnabled,
+    dailyLimitSec: settings.dailyLimitSec,
+    enabledModules: { ...settings.enabledModules },
+    rewards: sanitizeRewards(rewards),
+    dailyMission: sanitizeDailyMissionState(dailyMission, todayKey),
+    activityStats: sanitizeActivityStats(activityStats),
+  };
+
+  nextState.isLocked = nextState.dailyLimitSec > 0 && nextState.usedSec >= nextState.dailyLimitSec;
+  if (
+    nextState.dailyLimitSec === 0 ||
+    nextState.dailyLimitSec - nextState.usedSec > WARNING_THRESHOLD_SEC
+  ) {
+    nextState.warningShownForSession = false;
+  }
+
+  currentState = nextState;
+  persistState();
+  notify();
+  return true;
 }
 
 /* ---------- IndexedDB Drawings Gallery ---------- */

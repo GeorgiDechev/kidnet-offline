@@ -34,6 +34,7 @@ let audioManifest = null;
 let manifestLoadPromise = null;
 let activeAudioEl = null;
 let speechSequenceId = 0;
+const audioStopHooks = new Set();
 
 /** C-major pentatonic scale frequencies (C5..E6) so every tap sounds musical. */
 export const XYLOPHONE_FREQS = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
@@ -649,6 +650,45 @@ export function stopSpeech() {
     globalThis.speechSynthesis.cancel();
   } catch (error) {
     console.warn('[KidNet Audio] speechSynthesis.cancel() failed:', error);
+  }
+}
+
+/**
+ * Register a module-level audio cleanup hook (e.g. Music Studio Web Audio synth)
+ * to be invoked when `stopAllAudio()` silences playback on Break-Time lock.
+ * @param {() => void} hookFn
+ * @returns {() => void} Unregister callback
+ */
+export function registerAudioStopHook(hookFn) {
+  if (typeof hookFn !== 'function') {
+    return () => {};
+  }
+  audioStopHooks.add(hookFn);
+  return () => {
+    audioStopHooks.delete(hookFn);
+  };
+}
+
+/**
+ * Immediately silence all active narration (`<audio>` / `speechSynthesis`),
+ * suspend the shared Web Audio synthesizer context, and invoke any registered
+ * module synth stop hooks cleanly (used on 00:00 Break-Time overlay lock).
+ */
+export function stopAllAudio() {
+  stopSpeech();
+
+  if (audioCtx && audioCtx.state === 'running' && typeof audioCtx.suspend === 'function') {
+    audioCtx.suspend().catch((error) => {
+      console.warn('[KidNet Audio] AudioContext suspend warning:', error);
+    });
+  }
+
+  for (const hook of audioStopHooks) {
+    try {
+      hook();
+    } catch (error) {
+      console.warn('[KidNet Audio] Audio stop hook failed:', error);
+    }
   }
 }
 

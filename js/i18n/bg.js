@@ -50,7 +50,17 @@ export default {
   "break": {
     "title": "Време е за почивка!",
     "message": "Днес игра много и научи страхотни неща. Нека очите ти си починат малко!",
-    "hint": "Родител: задръж бутона за 3 секунди"
+    "hint": "Родител: задръж бутона за 3 секунди",
+    "parentPinBtn": "За родител (PIN)",
+    "parentPinShort": "PIN",
+    "unlockTitle": "Удължаване на сесията",
+    "unlockSubtitle": "Изберете колко време да добавите или спрете таймера за днес:",
+    "disableToday": "Спри таймера за днес"
+  },
+  "timer": {
+    "warningBanner": "Остават 2 минути",
+    "warning2m": "Остават само две минути игра. Скоро е време за почивка!",
+    "breakTime": "Време е за почивка! Нека очите ти си починат малко."
   },
   "pin": {
     "title": "Родителски PIN",
@@ -72,13 +82,16 @@ export default {
     "statusActive": "Активно",
     "statusLocked": "Почивка",
     "unlimited": "Без лимит",
+    "limitOff": "Изкл.",
     "limit15": "15 мин",
+    "limit20": "20 мин",
     "limit30": "30 мин",
     "limit45": "45 мин",
     "limit60": "60 мин",
     "limitUnlimited": "Без лимит",
+    "extend10": "+10 мин",
     "extend15": "+15 мин",
-    "resetTimer": "Нулирай днешния таймер",
+    "resetTimer": "Нулирай текущата сесия",
     "lockNow": "Почивка сега",
     "generalTitle": "Език и звук",
     "language": "Език",
@@ -104,10 +117,32 @@ export default {
     "offlineSyncingBtn": "Синхронизиране...",
     "offlineMeta": "Системни файлове: {cachedCore}/{totalCore} • Версия: {version}",
     "stickersTitle": "Албум със стикери",
-    "resetStickersBtn": "Нулирай албума със стикери",
-    "resetStickersConfirm": "Сигурни ли сте? Всички звезди и стикери ще бъдат нулирани.",
+    "resetStickersBtn": "Нулирай албума и статистиката",
+    "resetStickersConfirm": "Сигурни ли сте? Всички звезди, стикери, дневни мисии и статистики ще бъдат нулирани.",
     "resetStickersYes": "Да, нулирай",
-    "resetStickersDone": "Албумът със стикери е нулиран успешно!"
+    "resetStickersDone": "Албумът, дневните мисии и статистиката са нулирани успешно!",
+    "statsTitle": "Статистика по модули",
+    "statsStars": "Общо звезди",
+    "statsStickers": "Стикери",
+    "statsMissions": "Дневни мисии",
+    "statsLastActivity": "Последно: {activity}",
+    "statsNoLastActivity": "Все още няма активност",
+    "statsEmpty": "Завършете първия рунд в някой модул, за да видите локалната статистика тук.",
+    "statsRowMeta": "{rounds} рунда • ⭐ {stars}",
+    "backupTitle": "Резервно копие (JSON + SHA-256)",
+    "backupOfflineBadge": "100% офлайн",
+    "backupHint": "Изтеглете или възстановете прогреса, стикерите и дневните мисии като подписан локален JSON файл (без PIN код).",
+    "backupExportBtn": "Изтегли резервно копие",
+    "backupImportBtn": "Възстанови от файл (.json)",
+    "backupExportOk": "Резервното копие „{filename}“ е изтеглено успешно!",
+    "backupExportErr": "Неуспешно създаване на резервно копие.",
+    "backupImportOk": "Прогресът, стикерите и дневната мисия са възстановени успешно!",
+    "backupErrTooLarge": "Файлът е отхвърлен: надвишава максималния размер от 512 KiB.",
+    "backupErrJson": "Файлът е отхвърлен: невалиден или повреден JSON формат.",
+    "backupErrApp": "Файлът е отхвърлен: не принадлежи на Offline KidNet.",
+    "backupErrVersion": "Файлът е отхвърлен: неподдържана версия на резервното копие.",
+    "backupErrChecksum": "Файлът е отхвърлен: SHA-256 контролната сума не съвпада (данните са променени или повредени).",
+    "backupErrPayload": "Файлът е отхвърлен: невалидна структура или стойности на данните."
   },
   "explore": {
     "title": "Планетариум",
@@ -2120,5 +2155,32 @@ export default {
       "trophy": "Купа",
       "glowing_diamond": "Блестящ диамант"
     }
+  },
+  "dailyMission": {
+    "title": "Дневна мисия ({done}/{total})",
+    "subtitle": "Завърши 3 забавни игри днес за бонус стикер!",
+    "completedBanner": "Браво! Дневната мисия е изпълнена и бонус стикерът е твой!",
+    "doneLabel": "Изпълнено",
+    "completeToastTitle": "Дневна мисия 3/3!",
+    "completeToastBody": "Спечели бонус стикер и +2 звезди!",
+    "completeSpoken": "Браво! Изпълни днешната мисия и спечели бонус стикер!"
+  },
+  "activities": {
+    "discovery_quiz": "Куиз: Открития",
+    "animal_quiz": "Царство животни",
+    "word_builder": "Сглоби думата",
+    "visual_math": "Смятане до 10",
+    "number_match": "Свържи числото",
+    "size_order": "Подреди по размер",
+    "space_quiz": "Космически куиз",
+    "memory": "Мемори двойки",
+    "logic_patterns": "Логически редици",
+    "puzzles": "Пъзели със снимки",
+    "shadow_match": "Намери сянката",
+    "sorting": "Сортиране",
+    "maze": "Лабиринти",
+    "tracing": "Очертаване",
+    "connect_dots": "Свържи точките",
+    "music_studio": "Музикално студио"
   }
 };

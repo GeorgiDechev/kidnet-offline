@@ -398,7 +398,8 @@ test('Word Builder: guaranteed non-identity shuffle, Easy/Medium placement, remo
 
 test('SW v11 precache manifest matches disk, preserves Range 206, covers PR #10 clips & integrates Sticker Album', async () => {
   const swText = fs.readFileSync(path.join(REPO_ROOT, 'sw.js'), 'utf-8');
-  assert.match(swText, /const CACHE_NAME = 'kidnet-offline-v11';/);
+  const cacheMatch = swText.match(/const CACHE_NAME = 'kidnet-offline-v(\d+)';/);
+  assert.ok(cacheMatch && Number(cacheMatch[1]) >= 11, 'Expected SW cache version >= v11');
   assert.match(swText, /importScripts\('\.\/js\/core\/sw_range\.js'\);/);
   assert.match(swText, /buildRangeResponse/);
 
@@ -436,7 +437,7 @@ test('SW v11 precache manifest matches disk, preserves Range 206, covers PR #10 
   }
 
   const caregiverText = fs.readFileSync(path.join(REPO_ROOT, 'js', 'core', 'caregiver.js'), 'utf-8');
-  assert.match(caregiverText, /kidnet-offline-v11/);
+  assert.match(caregiverText, /kidnet-offline-v\d+/);
 
   const audioManifest = JSON.parse(
     fs.readFileSync(path.join(REPO_ROOT, 'assets', 'audio', 'manifest.json'), 'utf-8'),

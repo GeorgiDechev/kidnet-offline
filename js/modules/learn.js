@@ -187,7 +187,20 @@ function renderStar(filled) {
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountLearn(container, options = {}) {
-  let activeSubtab = 'discovery'; // 'discovery' | 'animalKingdom' | 'alphabet' | 'counting' | 'numberMatch' | 'sizeOrder'
+  const validLearnTabs = [
+    'discovery',
+    'animalKingdom',
+    'alphabet',
+    'wordBuilder',
+    'counting',
+    'visualMath',
+    'numberMatch',
+    'sizeOrder',
+  ];
+  let activeSubtab =
+    typeof options.initialSubtab === 'string' && validLearnTabs.includes(options.initialSubtab)
+      ? options.initialSubtab
+      : 'discovery'; // 'discovery' | 'animalKingdom' | 'alphabet' | 'counting' | 'numberMatch' | 'sizeOrder'
   let unmountSub = null;
   let activeCategory = 'dinosaurs';
   let selectedItemKey = CATEGORIES.dinosaurs[0];

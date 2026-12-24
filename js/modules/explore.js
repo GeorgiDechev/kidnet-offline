@@ -131,8 +131,12 @@ function renderBodyArt(key, cx, cy, r) {
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountExplore(container, options = {}) {
-  let activeSubtab = 'space'; // 'space' | 'deepSpace' | 'vehicles'
-  let spaceQuizActive = false;
+  const validSubtabs = ['space', 'deepSpace', 'vehicles'];
+  let activeSubtab =
+    typeof options.initialSubtab === 'string' && validSubtabs.includes(options.initialSubtab)
+      ? options.initialSubtab
+      : 'space'; // 'space' | 'deepSpace' | 'vehicles'
+  let spaceQuizActive = options.initialSubtab === 'spaceQuiz';
   let unmountSub = null;
   let closeRocketOverlay = null;
   let selectedKey = 'earth';
