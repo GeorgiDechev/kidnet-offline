@@ -15,6 +15,7 @@ import {
   stopSpeech,
 } from '../core/audio.js';
 import { SHADOW_ITEMS } from '../data/svg_library.js';
+import { awardActivityStar } from '../core/state.js';
 
 /** Deterministic LCG helper for reproducible round generation. */
 function nextRand(state) {
@@ -124,6 +125,7 @@ export function mountShadowMatch(container) {
           stage?.classList.add('revealed');
           silhouette?.classList.add('revealed');
           playSuccess();
+          awardActivityStar('shadow_match', 1);
           if (feedback) {
             feedback.className = 'feedback-banner ok';
             feedback.textContent = t('play.shadow.correct');

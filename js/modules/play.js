@@ -19,6 +19,8 @@ import {
 import { mountShadowMatch } from './shadow_match.js';
 import { mountSorting } from './sorting.js';
 import { mountMaze } from './maze.js';
+import { mountPuzzles } from './puzzles.js';
+import { awardActivityStar } from '../core/state.js';
 
 /** 8 distinct space & animal SVG tokens used in Memory Match (up to 4x4 = 8 pairs). */
 const MEMORY_TOKENS = [
@@ -123,7 +125,7 @@ function generateOddPuzzle(roundIndex) {
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountPlay(container, options = {}) {
-  let activeGame = 'memory'; // 'memory' | 'odd' | 'shadow' | 'sorting' | 'maze'
+  let activeGame = 'memory'; // 'memory' | 'puzzles' | 'odd' | 'shadow' | 'sorting' | 'maze'
   let unmountSub = null;
 
   // Memory Match state
@@ -254,6 +256,7 @@ export function mountPlay(container, options = {}) {
     cleanupSub();
     const tabsHtml = `
       <button type="button" class="subtab-btn ${activeGame === 'memory' ? 'active' : ''}" data-game="memory">${t('play.tabs.memory')}</button>
+      <button type="button" class="subtab-btn ${activeGame === 'puzzles' ? 'active' : ''}" data-game="puzzles">${t('play.tabs.puzzles')}</button>
       <button type="button" class="subtab-btn ${activeGame === 'odd' ? 'active' : ''}" data-game="odd">${t('play.tabs.odd')}</button>
       <button type="button" class="subtab-btn ${activeGame === 'shadow' ? 'active' : ''}" data-game="shadow">${t('play.tabs.shadow')}</button>
       <button type="button" class="subtab-btn ${activeGame === 'sorting' ? 'active' : ''}" data-game="sorting">${t('play.tabs.sorting')}</button>
@@ -282,6 +285,12 @@ export function mountPlay(container, options = {}) {
         }
       });
     });
+
+    if (activeGame === 'puzzles') {
+      const host = container.querySelector('#play-subview');
+      if (host) unmountSub = mountPuzzles(host);
+      return;
+    }
 
     if (activeGame === 'shadow') {
       const host = container.querySelector('#play-subview');
@@ -341,6 +350,7 @@ export function mountPlay(container, options = {}) {
               flippedIndices = [];
               if (matchedSet.size === deck.length) {
                 playCelebrate();
+                awardActivityStar('memory', 1);
                 void speakKey('play.memoryWinTitle', t('play.memoryWinTitle'), getLang());
               } else {
                 playSuccess();

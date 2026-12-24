@@ -170,11 +170,15 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 ("js/core/media.js", "text/javascript"),
                 ("js/core/sw_range.js", "text/javascript"),
                 ("js/modules/maze.js", "text/javascript"),
+                ("js/modules/puzzles.js", "text/javascript"),
+                ("js/modules/tracing.js", "text/javascript"),
+                ("js/modules/stickers.js", "text/javascript"),
                 ("js/modules/number_match.js", "text/javascript"),
                 ("js/modules/size_order.js", "text/javascript"),
                 ("js/modules/deep_space.js", "text/javascript"),
                 ("js/modules/animal_kingdom.js", "text/javascript"),
                 ("js/data/space_animal_svgs.js", "text/javascript"),
+                ("js/data/sticker_svgs.js", "text/javascript"),
                 ("assets/audio/manifest.json", "application/json"),
                 ("assets/photos/manifest.json", "application/json"),
                 ("assets/icons/icon-192.png", "image/png"),
@@ -233,6 +237,12 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 "explore.deepSpace.items.moon",
                 "learn.animalKingdom.animals.dolphin",
                 "learn.animalKingdom.quizGroupPrompt",
+                "play.puzzles.prompt",
+                "play.puzzles.win",
+                "create.tracing.prompt",
+                "create.tracing.win",
+                "stickers.welcome",
+                "stickers.unlockedToast",
             ):
                 for lang in ("bg", "en"):
                     sample_clip = audio_manifest["clips"][lang][sample_key]

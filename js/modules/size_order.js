@@ -25,6 +25,7 @@ import {
   stopSpeech,
 } from '../core/audio.js';
 import { SIZE_ORDER_SVGS } from '../data/svg_library.js';
+import { awardActivityStar } from '../core/state.js';
 
 const SIZE_TIERS = [
   { rank: 0, sizeKey: 'small', visualScale: 0.56 },
@@ -219,6 +220,7 @@ export function mountSizeOrder(container) {
         solved = true;
         stars += 1;
         playCelebrate();
+        awardActivityStar('size_order', 1);
         const winKey = `learn.sizeOrder.wins.${winClipIdx % 2}`;
         winClipIdx += 1;
         render();

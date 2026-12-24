@@ -19,6 +19,7 @@
   "home": {
     "greeting": "Hello, little explorer!",
     "subtitle": "Pick what we want to do today",
+    "stickersBtn": "Stickers",
     "noModules": "All modules are currently turned off. A parent can enable them from the Parents button."
   },
   "modules": {
@@ -94,7 +95,12 @@
     "offlineError": "Some files are not cached yet. Connect to the internet and try again.",
     "offlineSyncBtn": "Verify & Preload Offline Pack",
     "offlineSyncingBtn": "Syncing...",
-    "offlineMeta": "App files: {cachedCore}/{totalCore} • Version: {version}"
+    "offlineMeta": "App files: {cachedCore}/{totalCore} • Version: {version}",
+    "stickersTitle": "Sticker Album",
+    "resetStickersBtn": "Reset Sticker Album",
+    "resetStickersConfirm": "Are you sure? All stars and stickers will be reset.",
+    "resetStickersYes": "Yes, reset",
+    "resetStickersDone": "Sticker Album has been reset!"
   },
   "explore": {
     "title": "Space Planetarium",
@@ -1618,10 +1624,36 @@
   "play": {
     "tabs": {
       "memory": "Memory Match",
+      "puzzles": "Photo Puzzles",
       "odd": "Odd One Out",
       "shadow": "Shadow Match",
       "sorting": "Shape & Color Sort",
       "maze": "Adventure Mazes"
+    },
+    "puzzles": {
+      "prompt": "Put the picture puzzle together!",
+      "win": "Hooray! You solved the puzzle!",
+      "peekSpoken": "Take a peek at the full picture!",
+      "controlsHint": "Drag a piece onto the board or tap a piece and tap its spot!",
+      "chooseCategory": "Choose a puzzle theme",
+      "peekBtn": "Peek",
+      "nextBtn": "Next Puzzle!",
+      "starsLabel": "Stars: {count}",
+      "slotLabel": "Spot {num}",
+      "pieceLabel": "Piece {num}",
+      "tryOtherSlot": "Try another spot!",
+      "levels": {
+        "easy": "Easy (2×2)",
+        "medium": "Medium (3×2)",
+        "hard": "Hard (3×3)"
+      },
+      "categories": {
+        "animals": "Animals",
+        "space": "Space",
+        "vehicles": "Machines",
+        "nature_wonders": "Nature",
+        "random": "Random"
+      }
     },
     "maze": {
       "prompt": "Help our friend reach the goal!",
@@ -1703,8 +1735,41 @@
   "create": {
     "tabs": {
       "sketch": "Sketchpad",
+      "tracing": "Tracing Studio",
       "xylophone": "Xylophone",
       "coloring": "Coloring Book"
+    },
+    "tracing": {
+      "prompt": "Trace along the dotted line!",
+      "win": "Awesome tracing!",
+      "winLines": "Great job! Super smooth line!",
+      "winShapes": "Wonderful! You traced the shape!",
+      "hint": "Start at the green dot and trace along the dashes with your stylus or finger!",
+      "chooseItem": "Choose a guide",
+      "starsLabel": "Stars: {count}",
+      "traceAgain": "Trace Again",
+      "nextBtn": "Next!",
+      "packs": {
+        "lines": "Lines & Waves",
+        "shapes": "Shapes",
+        "numbers": "Numbers 1–10",
+        "letters": "Letters"
+      },
+      "lines": {
+        "horizontal": "Straight Line",
+        "vertical": "Vertical Line",
+        "zigzag": "Zigzag",
+        "wave": "Wave",
+        "rainbow": "Rainbow Arc",
+        "spiral": "Spiral"
+      },
+      "shapes": {
+        "circle": "Circle",
+        "square": "Square",
+        "triangle": "Triangle",
+        "star": "Star",
+        "heart": "Heart"
+      }
     },
     "coloring": {
       "prompt": "Pick a color and tap to fill!",
@@ -1745,5 +1810,66 @@
     "photo": "Photo",
     "drawing": "Drawing",
     "tapToZoom": "Zoom photo: {name}"
+  },
+  "stickers": {
+    "title": "Sticker Album",
+    "welcome": "Welcome to your sticker album!",
+    "unlockedToast": "Hooray! You unlocked a new sticker!",
+    "tapLocked": "Earn more stars to unlock this sticker!",
+    "sceneCleared": "Scene cleared! Place your stickers again!",
+    "openAlbumBtn": "Open Album",
+    "starsTotal": "Stars: {count}",
+    "collectedCount": "Stickers: {count}/{total}",
+    "nextUnlockHint": "{stars} more stars until your next sticker!",
+    "allUnlocked": "Hooray! You collected all 36 stickers!",
+    "boardHint": "Tap an unlocked sticker to stamp it, then drag it anywhere on the scene!",
+    "clearScene": "Clear Scene",
+    "sceneEmpty": "Tap a sticker below to decorate this scene!",
+    "lockedLabel": "Locked — {stars} more stars needed",
+    "removeSticker": "Remove sticker",
+    "pages": {
+      "space": "Space Explorers",
+      "animals": "Animal Friends",
+      "machines": "Mighty Machines",
+      "magic": "Magic & Nature"
+    },
+    "items": {
+      "rocket": "Rocket",
+      "astronaut": "Astronaut",
+      "saturn": "Saturn",
+      "shooting_star": "Shooting Star",
+      "moon_rover": "Moon Rover",
+      "alien_friend": "Alien Friend",
+      "ufo": "UFO",
+      "telescope": "Telescope",
+      "sun_smile": "Sun Smile",
+      "baby_lion": "Baby Lion",
+      "happy_elephant": "Happy Elephant",
+      "cute_panda": "Cute Panda",
+      "jumping_dolphin": "Jumping Dolphin",
+      "smiling_dino": "Smiling Dino",
+      "little_owl": "Little Owl",
+      "puppy": "Puppy",
+      "kitten": "Kitten",
+      "butterfly": "Butterfly",
+      "fire_truck": "Fire Truck",
+      "steam_train": "Steam Train",
+      "excavator": "Excavator",
+      "airplane": "Airplane",
+      "pirate_ship": "Pirate Ship",
+      "submarine": "Submarine",
+      "helicopter": "Helicopter",
+      "hot_air_balloon": "Hot Air Balloon",
+      "racing_car": "Racing Car",
+      "rainbow": "Rainbow",
+      "golden_crown": "Golden Crown",
+      "magic_wand": "Magic Wand",
+      "treasure_chest": "Treasure Chest",
+      "castle": "Castle",
+      "volcano": "Volcano",
+      "cupcake": "Cupcake",
+      "trophy": "Trophy",
+      "glowing_diamond": "Glowing Diamond"
+    }
   }
 }

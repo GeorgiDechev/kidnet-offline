@@ -22,7 +22,9 @@ import {
   startBreakNow,
   setDailyLimit,
   updateSettings,
+  resetStickerAlbum,
 } from './state.js';
+import { STICKER_IDS } from '../data/sticker_svgs.js';
 import { t, applyTranslations } from './i18n.js';
 import { playPop, playSuccess, playGentleError, stopSpeech } from './audio.js';
 
@@ -175,7 +177,7 @@ export function renderOfflineReadiness() {
   metaEl.textContent = t('caregiver.offlineMeta', {
     cachedCore,
     totalCore,
-    version: status.cacheVersion || 'kidnet-offline-v8',
+    version: status.cacheVersion || 'kidnet-offline-v9',
   });
 
   syncBtn.disabled = isBusy;
@@ -457,6 +459,15 @@ function openDashboardModal() {
   if (confirmPin) {
     confirmPin.value = '';
   }
+  const resetConfirmRow = document.getElementById('reset-stickers-confirm-row');
+  const resetInitialRow = document.getElementById('reset-stickers-initial-row');
+  const resetFeedback = document.getElementById('reset-stickers-feedback');
+  if (resetConfirmRow) resetConfirmRow.hidden = true;
+  if (resetInitialRow) resetInitialRow.hidden = false;
+  if (resetFeedback) {
+    resetFeedback.textContent = '';
+    resetFeedback.className = 'form-feedback';
+  }
   if (modal) {
     modal.hidden = false;
   }
@@ -524,6 +535,15 @@ export function renderDashboard(state) {
       modToggle.checked = Boolean(state.enabledModules[modKey]);
     }
   });
+
+  const stickersSummaryEl = document.getElementById('dash-stickers-summary');
+  if (stickersSummaryEl && state.rewards) {
+    const totalStars = state.rewards.totalStars || 0;
+    const unlocked = Array.isArray(state.rewards.unlockedStickerIds)
+      ? state.rewards.unlockedStickerIds.length
+      : 0;
+    stickersSummaryEl.textContent = `⭐ ${totalStars} • ${unlocked}/${STICKER_IDS.length}`;
+  }
 
   renderOfflineReadiness();
 }
@@ -640,6 +660,38 @@ export function initCaregiver() {
   document.getElementById('btn-sync-offline')?.addEventListener('click', () => {
     playPop();
     void triggerOfflinePrecache();
+  });
+
+  document.getElementById('btn-reset-stickers')?.addEventListener('click', () => {
+    playPop();
+    const initialRow = document.getElementById('reset-stickers-initial-row');
+    const confirmRow = document.getElementById('reset-stickers-confirm-row');
+    const fb = document.getElementById('reset-stickers-feedback');
+    if (initialRow) initialRow.hidden = true;
+    if (confirmRow) confirmRow.hidden = false;
+    if (fb) fb.textContent = '';
+  });
+
+  document.getElementById('btn-reset-stickers-no')?.addEventListener('click', () => {
+    playPop();
+    const initialRow = document.getElementById('reset-stickers-initial-row');
+    const confirmRow = document.getElementById('reset-stickers-confirm-row');
+    if (confirmRow) confirmRow.hidden = true;
+    if (initialRow) initialRow.hidden = false;
+  });
+
+  document.getElementById('btn-reset-stickers-yes')?.addEventListener('click', () => {
+    resetStickerAlbum();
+    playSuccess();
+    const initialRow = document.getElementById('reset-stickers-initial-row');
+    const confirmRow = document.getElementById('reset-stickers-confirm-row');
+    const fb = document.getElementById('reset-stickers-feedback');
+    if (confirmRow) confirmRow.hidden = true;
+    if (initialRow) initialRow.hidden = false;
+    if (fb) {
+      fb.className = 'form-feedback ok';
+      fb.textContent = t('caregiver.resetStickersDone');
+    }
   });
 
   if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {

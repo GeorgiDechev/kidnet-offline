@@ -15,6 +15,7 @@ import {
   stopSpeech,
 } from '../core/audio.js';
 import { renderSortShapeSvg, renderBasketShapeIcon } from '../data/svg_library.js';
+import { awardActivityStar } from '../core/state.js';
 
 export const SORT_COLORS = [
   { id: 'red', hex: '#EF4444' },
@@ -111,6 +112,7 @@ export function mountSorting(container) {
       basketEl?.classList.add('correct', 'bounce-pop');
       container.querySelector('#sorting-item-card')?.classList.add('bounce-pop');
       playSuccess();
+      awardActivityStar('sorting', 1);
       if (feedback) {
         feedback.className = 'feedback-banner ok';
         feedback.textContent = t('play.sorting.correct');

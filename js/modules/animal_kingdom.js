@@ -36,6 +36,7 @@ import {
   renderMediaToggleHtml,
   renderMediaVisualHtml,
 } from '../core/media.js';
+import { awardActivityStar } from '../core/state.js';
 
 /** Strictly 6 visual animal classifications with custom icons and color themes. */
 export const ANIMAL_GROUPS = [
@@ -684,6 +685,7 @@ export function mountAnimalKingdom(container) {
             quizStars += 1;
             btn.classList.add('correct', 'bounce-pop');
             playSuccess();
+            awardActivityStar('animal_quiz', 1);
             if (fb) {
               fb.className = 'feedback-banner ok';
               fb.textContent = t('learn.quizCorrect');

@@ -26,6 +26,7 @@ export default {
   "home": {
     "greeting": "Здравей, малък изследователю!",
     "subtitle": "Избери какво искаш да правим днес",
+    "stickersBtn": "Албум",
     "noModules": "В момента всички модули са изключени. Родител може да ги включи от бутона „Родители“."
   },
   "modules": {
@@ -101,7 +102,12 @@ export default {
     "offlineError": "Не всички файлове са кеширани. Свържете се с интернет и опитайте отново.",
     "offlineSyncBtn": "Синхронизирай офлайн кеша",
     "offlineSyncingBtn": "Синхронизиране...",
-    "offlineMeta": "Системни файлове: {cachedCore}/{totalCore} • Версия: {version}"
+    "offlineMeta": "Системни файлове: {cachedCore}/{totalCore} • Версия: {version}",
+    "stickersTitle": "Албум със стикери",
+    "resetStickersBtn": "Нулирай албума със стикери",
+    "resetStickersConfirm": "Сигурни ли сте? Всички звезди и стикери ще бъдат нулирани.",
+    "resetStickersYes": "Да, нулирай",
+    "resetStickersDone": "Албумът със стикери е нулиран успешно!"
   },
   "explore": {
     "title": "Планетариум",
@@ -1657,10 +1663,36 @@ export default {
   "play": {
     "tabs": {
       "memory": "Памет",
+      "puzzles": "Пъзели",
       "odd": "Кое е различно?",
       "shadow": "Намери сянката",
       "sorting": "Сортиране",
       "maze": "Лабиринти"
+    },
+    "puzzles": {
+      "prompt": "Сглоби картинката!",
+      "win": "Браво! Сглоби пъзела!",
+      "peekSpoken": "Виж цялата картинка!",
+      "controlsHint": "Плъзни парче на мястото му или го докосни, а после докосни квадратчето!",
+      "chooseCategory": "Избери тема за пъзел",
+      "peekBtn": "Надникни",
+      "nextBtn": "Нов пъзел!",
+      "starsLabel": "Звезди: {count}",
+      "slotLabel": "Място {num}",
+      "pieceLabel": "Парче {num}",
+      "tryOtherSlot": "Опитай в друго квадратче!",
+      "levels": {
+        "easy": "Лесно (2×2)",
+        "medium": "Средно (3×2)",
+        "hard": "Трудно (3×3)"
+      },
+      "categories": {
+        "animals": "Животни",
+        "space": "Космос",
+        "vehicles": "Машини",
+        "nature_wonders": "Природа",
+        "random": "Изненада!"
+      }
     },
     "maze": {
       "prompt": "Помогни на героя да стигне до целта!",
@@ -1742,8 +1774,41 @@ export default {
   "create": {
     "tabs": {
       "sketch": "Рисуване",
+      "tracing": "Писане по пунктир",
       "xylophone": "Ксилофон",
       "coloring": "Оцветяване по контур"
+    },
+    "tracing": {
+      "prompt": "Очертай по пунктира!",
+      "win": "Страхотно очертаване!",
+      "winLines": "Браво! Много равна линия!",
+      "winShapes": "Чудесно! Нарисува формата!",
+      "hint": "Започни от зелената точка и следвай пунктира със стилус или пръстче!",
+      "chooseItem": "Избери шаблон",
+      "starsLabel": "Звезди: {count}",
+      "traceAgain": "Още веднъж",
+      "nextBtn": "Следващо!",
+      "packs": {
+        "lines": "Линии и вълни",
+        "shapes": "Форми",
+        "numbers": "Цифри 1–10",
+        "letters": "Букви"
+      },
+      "lines": {
+        "horizontal": "Права линия",
+        "vertical": "Отвесна линия",
+        "zigzag": "Зигзаг",
+        "wave": "Вълна",
+        "rainbow": "Дъга",
+        "spiral": "Спирала"
+      },
+      "shapes": {
+        "circle": "Кръг",
+        "square": "Квадрат",
+        "triangle": "Триъгълник",
+        "star": "Звезда",
+        "heart": "Сърце"
+      }
     },
     "coloring": {
       "prompt": "Избери цвят и оцвети!",
@@ -1784,5 +1849,66 @@ export default {
     "photo": "Снимка",
     "drawing": "Рисунка",
     "tapToZoom": "Увеличи снимката: {name}"
+  },
+  "stickers": {
+    "title": "Албум със стикери",
+    "welcome": "Добре дошъл в албума със стикери!",
+    "unlockedToast": "Ура! Отключи нов стикер!",
+    "tapLocked": "Събери още звезди, за да отключиш този стикер!",
+    "sceneCleared": "Сцената е чиста! Подреди стикерите отново!",
+    "openAlbumBtn": "Виж албума",
+    "starsTotal": "Звезди: {count}",
+    "collectedCount": "Стикери: {count}/{total}",
+    "nextUnlockHint": "Още {stars} звезди до следващия стикер!",
+    "allUnlocked": "Ура! Събра всички 36 стикера!",
+    "boardHint": "Докосни отключен стикер, за да го залепиш, и го плъзгай по сцената!",
+    "clearScene": "Изчисти сцената",
+    "sceneEmpty": "Докосни стикер отдолу, за да украсиш сцената!",
+    "lockedLabel": "Заключен — трябват още {stars} звезди",
+    "removeSticker": "Махни стикера",
+    "pages": {
+      "space": "Космически герои",
+      "animals": "Приятели животни",
+      "machines": "Супер машини",
+      "magic": "Магия и природа"
+    },
+    "items": {
+      "rocket": "Ракета",
+      "astronaut": "Астронавт",
+      "saturn": "Сатурн",
+      "shooting_star": "Падаща звезда",
+      "moon_rover": "Луноход",
+      "alien_friend": "Приятелче от космоса",
+      "ufo": "Летяща чиния",
+      "telescope": "Телескоп",
+      "sun_smile": "Усмихнато слънце",
+      "baby_lion": "Лъвче",
+      "happy_elephant": "Слонче",
+      "cute_panda": "Панда",
+      "jumping_dolphin": "Делфин",
+      "smiling_dino": "Динозавърче",
+      "little_owl": "Бухалче",
+      "puppy": "Кученце",
+      "kitten": "Котенце",
+      "butterfly": "Пеперуда",
+      "fire_truck": "Пожарна",
+      "steam_train": "Парен влак",
+      "excavator": "Багер",
+      "airplane": "Самолет",
+      "pirate_ship": "Пиратски кораб",
+      "submarine": "Подводница",
+      "helicopter": "Хеликоптер",
+      "hot_air_balloon": "Балон с горещ въздух",
+      "racing_car": "Състезателна кола",
+      "rainbow": "Дъга",
+      "golden_crown": "Златна корона",
+      "magic_wand": "Вълшебна пръчка",
+      "treasure_chest": "Сандък със съкровище",
+      "castle": "Замък",
+      "volcano": "Вулкан",
+      "cupcake": "Кексче",
+      "trophy": "Купа",
+      "glowing_diamond": "Блестящ диамант"
+    }
   }
 };

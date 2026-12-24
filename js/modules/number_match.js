@@ -20,6 +20,7 @@ import {
   stopSpeech,
 } from '../core/audio.js';
 import { NUMBER_MATCH_THEME_SVGS } from '../data/svg_library.js';
+import { awardActivityStar } from '../core/state.js';
 
 export const NUMBER_MATCH_LEVELS = [
   { id: 'easy', min: 1, max: 5, pairs: 4, labelKey: 'learn.numberMatch.levels.easy' },
@@ -296,6 +297,7 @@ export function mountNumberMatch(container) {
         roundComplete = true;
         stars += 1;
         playCelebrate();
+        awardActivityStar('number_match', 1);
         const winKey = `learn.numberMatch.wins.${winClipIdx % 2}`;
         winClipIdx += 1;
         render();

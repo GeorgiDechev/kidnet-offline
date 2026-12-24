@@ -23,6 +23,7 @@ import {
 } from '../core/audio.js';
 import { saveDrawing, listDrawings, deleteDrawing } from '../core/state.js';
 import { mountColoring } from './coloring.js';
+import { mountTracing } from './tracing.js';
 
 const CANVAS_W = 1200;
 const CANVAS_H = 750;
@@ -158,7 +159,7 @@ function drawStamp(ctx, stampId, x, y, color, scale) {
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountCreate(container, options = {}) {
-  let activeTab = 'sketch'; // 'sketch' | 'xylophone' | 'coloring'
+  let activeTab = 'sketch'; // 'sketch' | 'tracing' | 'xylophone' | 'coloring'
   let unmountSub = null;
   let brushColor = PALETTE[5];
   let brushSizePx = BRUSH_SIZES[1].px;
@@ -595,6 +596,7 @@ export function mountCreate(container, options = {}) {
     cleanupSub();
     const tabsHtml = `
       <button type="button" class="subtab-btn ${activeTab === 'sketch' ? 'active' : ''}" data-tab="sketch">${t('create.tabs.sketch')}</button>
+      <button type="button" class="subtab-btn ${activeTab === 'tracing' ? 'active' : ''}" data-tab="tracing">${t('create.tabs.tracing')}</button>
       <button type="button" class="subtab-btn ${activeTab === 'xylophone' ? 'active' : ''}" data-tab="xylophone">${t('create.tabs.xylophone')}</button>
       <button type="button" class="subtab-btn ${activeTab === 'coloring' ? 'active' : ''}" data-tab="coloring">${t('create.tabs.coloring')}</button>
     `;
@@ -629,6 +631,9 @@ export function mountCreate(container, options = {}) {
 
     if (activeTab === 'sketch') {
       wireSketch();
+    } else if (activeTab === 'tracing') {
+      const host = container.querySelector('#create-subview');
+      if (host) unmountSub = mountTracing(host);
     } else if (activeTab === 'xylophone') {
       wireXylophone();
     } else {

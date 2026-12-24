@@ -288,6 +288,19 @@ def extract_spoken_strings(i18n_data: dict[str, Any], lang: str) -> dict[str, st
             ak_obj, "spoken", f"{lang}.learn.animalKingdom.animals.{ak_key}"
         )
 
+    # 15. PR 8 — Real-Photo Puzzles, Stylus Tracing Studio & Offline Sticker Album (11 compact clips/lang)
+    puzzles = _require_dict(play, "puzzles", f"{lang}.play")
+    for p_key in ("prompt", "win", "peekSpoken"):
+        clips[f"play.puzzles.{p_key}"] = _require_str(puzzles, p_key, f"{lang}.play.puzzles")
+
+    tracing = _require_dict(create, "tracing", f"{lang}.create")
+    for t_key in ("prompt", "win", "winLines", "winShapes"):
+        clips[f"create.tracing.{t_key}"] = _require_str(tracing, t_key, f"{lang}.create.tracing")
+
+    stickers = _require_dict(i18n_data, "stickers", lang)
+    for s_key in ("welcome", "unlockedToast", "tapLocked", "sceneCleared"):
+        clips[f"stickers.{s_key}"] = _require_str(stickers, s_key, f"{lang}.stickers")
+
     return dict(sorted(clips.items()))
 
 

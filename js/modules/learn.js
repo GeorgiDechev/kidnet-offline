@@ -22,6 +22,7 @@ import { mountAnimalKingdom } from './animal_kingdom.js';
 import { mountCounting } from './counting.js';
 import { mountNumberMatch } from './number_match.js';
 import { mountSizeOrder } from './size_order.js';
+import { awardActivityStar } from '../core/state.js';
 import { NATURE_WONDER_SVGS } from '../data/space_animal_svgs.js';
 import {
   attachMediaBehaviors,
@@ -448,6 +449,7 @@ export function mountLearn(container, options = {}) {
               } else {
                 mode = 'quizDone';
                 playCelebrate();
+                awardActivityStar('discovery_quiz', 1);
                 renderDiscovery(host);
                 void speakKey('learn.quizCompleteTitle', t('learn.quizCompleteTitle'), getLang());
               }

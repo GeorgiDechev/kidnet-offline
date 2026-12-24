@@ -33,6 +33,7 @@ import {
   renderMediaToggleHtml,
   renderMediaVisualHtml,
 } from '../core/media.js';
+import { awardActivityStar } from '../core/state.js';
 
 /**
  * Structured visual badge metadata for the Sun and all 8 Solar System planets.
@@ -869,6 +870,7 @@ export function mountSpaceQuiz(container, options) {
           stars += 1;
           btn.classList.add('correct', 'bounce-pop');
           playSuccess();
+          awardActivityStar('space_quiz', 1);
           if (fb) {
             fb.className = 'feedback-banner ok';
             fb.textContent = t('learn.quizCorrect');
