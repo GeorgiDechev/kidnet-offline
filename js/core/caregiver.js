@@ -1,0 +1,495 @@
+/**
+ * Offline KidNet — Caregiver Gate & Settings Dashboard Controller.
+ *
+ * Implements:
+ * - Discrete 3-second press-and-hold Parents trigger with smooth SVG ring
+ *   progress to prevent toddler mis-taps (bound on both header and break lock).
+ * - PIN verification modal with touch keypad, keyboard digit entry, and a
+ *   persisted 30-second lockout countdown after 5 failed attempts.
+ * - Full Caregiver Dashboard modal: default-PIN security warning banner,
+ *   daily screen-time stats & presets, +15 min extension, timer reset,
+ *   BG/EN language toggle, sound/TTS toggles, per-module switches, and
+ *   Change PIN flow.
+ */
+
+import {
+  getState,
+  verifyPin,
+  changePin,
+  getLockoutRemainingMs,
+  extendTimeMinutes,
+  resetTodayTimer,
+  startBreakNow,
+  setDailyLimit,
+  updateSettings,
+} from './state.js';
+import { t, applyTranslations } from './i18n.js';
+import { playPop, playSuccess, playGentleError, stopSpeech } from './audio.js';
+
+const HOLD_DURATION_MS = 3000;
+const RING_CIRCUMFERENCE = 169.65;
+
+let pinBuffer = '';
+let isVerifyingPin = false;
+let lockoutIntervalId = null;
+
+/** Format seconds cleanly as `MM:SS` (or `H:MM:SS` if >= 1 hour). */
+export function formatSeconds(totalSec) {
+  const safe = Math.max(0, Math.floor(totalSec));
+  const hours = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
+  const secs = safe % 60;
+  const mm = String(mins).padStart(2, '0');
+  const ss = String(secs).padStart(2, '0');
+  return hours > 0 ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+/**
+ * Return true when either the PIN modal or Caregiver Dashboard is open.
+ * The active screen-time ticker pauses while a caregiver is inside these modals.
+ * @returns {boolean}
+ */
+export function isCaregiverUiOpen() {
+  const pinModal = document.getElementById('pin-modal');
+  const dashModal = document.getElementById('caregiver-modal');
+  return Boolean((pinModal && !pinModal.hidden) || (dashModal && !dashModal.hidden));
+}
+
+/** Update body scroll lock whenever modals or the break overlay are visible. */
+export function syncBodyModalClass() {
+  const breakOverlay = document.getElementById('break-overlay');
+  const isLockedVisible = Boolean(breakOverlay && !breakOverlay.hidden);
+  document.body.classList.toggle('modal-open', isCaregiverUiOpen() || isLockedVisible);
+}
+
+/**
+ * Attach a 3-second press-and-hold listener with SVG progress ring animation.
+ * @param {HTMLElement | null} button
+ * @param {() => void} onUnlocked
+ */
+function bindHoldTrigger(button, onUnlocked) {
+  if (!button) {
+    return;
+  }
+  const progressCircle = button.querySelector('.hold-ring-progress');
+  let rafId = null;
+  let startMs = 0;
+  let activePointerId = null;
+
+  const resetRing = () => {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    activePointerId = null;
+    button.classList.remove('holding');
+    if (progressCircle) {
+      progressCircle.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+    }
+  };
+
+  const step = (now) => {
+    const elapsed = now - startMs;
+    const progress = Math.min(1, elapsed / HOLD_DURATION_MS);
+    if (progressCircle) {
+      progressCircle.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - progress));
+    }
+    if (progress >= 1) {
+      resetRing();
+      playPop();
+      onUnlocked();
+      return;
+    }
+    rafId = requestAnimationFrame(step);
+  };
+
+  button.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 && event.pointerType === 'mouse') {
+      return;
+    }
+    resetRing();
+    activePointerId = event.pointerId;
+    startMs = performance.now();
+    button.classList.add('holding');
+    try {
+      button.setPointerCapture(event.pointerId);
+    } catch (error) {
+      console.warn('[KidNet Caregiver] setPointerCapture skipped:', error);
+    }
+    rafId = requestAnimationFrame(step);
+  });
+
+  const cancel = (event) => {
+    if (activePointerId !== null && event.pointerId !== undefined && event.pointerId !== activePointerId) {
+      return;
+    }
+    resetRing();
+  };
+
+  button.addEventListener('pointerup', cancel);
+  button.addEventListener('pointercancel', cancel);
+  button.addEventListener('pointerleave', cancel);
+  button.addEventListener('contextmenu', (event) => event.preventDefault());
+}
+
+/** Update the 4 PIN dot indicators. */
+function renderPinDots() {
+  const dots = document.querySelectorAll('#pin-dots .pin-dot');
+  dots.forEach((dot, idx) => {
+    dot.classList.toggle('filled', idx < pinBuffer.length);
+  });
+}
+
+/** Enable/disable keypad buttons according to active lockout state. */
+function setKeypadDisabled(disabled) {
+  const buttons = document.querySelectorAll('#pin-keypad .keypad-btn');
+  buttons.forEach((btn) => {
+    btn.disabled = disabled;
+  });
+}
+
+/** Stop any running PIN lockout countdown interval. */
+function stopLockoutTicker() {
+  if (lockoutIntervalId !== null) {
+    clearInterval(lockoutIntervalId);
+    lockoutIntervalId = null;
+  }
+}
+
+/** Update lockout countdown text and button lock state. */
+function refreshLockoutDisplay() {
+  const feedback = document.getElementById('pin-feedback');
+  const remainingMs = getLockoutRemainingMs();
+  if (remainingMs > 0) {
+    const sec = Math.ceil(remainingMs / 1000);
+    setKeypadDisabled(true);
+    if (feedback) {
+      feedback.textContent = t('pin.lockout', { sec });
+    }
+    if (lockoutIntervalId === null) {
+      lockoutIntervalId = window.setInterval(refreshLockoutDisplay, 500);
+    }
+    return true;
+  }
+  stopLockoutTicker();
+  setKeypadDisabled(false);
+  return false;
+}
+
+/** Open the PIN entry modal. */
+function openPinModal() {
+  stopSpeech();
+  pinBuffer = '';
+  renderPinDots();
+  const feedback = document.getElementById('pin-feedback');
+  if (feedback) {
+    feedback.textContent = '';
+  }
+  const pinModal = document.getElementById('pin-modal');
+  if (pinModal) {
+    pinModal.hidden = false;
+  }
+  refreshLockoutDisplay();
+  syncBodyModalClass();
+}
+
+/** Close the PIN entry modal cleanly. */
+function closePinModal() {
+  stopLockoutTicker();
+  pinBuffer = '';
+  renderPinDots();
+  const pinModal = document.getElementById('pin-modal');
+  if (pinModal) {
+    pinModal.hidden = true;
+  }
+  syncBodyModalClass();
+}
+
+/** Submit the 4-digit PIN buffer to state verification. */
+async function submitPinBuffer() {
+  if (isVerifyingPin || pinBuffer.length !== 4) {
+    return;
+  }
+  isVerifyingPin = true;
+  const feedback = document.getElementById('pin-feedback');
+  try {
+    const result = await verifyPin(pinBuffer);
+    if (result.ok) {
+      playSuccess();
+      closePinModal();
+      openDashboardModal();
+      return;
+    }
+    playGentleError();
+    pinBuffer = '';
+    renderPinDots();
+    if (result.lockedOut) {
+      refreshLockoutDisplay();
+    } else if (feedback) {
+      feedback.textContent = t('pin.wrong', { left: result.attemptsLeft });
+    }
+  } catch (error) {
+    console.error('[KidNet Caregiver] PIN verification error:', error);
+    pinBuffer = '';
+    renderPinDots();
+    if (feedback) {
+      feedback.textContent = t('pin.cryptoError');
+    }
+  } finally {
+    isVerifyingPin = false;
+  }
+}
+
+/** Handle a single digit entered on the keypad or keyboard. */
+function handlePinDigit(digit) {
+  if (getLockoutRemainingMs() > 0 || isVerifyingPin || pinBuffer.length >= 4) {
+    return;
+  }
+  playPop();
+  pinBuffer += digit;
+  renderPinDots();
+  const feedback = document.getElementById('pin-feedback');
+  if (feedback) {
+    feedback.textContent = '';
+  }
+  if (pinBuffer.length === 4) {
+    void submitPinBuffer();
+  }
+}
+
+/** Open the Caregiver Dashboard modal and synchronize all controls from state. */
+function openDashboardModal() {
+  const modal = document.getElementById('caregiver-modal');
+  const pinFeedback = document.getElementById('change-pin-feedback');
+  if (pinFeedback) {
+    pinFeedback.textContent = '';
+    pinFeedback.className = 'form-feedback';
+  }
+  const newPin = document.getElementById('input-new-pin');
+  const confirmPin = document.getElementById('input-confirm-pin');
+  if (newPin) {
+    newPin.value = '';
+  }
+  if (confirmPin) {
+    confirmPin.value = '';
+  }
+  if (modal) {
+    modal.hidden = false;
+  }
+  renderDashboard(getState());
+  syncBodyModalClass();
+}
+
+/** Close the Caregiver Dashboard modal. */
+function closeDashboardModal() {
+  const modal = document.getElementById('caregiver-modal');
+  if (modal) {
+    modal.hidden = true;
+  }
+  syncBodyModalClass();
+}
+
+/**
+ * Sync the Caregiver Dashboard UI with the latest state snapshot.
+ * Safe to call on every state change.
+ * @param {object} state
+ */
+export function renderDashboard(state) {
+  const defaultBanner = document.getElementById('default-pin-banner');
+  if (defaultBanner) {
+    defaultBanner.hidden = !state.pin.isDefaultPin;
+  }
+
+  const usedEl = document.getElementById('dash-used-time');
+  const remEl = document.getElementById('dash-remaining-time');
+  const statusEl = document.getElementById('dash-lock-status');
+  if (usedEl) {
+    usedEl.textContent = formatSeconds(state.usedSec);
+  }
+  if (remEl) {
+    remEl.textContent =
+      state.dailyLimitSec === 0
+        ? t('caregiver.unlimited')
+        : formatSeconds(Math.max(0, state.dailyLimitSec - state.usedSec));
+  }
+  if (statusEl) {
+    statusEl.textContent = state.isLocked ? t('caregiver.statusLocked') : t('caregiver.statusActive');
+  }
+
+  document.querySelectorAll('.preset-btn[data-limit]').forEach((btn) => {
+    const val = Number(btn.getAttribute('data-limit'));
+    btn.classList.toggle('active', val === state.dailyLimitSec);
+  });
+
+  document.getElementById('btn-lang-bg')?.classList.toggle('active', state.lang === 'bg');
+  document.getElementById('btn-lang-en')?.classList.toggle('active', state.lang === 'en');
+
+  const soundToggle = document.getElementById('toggle-sound');
+  if (soundToggle) {
+    soundToggle.checked = state.soundEnabled;
+  }
+  const ttsToggle = document.getElementById('toggle-tts');
+  if (ttsToggle) {
+    ttsToggle.checked = state.ttsEnabled;
+  }
+
+  ['explore', 'learn', 'play', 'create'].forEach((modKey) => {
+    const modToggle = document.getElementById(`toggle-mod-${modKey}`);
+    if (modToggle) {
+      modToggle.checked = Boolean(state.enabledModules[modKey]);
+    }
+  });
+}
+
+/**
+ * Initialize all caregiver UI triggers, keypad events, and dashboard controls.
+ */
+export function initCaregiver() {
+  bindHoldTrigger(document.getElementById('btn-parents-trigger'), openPinModal);
+  bindHoldTrigger(document.getElementById('btn-lock-parents-trigger'), openPinModal);
+
+  document.getElementById('btn-pin-cancel')?.addEventListener('click', () => {
+    playPop();
+    closePinModal();
+  });
+
+  document.getElementById('pin-keypad')?.addEventListener('click', (event) => {
+    const btn = event.target.closest('button');
+    if (!btn || btn.disabled) {
+      return;
+    }
+    const digit = btn.getAttribute('data-digit');
+    const action = btn.getAttribute('data-action');
+    if (digit !== null) {
+      handlePinDigit(digit);
+      return;
+    }
+    if (action === 'clear') {
+      playPop();
+      pinBuffer = '';
+      renderPinDots();
+    } else if (action === 'backspace') {
+      playPop();
+      pinBuffer = pinBuffer.slice(0, -1);
+      renderPinDots();
+    }
+  });
+
+  // Allow physical keyboards to enter PIN digits while the PIN modal is open.
+  document.addEventListener('keydown', (event) => {
+    const pinModal = document.getElementById('pin-modal');
+    if (!pinModal || pinModal.hidden) {
+      return;
+    }
+    if (/^\d$/.test(event.key)) {
+      event.preventDefault();
+      handlePinDigit(event.key);
+    } else if (event.key === 'Backspace') {
+      event.preventDefault();
+      pinBuffer = pinBuffer.slice(0, -1);
+      renderPinDots();
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      closePinModal();
+    }
+  });
+
+  document.getElementById('btn-caregiver-close')?.addEventListener('click', () => {
+    playPop();
+    closeDashboardModal();
+  });
+
+  document.querySelectorAll('.preset-btn[data-limit]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      playPop();
+      const limitSec = Number(btn.getAttribute('data-limit'));
+      setDailyLimit(limitSec);
+    });
+  });
+
+  document.getElementById('btn-extend-15')?.addEventListener('click', () => {
+    playSuccess();
+    extendTimeMinutes(15);
+  });
+
+  document.getElementById('btn-reset-timer')?.addEventListener('click', () => {
+    playSuccess();
+    resetTodayTimer();
+  });
+
+  document.getElementById('btn-lock-now')?.addEventListener('click', () => {
+    playPop();
+    startBreakNow();
+    closeDashboardModal();
+  });
+
+  document.getElementById('btn-lang-bg')?.addEventListener('click', () => {
+    playPop();
+    updateSettings({ lang: 'bg' });
+    applyTranslations(document);
+  });
+
+  document.getElementById('btn-lang-en')?.addEventListener('click', () => {
+    playPop();
+    updateSettings({ lang: 'en' });
+    applyTranslations(document);
+  });
+
+  document.getElementById('toggle-sound')?.addEventListener('change', (event) => {
+    updateSettings({ soundEnabled: event.target.checked });
+  });
+
+  document.getElementById('toggle-tts')?.addEventListener('change', (event) => {
+    updateSettings({ ttsEnabled: event.target.checked });
+  });
+
+  ['explore', 'learn', 'play', 'create'].forEach((modKey) => {
+    document.getElementById(`toggle-mod-${modKey}`)?.addEventListener('change', (event) => {
+      playPop();
+      updateSettings({ enabledModules: { [modKey]: event.target.checked } });
+    });
+  });
+
+  document.getElementById('change-pin-form')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const newInput = document.getElementById('input-new-pin');
+    const confirmInput = document.getElementById('input-confirm-pin');
+    const feedback = document.getElementById('change-pin-feedback');
+    if (!newInput || !confirmInput || !feedback) {
+      return;
+    }
+
+    const pinA = newInput.value.trim();
+    const pinB = confirmInput.value.trim();
+    if (!/^\d{4}$/.test(pinA)) {
+      playGentleError();
+      feedback.className = 'form-feedback err';
+      feedback.textContent = t('caregiver.pinInvalid');
+      return;
+    }
+    if (pinA !== pinB) {
+      playGentleError();
+      feedback.className = 'form-feedback err';
+      feedback.textContent = t('caregiver.pinMismatch');
+      return;
+    }
+
+    try {
+      const saved = await changePin(pinA);
+      if (!saved) {
+        feedback.className = 'form-feedback err';
+        feedback.textContent = t('caregiver.pinSaveError');
+        return;
+      }
+      playSuccess();
+      newInput.value = '';
+      confirmInput.value = '';
+      feedback.className = 'form-feedback ok';
+      feedback.textContent = t('caregiver.pinSaved');
+    } catch (error) {
+      console.error('[KidNet Caregiver] Failed to change PIN:', error);
+      feedback.className = 'form-feedback err';
+      feedback.textContent = t('caregiver.pinSaveError');
+    }
+  });
+}
