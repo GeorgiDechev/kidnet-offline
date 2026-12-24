@@ -22,6 +22,8 @@ import { mountAnimalKingdom } from './animal_kingdom.js';
 import { mountCounting } from './counting.js';
 import { mountNumberMatch } from './number_match.js';
 import { mountSizeOrder } from './size_order.js';
+import { mountVisualMath } from './visual_math.js';
+import { mountWordBuilder } from './word_builder.js';
 import { awardActivityStar } from '../core/state.js';
 import { NATURE_WONDER_SVGS } from '../data/space_animal_svgs.js';
 import {
@@ -492,7 +494,9 @@ export function mountLearn(container, options = {}) {
         <button type="button" class="subtab-btn ${activeSubtab === 'discovery' ? 'active' : ''}" data-learn-tab="discovery">${t('learn.subtabs.discovery')}</button>
         <button type="button" class="subtab-btn ${activeSubtab === 'animalKingdom' ? 'active' : ''}" data-learn-tab="animalKingdom">${t('learn.subtabs.animalKingdom')}</button>
         <button type="button" class="subtab-btn ${activeSubtab === 'alphabet' ? 'active' : ''}" data-learn-tab="alphabet">${t('learn.subtabs.alphabet')}</button>
+        <button type="button" class="subtab-btn ${activeSubtab === 'wordBuilder' ? 'active' : ''}" data-learn-tab="wordBuilder">${t('learn.subtabs.wordBuilder')}</button>
         <button type="button" class="subtab-btn ${activeSubtab === 'counting' ? 'active' : ''}" data-learn-tab="counting">${t('learn.subtabs.counting')}</button>
+        <button type="button" class="subtab-btn ${activeSubtab === 'visualMath' ? 'active' : ''}" data-learn-tab="visualMath">${t('learn.subtabs.visualMath')}</button>
         <button type="button" class="subtab-btn ${activeSubtab === 'numberMatch' ? 'active' : ''}" data-learn-tab="numberMatch">${t('learn.subtabs.numberMatch')}</button>
         <button type="button" class="subtab-btn ${activeSubtab === 'sizeOrder' ? 'active' : ''}" data-learn-tab="sizeOrder">${t('learn.subtabs.sizeOrder')}</button>
       </div>
@@ -519,8 +523,12 @@ export function mountLearn(container, options = {}) {
       unmountSub = mountAnimalKingdom(host);
     } else if (activeSubtab === 'alphabet') {
       unmountSub = mountAlphabet(host);
+    } else if (activeSubtab === 'wordBuilder') {
+      unmountSub = mountWordBuilder(host);
     } else if (activeSubtab === 'counting') {
       unmountSub = mountCounting(host);
+    } else if (activeSubtab === 'visualMath') {
+      unmountSub = mountVisualMath(host);
     } else if (activeSubtab === 'numberMatch') {
       unmountSub = mountNumberMatch(host);
     } else {

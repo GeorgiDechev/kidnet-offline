@@ -5167,3 +5167,580 @@ button:disabled {
     animation: none !important;
   }
 }
+
+/* ---------- PR 10: Music Studio, Visual Math up to 10 & Word Builder BG/EN ---------- */
+
+/* --- Module A: Music Studio (Xylophone / Piano + Guided Melodies + Rhythm Memory) --- */
+.music-studio-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.music-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.music-melodies-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: #f8fafc;
+  border: 2.5px solid #e2e8f0;
+}
+
+.music-bar-label {
+  font-weight: 900;
+  color: #475569;
+  font-size: 1rem;
+}
+
+.music-melody-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  border: 3px solid #cbd5e1;
+  color: #0f172a;
+  font-weight: 800;
+  font-size: 0.98rem;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.music-melody-btn.active {
+  background: #fef9c3;
+  border-color: #eab308;
+  color: #713f12;
+  box-shadow: 0 0 0 4px rgba(234, 179, 8, 0.22);
+}
+
+.music-guide-strip,
+.music-rhythm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: #eef2ff;
+  border: 2.5px solid #c7d2fe;
+}
+
+.music-rhythm-dots {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.music-rhythm-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid #818cf8;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.music-rhythm-dot.filled {
+  background: #22c55e;
+  border-color: #15803d;
+  transform: scale(1.15);
+}
+
+.music-rhythm-status {
+  margin: 0;
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #3730a3;
+}
+
+.music-stage {
+  padding: 18px 12px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+  border: 3px solid #cbd5e1;
+  box-shadow: inset 0 2px 10px rgba(15, 23, 42, 0.05);
+}
+
+.music-keyboard {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.music-keyboard.is-locked {
+  opacity: 0.92;
+}
+
+.xylo-studio-bar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--bar-h, 210px);
+  min-height: 136px;
+  padding: 14px 6px;
+  border-radius: 20px;
+  border: 4px solid rgba(15, 23, 42, 0.18);
+  color: #ffffff;
+  font-weight: 900;
+  box-shadow: 0 7px 0 rgba(15, 23, 42, 0.22), 0 8px 16px rgba(15, 23, 42, 0.12);
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+
+.xylo-studio-bar.is-active {
+  transform: translateY(5px) scale(0.98);
+  filter: brightness(1.14);
+  box-shadow: 0 2px 0 rgba(15, 23, 42, 0.22), 0 0 22px rgba(250, 204, 21, 0.7);
+}
+
+.music-piano-board {
+  align-items: stretch;
+  gap: 8px;
+}
+
+.piano-key {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-height: 224px;
+  padding: 16px 6px 18px;
+  border-radius: 14px 14px 22px 22px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 85%, #e2e8f0 100%);
+  border: 3.5px solid #94a3b8;
+  color: #0f172a;
+  font-weight: 900;
+  box-shadow: 0 8px 0 #94a3b8, 0 10px 18px rgba(15, 23, 42, 0.12);
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.piano-key-cap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 26px;
+  border-radius: 10px 10px 0 0;
+}
+
+.piano-key.is-active {
+  transform: translateY(6px);
+  background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
+  border-color: var(--key-accent, #4f46e5);
+  box-shadow: 0 2px 0 #94a3b8, 0 0 20px rgba(79, 70, 229, 0.45);
+}
+
+.music-key.is-guided {
+  outline: 5px solid #facc15;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 8px rgba(250, 204, 21, 0.38), 0 8px 20px rgba(15, 23, 42, 0.22);
+  animation: musicGuidePulse 0.9s ease-in-out infinite;
+}
+
+.music-key-solfege {
+  font-size: clamp(1rem, 2.2vw, 1.35rem);
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.music-key-note {
+  font-size: 0.85rem;
+  font-weight: 800;
+  opacity: 0.85;
+}
+
+@keyframes musicGuidePulse {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.03);
+  }
+}
+
+/* --- Module B: Visual Math up to 10 --- */
+.vmath-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vmath-equation-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.vmath-equation {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 26px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 3.5px solid #c7d2fe;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+  font-size: clamp(1.9rem, 4.2vw, 2.8rem);
+  font-weight: 900;
+  color: #1e293b;
+}
+
+.vmath-eq-op {
+  color: #4f46e5;
+}
+
+.vmath-eq-ans {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  height: 58px;
+  padding: 0 10px;
+  border-radius: 16px;
+  background: #eef2ff;
+  border: 3px dashed #6366f1;
+  color: #4f46e5;
+}
+
+.vmath-eq-ans.solved {
+  border-style: solid;
+  border-color: #16a34a;
+  background: #dcfce7;
+  color: #15803d;
+  animation: kidnetPopIn 0.28s ease-out;
+}
+
+.vmath-visual-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 20px 16px;
+  border-radius: 24px;
+  background: #f8fafc;
+  border: 3px solid #e2e8f0;
+  min-height: 142px;
+}
+
+.vmath-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 2.5px solid #cbd5e1;
+  max-width: 340px;
+}
+
+.vmath-group-wide {
+  max-width: 640px;
+}
+
+.vmath-op-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #4f46e5;
+  color: #ffffff;
+  font-size: 2rem;
+  font-weight: 900;
+  box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+}
+
+.vmath-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+}
+
+.vmath-item.math-item-removed {
+  opacity: 0.34;
+  filter: grayscale(0.45);
+}
+
+.vmath-cross-line {
+  position: absolute;
+  inset: 50% 4px auto 4px;
+  height: 5px;
+  border-radius: 999px;
+  background: #ef4444;
+  transform: translateY(-50%) rotate(-32deg);
+  pointer-events: none;
+}
+
+.vmath-choices-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 128px));
+  justify-content: center;
+  gap: 16px;
+}
+
+.vmath-choice-btn {
+  min-height: 88px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 4px solid #cbd5e1;
+  color: #0f172a;
+  font-size: 2.15rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #cbd5e1, 0 8px 16px rgba(15, 23, 42, 0.08);
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.vmath-choice-btn:hover:not(:disabled),
+.vmath-choice-btn:focus-visible:not(:disabled) {
+  transform: translateY(-3px);
+  border-color: #4f46e5;
+}
+
+.vmath-choice-btn.correct {
+  border-color: #16a34a;
+  background: #dcfce7;
+  color: #14532d;
+  box-shadow: 0 6px 0 #16a34a;
+  transform: scale(1.05);
+}
+
+.vmath-choice-btn.wrong {
+  border-color: #f59e0b;
+  background: #fef3c7;
+  opacity: 0.72;
+}
+
+/* --- Module C: Word Builder BG/EN --- */
+.wb-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wb-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.wb-photo-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 24px;
+  background: #f8fafc;
+  border: 3px solid #e2e8f0;
+  width: min(340px, 100%);
+}
+
+.wb-photo-frame {
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wb-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.wb-slots-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 3px solid #cbd5e1;
+}
+
+.wb-slots-row.is-solved {
+  border-color: #16a34a;
+  background: #dcfce7;
+  box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.25);
+  animation: kidnetMatchPulse 0.55s ease;
+}
+
+.wb-slot {
+  width: 76px;
+  height: 82px;
+  border-radius: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.15rem;
+  font-weight: 900;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.wb-slot.empty {
+  background: #eef2ff;
+  border: 3.5px dashed #6366f1;
+  color: #4f46e5;
+}
+
+.wb-slot.filled {
+  background: #ffffff;
+  border: 3.5px solid #4f46e5;
+  color: #1e293b;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #c7d2fe;
+}
+
+.wb-slot.locked {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #334155;
+  cursor: default;
+  box-shadow: none;
+}
+
+.wb-slot.solved {
+  background: #ffffff;
+  border-color: #16a34a;
+  color: #15803d;
+}
+
+.wb-slot.mismatch {
+  border-color: #f59e0b;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.wb-tiles-tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+.wb-tile {
+  min-width: 78px;
+  height: 82px;
+  padding: 0 14px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #eef2ff 100%);
+  border: 3.5px solid #6366f1;
+  color: #1e1b4b;
+  font-size: 2.15rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #4f46e5, 0 8px 16px rgba(79, 70, 229, 0.18);
+  transition: transform 0.14s ease, opacity 0.16s ease, box-shadow 0.14s ease;
+}
+
+.wb-tile:hover:not(:disabled),
+.wb-tile:focus-visible:not(:disabled) {
+  transform: translateY(-3px);
+}
+
+.wb-tile.used {
+  opacity: 0.28;
+  transform: scale(0.92);
+  box-shadow: none;
+  cursor: default;
+}
+
+.wb-tile.wrong {
+  border-color: #f59e0b;
+  background: #fef3c7;
+  box-shadow: 0 4px 0 #d97706;
+  opacity: 0.72;
+}
+
+.wb-tile.is-hinted,
+.wb-slot.is-hinted {
+  border-color: #eab308 !important;
+  background: #fef08a !important;
+  box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.45) !important;
+  animation: musicGuidePulse 0.85s ease-in-out infinite;
+}
+
+@media (max-width: 760px) {
+  .music-keyboard {
+    gap: 6px;
+  }
+
+  .xylo-studio-bar {
+    height: calc(var(--bar-h, 200px) * 0.78);
+    min-height: 112px;
+    padding: 10px 3px;
+    border-radius: 14px;
+  }
+
+  .piano-key {
+    min-height: 176px;
+    padding: 12px 3px 14px;
+  }
+
+  .vmath-choices-grid {
+    grid-template-columns: repeat(2, minmax(0, 148px));
+  }
+
+  .wb-slot,
+  .wb-tile {
+    width: 64px;
+    min-width: 64px;
+    height: 70px;
+    font-size: 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-key.is-guided,
+  .wb-tile.is-hinted,
+  .wb-slot.is-hinted,
+  .wb-slots-row.is-solved,
+  .vmath-eq-ans.solved,
+  .music-rhythm-dot,
+  .vmath-choice-btn,
+  .wb-tile {
+    animation: none !important;
+    transition: none !important;
+  }
+}

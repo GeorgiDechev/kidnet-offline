@@ -25,6 +25,7 @@ import { saveDrawing, listDrawings, deleteDrawing } from '../core/state.js';
 import { mountColoring } from './coloring.js';
 import { mountTracing } from './tracing.js';
 import { mountConnectDots } from './connect_dots.js';
+import { mountMusicStudio } from './music_studio.js';
 
 const CANVAS_W = 1200;
 const CANVAS_H = 750;
@@ -599,7 +600,7 @@ export function mountCreate(container, options = {}) {
       <button type="button" class="subtab-btn ${activeTab === 'sketch' ? 'active' : ''}" data-tab="sketch">${t('create.tabs.sketch')}</button>
       <button type="button" class="subtab-btn ${activeTab === 'tracing' ? 'active' : ''}" data-tab="tracing">${t('create.tabs.tracing')}</button>
       <button type="button" class="subtab-btn ${activeTab === 'connectDots' ? 'active' : ''}" data-tab="connectDots">${t('create.tabs.connectDots')}</button>
-      <button type="button" class="subtab-btn ${activeTab === 'xylophone' ? 'active' : ''}" data-tab="xylophone">${t('create.tabs.xylophone')}</button>
+      <button type="button" class="subtab-btn ${activeTab === 'musicStudio' ? 'active' : ''}" data-tab="musicStudio">${t('create.tabs.musicStudio')}</button>
       <button type="button" class="subtab-btn ${activeTab === 'coloring' ? 'active' : ''}" data-tab="coloring">${t('create.tabs.coloring')}</button>
     `;
 
@@ -639,6 +640,9 @@ export function mountCreate(container, options = {}) {
     } else if (activeTab === 'connectDots') {
       const host = container.querySelector('#create-subview');
       if (host) unmountSub = mountConnectDots(host);
+    } else if (activeTab === 'musicStudio') {
+      const host = container.querySelector('#create-subview');
+      if (host) unmountSub = mountMusicStudio(host);
     } else if (activeTab === 'xylophone') {
       wireXylophone();
     } else {

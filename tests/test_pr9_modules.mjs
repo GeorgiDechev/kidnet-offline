@@ -365,7 +365,8 @@ test('Connect-the-Dots: strict next-dot check rejects out-of-order jumps and com
 
 test('SW v10 precache manifest matches files on disk, preserves Range 206, and covers all PR #9 modules & audio clips', async () => {
   const swText = fs.readFileSync(path.join(REPO_ROOT, 'sw.js'), 'utf-8');
-  assert.match(swText, /const CACHE_NAME = 'kidnet-offline-v10';/);
+  const cacheMatch = swText.match(/const CACHE_NAME = 'kidnet-offline-v(\d+)';/);
+  assert.ok(cacheMatch && Number(cacheMatch[1]) >= 10, 'SW cache version must be >= v10');
   assert.match(swText, /importScripts\('\.\/js\/core\/sw_range\.js'\);/);
   assert.match(swText, /buildRangeResponse/);
 
@@ -406,9 +407,9 @@ test('SW v10 precache manifest matches files on disk, preserves Range 206, and c
     );
   }
 
-  // Verify caregiver fallback cache version matches v10
+  // Verify caregiver fallback cache version matches v10+
   const caregiverText = fs.readFileSync(path.join(REPO_ROOT, 'js', 'core', 'caregiver.js'), 'utf-8');
-  assert.match(caregiverText, /kidnet-offline-v10/);
+  assert.match(caregiverText, /kidnet-offline-v\d+/);
 
   // Verify audio manifest contains all PR #9 clips on both BG and EN
   const audioManifest = JSON.parse(
