@@ -175,7 +175,169 @@
     },
     "tabs": {
       "space": "Space Planetarium",
+      "deepSpace": "Deep Space",
       "vehicles": "Vehicles & Machines"
+    },
+    "badges": {
+      "sizeTitle": "Size vs. Earth",
+      "size": {
+        "smaller": "Smaller than Earth",
+        "same": "Same as Earth",
+        "giant": "Giant",
+        "huge": "Huge"
+      },
+      "typeTitle": "Type",
+      "type": {
+        "star": "Star",
+        "rocky": "Rocky",
+        "gas_giant": "Gas Giant",
+        "ice_giant": "Ice Giant",
+        "moon": "Moon",
+        "dwarf": "Dwarf Planet",
+        "comet": "Icy Comet",
+        "asteroid": "Space Rock",
+        "black_hole": "Black Hole",
+        "galaxy": "Galaxy",
+        "nebula": "Star Cloud",
+        "supernova": "Supernova",
+        "robot": "Space Robot",
+        "station": "Space Home"
+      },
+      "tempTitle": "Temperature",
+      "temp": {
+        "hot": "Hot",
+        "mild": "Mild & Cozy",
+        "freezing": "Freezing"
+      },
+      "moonsTitle": "Moons",
+      "moons": {
+        "0": "0 moons",
+        "1": "1 moon",
+        "2": "2 moons",
+        "many_16": "Many (16)",
+        "many_28": "Many (28)",
+        "many_95": "Many (95+)",
+        "many_146": "Many (146+)"
+      },
+      "distanceTitle": "Distance",
+      "distance": {
+        "near": "Near Earth",
+        "solar": "In Solar System",
+        "far": "Far in Space",
+        "deep": "Deep Universe"
+      }
+    },
+    "rocket": {
+      "btn": "Launch the Rocket!",
+      "pickDestination": "Pick a rocket destination:",
+      "flyingTo": "Flying to {name}!",
+      "blastOff": "Blast Off!",
+      "landed": "We landed on {name}!",
+      "launch": "Three, two, one, blast off! Flying into space!"
+    },
+    "spaceQuiz": {
+      "openBtn": "Space Quiz!",
+      "backBtn": "Back to Space",
+      "title": "Space Quiz!",
+      "starsLabel": "Stars: {count}",
+      "nextBtn": "Next Question!",
+      "questions": {
+        "saturn": "Which planet wears sparkling rings?",
+        "moon": "Which close neighbor of Earth shines brightly at night?",
+        "comet": "Which space object has a long glowing tail?",
+        "mars": "Which one is the Red Planet?",
+        "jupiter": "Which planet is the biggest giant of all?",
+        "mars_rover": "Which wheeled robot explores Mars?",
+        "space_station": "Where do astronauts live high above Earth?"
+      }
+    },
+    "deepSpace": {
+      "title": "Deep Space",
+      "prompt": "Tap a cosmic wonder to explore the secrets of the universe!",
+      "items": {
+        "moon": {
+          "name": "The Moon",
+          "spoken": "The Moon. It is Earth's closest neighbor and shines softly in the night sky!",
+          "facts": [
+            "The Moon travels around Earth and lights up our night sky.",
+            "It has round craters, and brave astronauts have walked right on it!",
+            "It gently pulls on Earth's oceans to make tides."
+          ]
+        },
+        "pluto": {
+          "name": "Pluto",
+          "spoken": "Pluto. A tiny icy dwarf planet with a giant heart shape made of frost!",
+          "facts": [
+            "Pluto is a small dwarf planet very far away from the Sun.",
+            "It has a bright heart-shaped glacier right on its surface!",
+            "It is so chilly there that the air freezes into snow."
+          ]
+        },
+        "comet": {
+          "name": "Comet",
+          "spoken": "Comet. A flying cosmic snowball with a long glowing tail!",
+          "facts": [
+            "A comet is a giant ball of ice and space dust zooming around the Sun.",
+            "When it warms up near the Sun, it grows a bright sparkly tail!"
+          ]
+        },
+        "asteroid": {
+          "name": "Asteroid",
+          "spoken": "Asteroid. A lumpy space rock tumbling peacefully around the Sun!",
+          "facts": [
+            "Asteroids are rocky boulders in all kinds of funny shapes.",
+            "Thousands of them travel together in a big ring between Mars and Jupiter."
+          ]
+        },
+        "black_hole": {
+          "name": "Black Hole",
+          "spoken": "Black Hole. A mysterious cosmic wonder with super strong gravity!",
+          "facts": [
+            "A black hole pulls so strongly that not even light can escape it.",
+            "Swirling star dust often glows like a golden ring around it!"
+          ]
+        },
+        "milky_way": {
+          "name": "Milky Way Galaxy",
+          "spoken": "Milky Way Galaxy. Our giant spinning home made of billions of stars!",
+          "facts": [
+            "The Milky Way is shaped like a huge sparkling pinwheel of stars.",
+            "Our Sun, Earth, and billions of star neighbors live inside it!"
+          ]
+        },
+        "nebula": {
+          "name": "Nebula",
+          "spoken": "Nebula. A colorful space cloud where brand-new baby stars are born!",
+          "facts": [
+            "A nebula glows in pink, purple, and blue like cotton candy in space.",
+            "Tiny baby stars grow right inside these giant gas clouds!"
+          ]
+        },
+        "supernova": {
+          "name": "Star & Supernova",
+          "spoken": "Star and Supernova. When a giant star bursts into the brightest cosmic firework!",
+          "facts": [
+            "A supernova shines brighter than billions of stars like a space firework.",
+            "Its sparkling stardust helps build brand-new planets and stars!"
+          ]
+        },
+        "mars_rover": {
+          "name": "Mars Rover",
+          "spoken": "Mars Rover. A clever six-wheeled robot exploring the red dust of Mars!",
+          "facts": [
+            "The Mars Rover rolls over red rocks and snaps awesome photos.",
+            "It beams pictures all the way back to scientists on Earth!"
+          ]
+        },
+        "space_station": {
+          "name": "Space Station",
+          "spoken": "Space Station. The orbiting home where astronauts float high above Earth!",
+          "facts": [
+            "The Space Station spreads huge blue solar wings to catch sunlight.",
+            "Inside, astronauts float in the air and do cool science experiments!"
+          ]
+        }
+      }
     },
     "vehicles": {
       "hint": "Tap a vehicle to hear its sound and a fun fact!",
@@ -218,10 +380,216 @@
   "learn": {
     "subtabs": {
       "discovery": "Discovery Cards",
+      "animalKingdom": "Animal Kingdom",
       "alphabet": "ABC",
       "counting": "Counting 1–10",
       "numberMatch": "Number Match",
       "sizeOrder": "Size Order"
+    },
+    "animalKingdom": {
+      "title": "Animal Kingdom",
+      "hint": "Pick a group and tap an animal to hear its sound and fun facts!",
+      "modeEncyclopedia": "Encyclopedia",
+      "modeQuiz": "Animal Quiz",
+      "allGroups": "All (21)",
+      "quizGroupMode": "Which Group?",
+      "quizHabitatMode": "Where Does It Live?",
+      "quizGroupPrompt": "Which group does this animal belong to?",
+      "quizHabitatPrompt": "Where does this animal live?",
+      "starsLabel": "Stars: {count}",
+      "nextQuestion": "Next Animal!",
+      "badges": {
+        "groupLabel": "Group",
+        "habitatLabel": "Habitat",
+        "dietLabel": "Diet"
+      },
+      "groups": {
+        "mammals": "Mammals",
+        "birds": "Birds",
+        "reptiles_amphibians": "Reptiles & Amphibians",
+        "marine": "Marine Life",
+        "insects": "Insects"
+      },
+      "habitats": {
+        "land": "Land",
+        "water": "Water",
+        "air": "Air"
+      },
+      "diets": {
+        "herbivore": "Plants",
+        "carnivore": "Meat",
+        "omnivore": "Mixed Diet"
+      },
+      "animals": {
+        "lion": {
+          "name": "Lion",
+          "spoken": "Lion. A strong mammal with a fluffy mane called the king of the savanna!",
+          "facts": [
+            "Lions live together in warm grassy savannas as one big family.",
+            "A lion's mighty roar can be heard very far away!"
+          ]
+        },
+        "elephant": {
+          "name": "Elephant",
+          "spoken": "Elephant. The biggest land mammal with a long trunk and giant ears!",
+          "facts": [
+            "Elephants use their trunks like hands to drink water and pick tasty leaves.",
+            "They flap their big ears like fans to stay cool in the sun!"
+          ]
+        },
+        "bear": {
+          "name": "Bear",
+          "spoken": "Bear. A cozy forest mammal that loves berries, fish, and sweet honey!",
+          "facts": [
+            "Bears are great swimmers and love munching wild berries and fish.",
+            "In winter, they snuggle into a warm den for a long nap!"
+          ]
+        },
+        "dolphin": {
+          "name": "Dolphin",
+          "spoken": "Dolphin. A clever mammal that lives in water but pops up to breathe air!",
+          "facts": [
+            "Even though it lives in the ocean, a dolphin is a mammal and breathes air!",
+            "Dolphins chat with cheerful whistles and love jumping over waves."
+          ]
+        },
+        "giraffe": {
+          "name": "Giraffe",
+          "spoken": "Giraffe. The tallest mammal on Earth with a super long neck and spots!",
+          "facts": [
+            "Its tall neck reaches crunchy green leaves at the very tops of trees.",
+            "Every giraffe has its own one-of-a-kind pattern of spots!"
+          ]
+        },
+        "eagle": {
+          "name": "Eagle",
+          "spoken": "Eagle. A mighty bird with wide wings that soars high and spots tiny things below!",
+          "facts": [
+            "Eagles have super sharp eyes that can spot a tiny mouse from high in the sky.",
+            "They build giant cozy nests high on cliffs and tall trees!"
+          ]
+        },
+        "penguin": {
+          "name": "Penguin",
+          "spoken": "Penguin. A playful bird that cannot fly, but zooms through icy water like a torpedo!",
+          "facts": [
+            "Penguins are birds that use their wings like flippers to swim super fast.",
+            "They love sliding on their tummies across snow and ice!"
+          ]
+        },
+        "owl": {
+          "name": "Owl",
+          "spoken": "Owl. A wise nighttime bird with big round eyes that flies without a sound!",
+          "facts": [
+            "Owls see wonderfully in the dark and softly call hoo-hoo at night.",
+            "They can turn their heads almost all the way around to look for friends!"
+          ]
+        },
+        "parrot": {
+          "name": "Parrot",
+          "spoken": "Parrot. A rainbow-colored bird that loves fruit and can even repeat words!",
+          "facts": [
+            "Parrots wear bright red, green, blue, and yellow feathers.",
+            "They are super clever and can learn to talk and whistle tunes!"
+          ]
+        },
+        "crocodile": {
+          "name": "Crocodile",
+          "spoken": "Crocodile. A strong reptile that swims quietly in rivers and naps on sunny banks!",
+          "facts": [
+            "Crocodiles live both in the water and on land beside warm rivers.",
+            "They have bumpy scaly armor and a powerful tail for swimming!"
+          ]
+        },
+        "turtle": {
+          "name": "Turtle",
+          "spoken": "Turtle. A gentle reptile that carries its sturdy shell right on its back!",
+          "facts": [
+            "Turtles tuck into their strong shell like a cozy house when resting.",
+            "Many turtles enjoy both sunny land and cool splashing water!"
+          ]
+        },
+        "chameleon": {
+          "name": "Chameleon",
+          "spoken": "Chameleon. A magical reptile that changes color to blend in with green leaves!",
+          "facts": [
+            "Chameleons shift skin colors to hide or show how they feel.",
+            "Each of its eyes can look in a different direction at the same time!"
+          ]
+        },
+        "frog": {
+          "name": "Frog",
+          "spoken": "Frog. A bouncy amphibian that lives on land and in water and says ribbit!",
+          "facts": [
+            "Frogs leap super high with their strong back legs.",
+            "They love ponds — swimming in the water and hopping on green grass!"
+          ]
+        },
+        "shark": {
+          "name": "Shark",
+          "spoken": "Shark. A speedy ocean swimmer gliding smoothly through the deep blue sea!",
+          "facts": [
+            "Sharks have rows of sharp teeth and zoom quickly through the ocean.",
+            "They breathe underwater with gills and sense splashes far away!"
+          ]
+        },
+        "octopus": {
+          "name": "Octopus",
+          "spoken": "Octopus. A clever sea creature with eight wiggly arms and three beating hearts!",
+          "facts": [
+            "An octopus has eight bendy arms with suction cups and three hearts!",
+            "It can change color in a blink to hide among coral reefs."
+          ]
+        },
+        "whale": {
+          "name": "Whale",
+          "spoken": "Whale. The biggest ocean giant on Earth, singing gentle songs underwater!",
+          "facts": [
+            "The blue whale is the largest animal that has ever lived on our planet.",
+            "It sprays a tall water spout above the waves and sings across the sea!"
+          ]
+        },
+        "clownfish": {
+          "name": "Clownfish",
+          "spoken": "Clownfish. A cheerful orange striped fish living safely inside sea anemones!",
+          "facts": [
+            "Clownfish snuggle safely among the soft tentacles of sea anemones.",
+            "They love warm colorful coral reefs filled with ocean friends!"
+          ]
+        },
+        "bee": {
+          "name": "Bee",
+          "spoken": "Bee. A busy buzzing insect that gathers nectar and makes yummy golden honey!",
+          "facts": [
+            "Honeybees help flowers and fruit trees bloom all spring and summer.",
+            "They share directions with hive friends by doing a wiggly dance!"
+          ]
+        },
+        "butterfly": {
+          "name": "Butterfly",
+          "spoken": "Butterfly. A delicate insect with colorful wings that sips sweet flower nectar!",
+          "facts": [
+            "Every butterfly starts life as a tiny munching caterpillar.",
+            "Butterflies taste sweet flowers using their tiny feet!"
+          ]
+        },
+        "ladybug": {
+          "name": "Ladybug",
+          "spoken": "Ladybug. A bright red spotted insect that helps gardens and brings good luck!",
+          "facts": [
+            "Under its shiny red shell, a ladybug hides two delicate flying wings.",
+            "It protects garden plants by snacking on tiny leaf bugs!"
+          ]
+        },
+        "ant": {
+          "name": "Ant",
+          "spoken": "Ant. A tiny super-strong insect that always works together in a team!",
+          "facts": [
+            "An ant can carry crumbs many times heavier than its own body!",
+            "Thousands of ants build cozy underground tunnels together."
+          ]
+        }
+      }
     },
     "tabs": {
       "dinosaurs": "Dinosaurs",

@@ -167,6 +167,9 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 ("js/modules/maze.js", "text/javascript"),
                 ("js/modules/number_match.js", "text/javascript"),
                 ("js/modules/size_order.js", "text/javascript"),
+                ("js/modules/deep_space.js", "text/javascript"),
+                ("js/modules/animal_kingdom.js", "text/javascript"),
+                ("js/data/space_animal_svgs.js", "text/javascript"),
                 ("assets/audio/manifest.json", "application/json"),
                 ("assets/icons/icon-192.png", "image/png"),
                 ("assets/icons/icon-512.png", "image/png"),
@@ -215,7 +218,16 @@ class TestOfflineAuditAndServer(unittest.TestCase):
             audio_manifest = json.loads(bodies["assets/audio/manifest.json"].decode("utf-8"))
             total_clips = len(audio_manifest["clips"]["bg"]) + len(audio_manifest["clips"]["en"])
             self.assertGreaterEqual(total_clips, 192)
-            for sample_key in ("break.message", "play.maze.prompt", "learn.numberMatch.prompt", "learn.sizeOrder.prompt"):
+            for sample_key in (
+                "break.message",
+                "play.maze.prompt",
+                "learn.numberMatch.prompt",
+                "learn.sizeOrder.prompt",
+                "explore.rocket.launch",
+                "explore.deepSpace.items.moon",
+                "learn.animalKingdom.animals.dolphin",
+                "learn.animalKingdom.quizGroupPrompt",
+            ):
                 for lang in ("bg", "en"):
                     sample_clip = audio_manifest["clips"][lang][sample_key]
                     resolved_clip = urllib.parse.urljoin(base_url, f"./{sample_clip}")

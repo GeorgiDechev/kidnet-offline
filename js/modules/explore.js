@@ -10,9 +10,18 @@
 import { getLang, getRaw, t } from '../core/i18n.js';
 import { playPlanetTone, playPop, speakKey, stopSpeech } from '../core/audio.js';
 import { mountVehicles } from './vehicles.js';
+import {
+  PLANET_BADGES,
+  mountDeepSpace,
+  mountSpaceQuiz,
+  openRocketLaunchOverlay,
+  renderPlanetBadgesHtml,
+} from './deep_space.js';
+
+export { PLANET_BADGES };
 
 /** Solar system layout coordinates inside the 860x420 SVG viewport. */
-const SOLAR_OBJECTS = [
+export const SOLAR_OBJECTS = [
   { key: 'sun', x: 96, y: 210, r: 58, color: '#FACC15', orbitRx: 0 },
   { key: 'mercury', x: 196, y: 245, r: 16, color: '#A8A29E', orbitRx: 108 },
   { key: 'venus', x: 264, y: 158, r: 23, color: '#F59E0B', orbitRx: 184 },
@@ -115,18 +124,52 @@ function renderBodyArt(key, cx, cy, r) {
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountExplore(container, options = {}) {
-  let activeSubtab = 'space'; // 'space' | 'vehicles'
+  let activeSubtab = 'space'; // 'space' | 'deepSpace' | 'vehicles'
+  let spaceQuizActive = false;
   let unmountSub = null;
+  let closeRocketOverlay = null;
   let selectedKey = 'earth';
+  let selectedDeepSpaceId = 'moon';
 
   const cleanupSub = () => {
+    if (closeRocketOverlay) {
+      closeRocketOverlay();
+      closeRocketOverlay = null;
+    }
     if (unmountSub) {
       unmountSub();
       unmountSub = null;
     }
   };
 
-  const renderSpaceView = (host) => {
+  const launchRocketFrom = (initialTargetId) => {
+    if (closeRocketOverlay) {
+      closeRocketOverlay();
+      closeRocketOverlay = null;
+    }
+    closeRocketOverlay = openRocketLaunchOverlay(container, {
+      initialTargetId,
+      autoLaunch: false,
+      onClose: () => {
+        closeRocketOverlay = null;
+      },
+      onArrive: (kind, targetId) => {
+        closeRocketOverlay = null;
+        spaceQuizActive = false;
+        if (kind === 'deepSpace') {
+          activeSubtab = 'deepSpace';
+          selectedDeepSpaceId = targetId;
+          renderShell(false, { announceSelected: true });
+        } else {
+          activeSubtab = 'space';
+          selectedKey = targetId;
+          renderShell(false, { announceSelected: true });
+        }
+      },
+    });
+  };
+
+  const renderSpaceView = (host, { announceSelected = false } = {}) => {
     const speakSelected = () => {
       const objData = getRaw(`explore.objects.${selectedKey}`);
       if (!objData || typeof objData !== 'object') {
@@ -164,6 +207,7 @@ export function mountExplore(container, options = {}) {
             </button>
           </div>
         </div>
+        ${renderPlanetBadgesHtml(meta.key)}
         <ul class="fact-list" id="planet-fact-list"></ul>
       `;
 
@@ -243,8 +287,18 @@ export function mountExplore(container, options = {}) {
     ).join('');
 
     host.innerHTML = `
-      <div style="text-align:center; margin-bottom:14px;">
+      <div class="space-action-strip">
         <p style="margin:0; color:#475569; font-weight:700; font-size:1.1rem;" data-explore-hint></p>
+        <div class="space-action-buttons">
+          <button type="button" id="btn-space-rocket" class="pill-btn rocket-launch-btn">
+            <span>🚀</span>
+            <span>${t('explore.rocket.btn')}</span>
+          </button>
+          <button type="button" id="btn-space-quiz" class="pill-btn primary-btn">
+            <span>⭐</span>
+            <span>${t('explore.spaceQuiz.openBtn')}</span>
+          </button>
+        </div>
       </div>
       <div class="explore-layout">
         <div class="space-stage">
@@ -290,15 +344,32 @@ export function mountExplore(container, options = {}) {
       chip.addEventListener('click', () => selectObject(key, true));
     });
 
+    host.querySelector('#btn-space-quiz')?.addEventListener('click', () => {
+      playPop();
+      spaceQuizActive = true;
+      renderShell(false);
+    });
+
+    host.querySelector('#btn-space-rocket')?.addEventListener('click', () => {
+      playPop();
+      launchRocketFrom(selectedKey);
+    });
+
     renderFactPanel();
+    if (announceSelected) {
+      const idx = SOLAR_OBJECTS.findIndex((o) => o.key === selectedKey);
+      playPlanetTone(idx >= 0 ? idx : 3);
+      speakSelected();
+    }
   };
 
-  const renderShell = (announceSpaceWelcome) => {
+  const renderShell = (announceSpaceWelcome, viewOpts = {}) => {
     cleanupSub();
     stopSpeech();
     container.innerHTML = `
       <div class="subtab-bar">
         <button type="button" class="subtab-btn ${activeSubtab === 'space' ? 'active' : ''}" data-explore-tab="space">${t('explore.tabs.space')}</button>
+        <button type="button" class="subtab-btn ${activeSubtab === 'deepSpace' ? 'active' : ''}" data-explore-tab="deepSpace">${t('explore.tabs.deepSpace')}</button>
         <button type="button" class="subtab-btn ${activeSubtab === 'vehicles' ? 'active' : ''}" data-explore-tab="vehicles">${t('explore.tabs.vehicles')}</button>
       </div>
       <div id="explore-subview"></div>
@@ -307,22 +378,47 @@ export function mountExplore(container, options = {}) {
     container.querySelectorAll('.subtab-btn[data-explore-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextTab = btn.getAttribute('data-explore-tab');
-        if (!nextTab || nextTab === activeSubtab) {
+        if (!nextTab || (nextTab === activeSubtab && !spaceQuizActive)) {
           return;
         }
         playPop();
         activeSubtab = nextTab;
+        spaceQuizActive = false;
         renderShell(nextTab === 'space');
       });
     });
 
     const host = container.querySelector('#explore-subview');
     if (!host) return;
+    if (spaceQuizActive && (activeSubtab === 'space' || activeSubtab === 'deepSpace')) {
+      unmountSub = mountSpaceQuiz(host, {
+        onBack: () => {
+          spaceQuizActive = false;
+          renderShell(false);
+        },
+      });
+      return;
+    }
+
     if (activeSubtab === 'space') {
-      renderSpaceView(host);
-      if (announceSpaceWelcome) {
+      renderSpaceView(host, { announceSelected: Boolean(viewOpts.announceSelected) });
+      if (announceSpaceWelcome && !viewOpts.announceSelected) {
         void speakKey('welcome.explore', `${t('explore.title')}. ${t('explore.hint')}`, getLang());
       }
+    } else if (activeSubtab === 'deepSpace') {
+      unmountSub = mountDeepSpace(host, {
+        initialSelectedId: selectedDeepSpaceId,
+        announcePrompt: !viewOpts.announceSelected,
+        announceSelected: Boolean(viewOpts.announceSelected),
+        onOpenQuiz: () => {
+          spaceQuizActive = true;
+          renderShell(false);
+        },
+        onLaunchRocket: (targetId) => {
+          selectedDeepSpaceId = targetId;
+          launchRocketFrom(targetId);
+        },
+      });
     } else {
       unmountSub = mountVehicles(host);
     }
