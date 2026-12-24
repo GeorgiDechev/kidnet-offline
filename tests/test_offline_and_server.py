@@ -12,11 +12,14 @@ from __future__ import annotations
 
 import functools
 import json
+import re
 import socket
 import subprocess
 import sys
 import threading
 import unittest
+import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -110,6 +113,114 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 second_server.server_close()
         finally:
             first_server.server_close()
+
+    def test_subpath_mount_serves_pwa_assets_with_zero_root_leaks(self) -> None:
+        """Simulate GitHub Pages `/kidnet-offline/` subpath hosting fail-closed."""
+        subpath_prefix = "/kidnet-offline"
+
+        class SubpathRequestHandler(serve_local.KidNetRequestHandler):
+            """Serve repo files exclusively under `/kidnet-offline/`, rejecting root paths."""
+
+            def _rewrite_or_404(self) -> bool:
+                parsed = urllib.parse.urlsplit(self.path)
+                if parsed.path == subpath_prefix:
+                    self.send_response(301)
+                    self.send_header("Location", f"{subpath_prefix}/")
+                    self.end_headers()
+                    return False
+                if not parsed.path.startswith(f"{subpath_prefix}/"):
+                    self.send_error(404, f"Not found outside subpath {subpath_prefix}/")
+                    return False
+                stripped_path = parsed.path[len(subpath_prefix):]
+                self.path = urllib.parse.urlunsplit(("", "", stripped_path, parsed.query, ""))
+                return True
+
+            def do_GET(self) -> None:
+                if self._rewrite_or_404():
+                    super().do_GET()
+
+            def do_HEAD(self) -> None:
+                if self._rewrite_or_404():
+                    super().do_HEAD()
+
+        handler = functools.partial(SubpathRequestHandler, directory=str(REPO_ROOT))
+        server = serve_local.ExclusiveThreadingHTTPServer(("127.0.0.1", 0), handler)
+        port = server.server_address[1]
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+
+        try:
+            base_url = f"http://127.0.0.1:{port}{subpath_prefix}/"
+
+            # Verify accidental root requests fail with 404 (strict subpath mount).
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                urllib.request.urlopen(f"http://127.0.0.1:{port}/js/app.js", timeout=5)
+            self.assertEqual(ctx.exception.code, 404)
+
+            expected_assets = [
+                ("", "text/html"),
+                ("index.html", "text/html"),
+                ("manifest.webmanifest", "application/manifest+json"),
+                ("sw.js", "text/javascript"),
+                ("js/app.js", "text/javascript"),
+                ("js/core/sw_range.js", "text/javascript"),
+                ("assets/audio/manifest.json", "application/json"),
+                ("assets/icons/icon-192.png", "image/png"),
+                ("assets/icons/icon-512.png", "image/png"),
+            ]
+
+            bodies: dict[str, bytes] = {}
+            for rel_path, expected_mime in expected_assets:
+                target_url = urllib.parse.urljoin(base_url, rel_path)
+                with urllib.request.urlopen(target_url, timeout=5) as resp:
+                    self.assertEqual(resp.status, 200, f"Expected 200 for {target_url}")
+                    ctype = resp.headers.get("Content-Type", "")
+                    self.assertTrue(
+                        ctype.startswith(expected_mime),
+                        f"Wrong MIME for {target_url}: got {ctype!r}, expected {expected_mime!r}",
+                    )
+                    bodies[rel_path] = resp.read()
+                    self.assertGreater(len(bodies[rel_path]), 0)
+
+            # Verify PNG magic headers for both launcher icons.
+            self.assertTrue(bodies["assets/icons/icon-192.png"].startswith(b"\x89PNG\r\n\x1a\n"))
+            self.assertTrue(bodies["assets/icons/icon-512.png"].startswith(b"\x89PNG\r\n\x1a\n"))
+
+            # Resolve every href/src in index.html against /kidnet-offline/ and assert HTTP 200.
+            html_text = bodies["index.html"].decode("utf-8")
+            for ref in re.findall(r'(?:href|src)="([^"]+)"', html_text):
+                self.assertFalse(ref.startswith("/"), f"Root-absolute ref in index.html: {ref}")
+                resolved = urllib.parse.urljoin(base_url, ref)
+                self.assertTrue(
+                    resolved.startswith(base_url),
+                    f"Reference {ref} escaped subpath {base_url}: {resolved}",
+                )
+                with urllib.request.urlopen(resolved, timeout=5) as resp:
+                    self.assertEqual(resp.status, 200, f"Broken subpath asset {ref} -> {resolved}")
+
+            # Verify manifest.webmanifest start_url, scope, and icons stay strictly inside subpath.
+            manifest = json.loads(bodies["manifest.webmanifest"].decode("utf-8"))
+            self.assertEqual(manifest["start_url"], "./")
+            self.assertEqual(manifest["scope"], "./")
+            for icon in manifest["icons"]:
+                resolved_icon = urllib.parse.urljoin(base_url, icon["src"])
+                self.assertTrue(resolved_icon.startswith(base_url))
+                with urllib.request.urlopen(resolved_icon, timeout=5) as resp:
+                    self.assertEqual(resp.status, 200)
+
+            # Verify audio manifest lists 192 local clips and sample clips resolve under subpath.
+            audio_manifest = json.loads(bodies["assets/audio/manifest.json"].decode("utf-8"))
+            total_clips = len(audio_manifest["clips"]["bg"]) + len(audio_manifest["clips"]["en"])
+            self.assertEqual(total_clips, 192)
+            sample_clip = audio_manifest["clips"]["bg"]["break.message"]
+            resolved_clip = urllib.parse.urljoin(base_url, f"./{sample_clip}")
+            with urllib.request.urlopen(resolved_clip, timeout=5) as resp:
+                self.assertEqual(resp.status, 200)
+                self.assertTrue(resp.headers.get("Content-Type", "").startswith("audio/mpeg"))
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
 
 
 if __name__ == "__main__":

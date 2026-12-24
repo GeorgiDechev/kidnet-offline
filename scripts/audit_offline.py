@@ -13,12 +13,18 @@ library (Windows 11 native, zero Unix-only modules):
    ``js/i18n/en.json``.
 4. Every entry in ``assets/audio/manifest.json`` maps to an existing,
    non-empty local ``.mp3`` file with full BG/EN clip parity.
+5. Subpath-safe routing: ``index.html``, ``manifest.webmanifest``, ``sw.js``,
+   and ``js/**`` contain zero root-absolute runtime asset paths so the PWA runs
+   identically at ``/`` and under GitHub Pages subpaths (e.g. ``/kidnet-offline/``).
+6. Static PNG launcher icons (``assets/icons/icon-192.png`` and
+   ``assets/icons/icon-512.png``) exist and are valid non-empty PNG images.
 """
 
 from __future__ import annotations
 
 import json
 import re
+import struct
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -48,6 +54,17 @@ EXPECTED_ALPHABET_COUNTS: dict[str, int] = {"bg": 30, "en": 26}
 HASH_HEX_RE = re.compile(r"^[0-9a-f]{16}$")
 
 URL_BYTES_RE = re.compile(rb"https?://[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=%-]+")
+
+ROOT_ABSOLUTE_ASSET_RE = re.compile(
+    r"""(?P<quote>["'`])/(?:js/|css/|assets/|sw\.js\b|manifest\.webmanifest\b|index\.html\b)"""
+)
+MANIFEST_ROOT_START_RE = re.compile(r'"(?:start_url|scope)"\s*:\s*"/"')
+
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+REQUIRED_PNG_ICONS: dict[str, tuple[int, int]] = {
+    "assets/icons/icon-192.png": (192, 192),
+    "assets/icons/icon-512.png": (512, 512),
+}
 
 
 class _CspMetaParser(HTMLParser):
@@ -344,6 +361,105 @@ def audit_audio_manifest(repo_root: Path) -> list[str]:
     return errors
 
 
+def audit_subpath_safe_paths(repo_root: Path) -> list[str]:
+    """Verify runtime files contain no root-absolute asset paths that break subpath hosting."""
+    errors: list[str] = []
+
+    target_files: list[Path] = [
+        repo_root / "index.html",
+        repo_root / "manifest.webmanifest",
+        repo_root / "sw.js",
+    ]
+    js_dir = repo_root / "js"
+    if js_dir.is_dir():
+        target_files.extend(sorted(p for p in js_dir.rglob("*") if p.is_file()))
+
+    for file_path in target_files:
+        rel_label = file_path.relative_to(repo_root).as_posix()
+        if not file_path.is_file():
+            errors.append(f"Missing required runtime file for subpath audit: {rel_label}")
+            continue
+        try:
+            text = file_path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            errors.append(f"Failed to read {rel_label} during subpath audit: {exc}")
+            continue
+
+        for match in ROOT_ABSOLUTE_ASSET_RE.finditer(text):
+            line_no = text.count("\n", 0, match.start()) + 1
+            errors.append(
+                f"Forbidden root-absolute runtime asset path in {rel_label}:{line_no}: {match.group(0)}"
+            )
+
+        if rel_label == "manifest.webmanifest":
+            if MANIFEST_ROOT_START_RE.search(text):
+                errors.append(
+                    "manifest.webmanifest must not set root-absolute start_url or scope '/'."
+                )
+            try:
+                manifest = json.loads(text)
+            except json.JSONDecodeError as exc:
+                errors.append(f"Failed to parse manifest.webmanifest: {exc}")
+                continue
+            for field in ("start_url", "scope"):
+                val = manifest.get(field)
+                if not isinstance(val, str) or not val.startswith("./"):
+                    errors.append(
+                        f"manifest.webmanifest '{field}' must be relative (starting with './'), got {val!r}"
+                    )
+            icons = manifest.get("icons")
+            if not isinstance(icons, list) or len(icons) == 0:
+                errors.append("manifest.webmanifest must declare non-empty 'icons' array.")
+            else:
+                icon_srcs: set[str] = set()
+                for idx, icon in enumerate(icons):
+                    src = icon.get("src") if isinstance(icon, dict) else None
+                    if not isinstance(src, str) or not src.startswith("./assets/icons/"):
+                        errors.append(
+                            f"manifest.webmanifest icons[{idx}].src must start with './assets/icons/', got {src!r}"
+                        )
+                    else:
+                        icon_srcs.add(src)
+                for req_rel in REQUIRED_PNG_ICONS:
+                    expected_src = f"./{req_rel}"
+                    if expected_src not in icon_srcs:
+                        errors.append(
+                            f"manifest.webmanifest is missing required PNG icon entry: {expected_src}"
+                        )
+
+    return errors
+
+
+def audit_pwa_png_icons(repo_root: Path) -> list[str]:
+    """Verify static PWA PNG icons exist and are valid non-empty PNG files."""
+    errors: list[str] = []
+    for rel_path, (expected_w, expected_h) in REQUIRED_PNG_ICONS.items():
+        icon_path = repo_root / rel_path
+        if not icon_path.is_file():
+            errors.append(f"Missing required PWA PNG icon: {rel_path}")
+            continue
+        try:
+            raw = icon_path.read_bytes()
+        except OSError as exc:
+            errors.append(f"Failed to read PWA PNG icon {rel_path}: {exc}")
+            continue
+        if len(raw) < 24:
+            errors.append(f"PWA PNG icon {rel_path} is too small ({len(raw)} bytes).")
+            continue
+        if not raw.startswith(PNG_MAGIC):
+            errors.append(f"PWA PNG icon {rel_path} has invalid PNG magic header.")
+            continue
+        if raw[12:16] != b"IHDR":
+            errors.append(f"PWA PNG icon {rel_path} is missing IHDR chunk.")
+            continue
+        width, height = struct.unpack(">II", raw[16:24])
+        if (width, height) != (expected_w, expected_h):
+            errors.append(
+                f"PWA PNG icon {rel_path} dimensions mismatch: expected {expected_w}x{expected_h}, got {width}x{height}."
+            )
+    return errors
+
+
 def run_audit(repo_root: Path = REPO_ROOT) -> list[str]:
     """Execute all offline integrity checks and return a list of failure messages."""
     failures: list[str] = []
@@ -351,6 +467,8 @@ def run_audit(repo_root: Path = REPO_ROOT) -> list[str]:
     failures.extend(audit_strict_csp(repo_root))
     failures.extend(audit_i18n_parity(repo_root))
     failures.extend(audit_audio_manifest(repo_root))
+    failures.extend(audit_subpath_safe_paths(repo_root))
+    failures.extend(audit_pwa_png_icons(repo_root))
     return failures
 
 

@@ -91,7 +91,17 @@ export default {
     "pinInvalid": "PIN кодът трябва да е точно 4 цифри.",
     "pinMismatch": "Двата PIN кода не съвпадат.",
     "pinSaved": "Новият PIN е запазен успешно!",
-    "pinSaveError": "Неуспешно запазване на новия PIN."
+    "pinSaveError": "Неуспешно запазване на новия PIN.",
+    "offlineTitle": "Офлайн готовност (Самолетен режим)",
+    "offlineChecking": "Проверка на офлайн кеша...",
+    "offlineReady": "Офлайн готовност: {cachedAudio} / {totalAudio} аудио клипа — Готово за самолетен режим",
+    "offlineSyncing": "Изтегляне за офлайн ползване: {cachedAudio} / {totalAudio} аудио клипа...",
+    "offlinePartial": "Офлайн кеш: {cachedAudio} / {totalAudio} аудио клипа ({cachedCore} / {totalCore} системни файла)",
+    "offlineUnavailable": "Офлайн кешът изисква HTTPS (GitHub Pages) или localhost.",
+    "offlineError": "Не всички файлове са кеширани. Свържете се с интернет и опитайте отново.",
+    "offlineSyncBtn": "Синхронизирай офлайн кеша",
+    "offlineSyncingBtn": "Синхронизиране...",
+    "offlineMeta": "Системни файлове: {cachedCore}/{totalCore} • Версия: {version}"
   },
   "explore": {
     "title": "Планетариум",

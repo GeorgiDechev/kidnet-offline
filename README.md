@@ -38,7 +38,15 @@ The server binds `0.0.0.0:8080` and prints both:
 
 If Windows Firewall prompts when first serving on your home Wi-Fi, allow access on **Private networks** only.
 
-## Tablet Testing & PWA "Add to Home Screen"
+## GitHub Pages HTTPS Auto-Deploy & Tablet Airplane-Mode Install
+
+Offline KidNet auto-deploys over HTTPS to GitHub Pages on every push to `main` (gated by `python scripts/audit_offline.py`) and precaches all 192 local BG/EN audio clips (~5.20 MiB) for true 100% airplane-mode use.
+
+1. **Enable GitHub Pages (one-time):** In your GitHub repository, open **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
+2. **One-time tablet install:** Open `https://georgidechev.github.io/kidnet-offline/` in Android Chrome, press-and-hold **Родители / Parents** (3 seconds, default PIN `1234`) to verify **`192 / 192`** Offline Ready (or tap **Синхронизирай офлайн кеша / Verify & Preload Offline Pack**), then open the Chrome menu and tap **Install app / Add to Home Screen**.
+3. **Test in Airplane Mode:** Enable **Airplane Mode** on the tablet, launch **KidNet** from the home screen icon, and verify every module, letter, planet, vehicle, and audio clip plays smoothly with zero network access.
+
+## Tablet Testing & PWA "Add to Home Screen" (Local LAN)
 
 1. Connect the tablet to the same local Wi-Fi network as the Windows 11 PC.
 2. Open the printed `http://<YOUR-LAN-IP>:8080` URL in the tablet browser.
