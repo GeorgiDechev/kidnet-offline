@@ -219,7 +219,9 @@
     "subtabs": {
       "discovery": "Discovery Cards",
       "alphabet": "ABC",
-      "counting": "Counting 1–10"
+      "counting": "Counting 1–10",
+      "numberMatch": "Number Match",
+      "sizeOrder": "Size Order"
     },
     "tabs": {
       "dinosaurs": "Dinosaurs",
@@ -285,6 +287,72 @@
         "9": "Nine",
         "10": "Ten"
       }
+    },
+    "numberMatch": {
+      "prompt": "Match each number to the right count!",
+      "hint": "Draw a line with your finger or tap both matching cards!",
+      "starsLabel": "Stars: {count}",
+      "tryAgain": "Hmm, count one more time!",
+      "nextRound": "Next Round!",
+      "levels": {
+        "easy": "Easy (1–5)",
+        "hard": "Challenge (1–10)"
+      },
+      "themes": {
+        "stars": "Stars",
+        "apples": "Apples",
+        "rockets": "Rockets",
+        "dinosaurs": "Dinosaurs",
+        "cars": "Cars"
+      },
+      "wins": [
+        "Hooray! You matched every number!",
+        "Awesome counting! You are a superstar!"
+      ]
+    },
+    "sizeOrder": {
+      "prompt": "Put them in order from smallest to largest!",
+      "hint": "Tap or drag each picture onto the matching size box!",
+      "setProgress": "Set {current} of {total}",
+      "starsLabel": "Stars: {count}",
+      "slotCorrect": "Right spot! Keep going!",
+      "tryAgain": "Try another size spot!",
+      "nextSet": "Next Set!",
+      "slots": {
+        "small": "Smallest",
+        "medium": "Medium",
+        "large": "Largest"
+      },
+      "items": {
+        "mouse": "Mouse",
+        "dog": "Dog",
+        "elephant": "Elephant",
+        "bicycle": "Bicycle",
+        "car": "Car",
+        "rocket": "Rocket",
+        "moon": "Moon",
+        "earth": "Earth",
+        "sun": "Sun",
+        "ant": "Ant",
+        "frog": "Frog",
+        "whale": "Whale",
+        "sprout": "Sprout",
+        "flower": "Flower",
+        "tree": "Tree",
+        "chick": "Chick",
+        "penguin": "Penguin",
+        "eagle": "Eagle",
+        "toy_car": "Toy Car",
+        "bus": "Bus",
+        "train": "Train",
+        "pebble": "Pebble",
+        "hill": "Hill",
+        "mountain": "Mountain"
+      },
+      "wins": [
+        "Wonderful! You ordered them from smallest to largest!",
+        "Great job! Smallest, medium, and largest!"
+      ]
     },
     "startQuiz": "Mini Quiz (3 Questions)",
     "quizLabel": "Question {current} of {total}",
@@ -411,7 +479,42 @@
       "memory": "Memory Match",
       "odd": "Odd One Out",
       "shadow": "Shadow Match",
-      "sorting": "Shape & Color Sort"
+      "sorting": "Shape & Color Sort",
+      "maze": "Adventure Mazes"
+    },
+    "maze": {
+      "prompt": "Help our friend reach the goal!",
+      "controlsHint": "Trace along the path, tap a square, or use the big arrows!",
+      "chooseTheme": "Choose adventure",
+      "hintBtn": "Hint",
+      "hintSpoken": "Follow the glowing steps!",
+      "newMaze": "New Maze!",
+      "starsLabel": "Stars: {count}",
+      "dirUp": "Up",
+      "dirDown": "Down",
+      "dirLeft": "Left",
+      "dirRight": "Right",
+      "levels": {
+        "easy": "Easy (5×5)",
+        "medium": "Medium (7×7)",
+        "hard": "Hard (9×9)"
+      },
+      "themes": {
+        "bunny": "Bunny → Carrot",
+        "astronaut": "Astronaut → Rocket",
+        "fire_truck": "Fire Truck → Flame",
+        "kitten": "Kitten → Fish",
+        "dinosaur": "Dinosaur → Nest",
+        "pirate_ship": "Ship → Treasure"
+      },
+      "wins": {
+        "bunny": "Hooray! The bunny found the crunchy carrot!",
+        "astronaut": "Awesome! The astronaut reached the rocket!",
+        "fire_truck": "Super! The fire truck put out the little flame!",
+        "kitten": "Yay! The kitten found the yummy fish!",
+        "dinosaur": "Wonderful! The dinosaur reached the egg nest!",
+        "pirate_ship": "Hooray! The pirate ship found the treasure chest!"
+      }
     },
     "shadow": {
       "prompt": "Find the shadow!",

@@ -19,6 +19,8 @@ import {
 } from '../core/audio.js';
 import { mountAlphabet } from './alphabet.js';
 import { mountCounting } from './counting.js';
+import { mountNumberMatch } from './number_match.js';
+import { mountSizeOrder } from './size_order.js';
 
 const CATEGORIES = {
   dinosaurs: ['trex', 'triceratops', 'stegosaurus', 'brachiosaurus'],
@@ -152,7 +154,7 @@ function renderStar(filled) {
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountLearn(container, options = {}) {
-  let activeSubtab = 'discovery'; // 'discovery' | 'alphabet' | 'counting'
+  let activeSubtab = 'discovery'; // 'discovery' | 'alphabet' | 'counting' | 'numberMatch' | 'sizeOrder'
   let unmountSub = null;
   let activeCategory = 'dinosaurs';
   let selectedItemKey = CATEGORIES.dinosaurs[0];
@@ -401,6 +403,8 @@ export function mountLearn(container, options = {}) {
         <button type="button" class="subtab-btn ${activeSubtab === 'discovery' ? 'active' : ''}" data-learn-tab="discovery">${t('learn.subtabs.discovery')}</button>
         <button type="button" class="subtab-btn ${activeSubtab === 'alphabet' ? 'active' : ''}" data-learn-tab="alphabet">${t('learn.subtabs.alphabet')}</button>
         <button type="button" class="subtab-btn ${activeSubtab === 'counting' ? 'active' : ''}" data-learn-tab="counting">${t('learn.subtabs.counting')}</button>
+        <button type="button" class="subtab-btn ${activeSubtab === 'numberMatch' ? 'active' : ''}" data-learn-tab="numberMatch">${t('learn.subtabs.numberMatch')}</button>
+        <button type="button" class="subtab-btn ${activeSubtab === 'sizeOrder' ? 'active' : ''}" data-learn-tab="sizeOrder">${t('learn.subtabs.sizeOrder')}</button>
       </div>
       <div class="module-panel" id="learn-subview"></div>
     `;
@@ -423,8 +427,12 @@ export function mountLearn(container, options = {}) {
       renderDiscovery(host);
     } else if (activeSubtab === 'alphabet') {
       unmountSub = mountAlphabet(host);
-    } else {
+    } else if (activeSubtab === 'counting') {
       unmountSub = mountCounting(host);
+    } else if (activeSubtab === 'numberMatch') {
+      unmountSub = mountNumberMatch(host);
+    } else {
+      unmountSub = mountSizeOrder(host);
     }
   };
 

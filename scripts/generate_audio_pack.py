@@ -216,6 +216,37 @@ def extract_spoken_strings(i18n_data: dict[str, Any], lang: str) -> dict[str, st
     coloring = _require_dict(create, "coloring", f"{lang}.create")
     clips["create.coloring.prompt"] = _require_str(coloring, "prompt", f"{lang}.create.coloring")
 
+    # 13. PR 5 — Adventure Mazes, Number Match, and Size Ordering prompts & praise clips
+    maze = _require_dict(play, "maze", f"{lang}.play")
+    clips["play.maze.prompt"] = _require_str(maze, "prompt", f"{lang}.play.maze")
+    clips["play.maze.hintSpoken"] = _require_str(maze, "hintSpoken", f"{lang}.play.maze")
+    maze_wins = _require_dict(maze, "wins", f"{lang}.play.maze")
+    for theme_key in sorted(maze_wins.keys()):
+        clips[f"play.maze.wins.{theme_key}"] = _require_str(
+            maze_wins, theme_key, f"{lang}.play.maze.wins"
+        )
+
+    number_match = _require_dict(learn, "numberMatch", f"{lang}.learn")
+    clips["learn.numberMatch.prompt"] = _require_str(
+        number_match, "prompt", f"{lang}.learn.numberMatch"
+    )
+    nm_wins = _require_list(number_match, "wins", f"{lang}.learn.numberMatch")
+    for idx, phrase in enumerate(nm_wins):
+        if not isinstance(phrase, str) or not phrase.strip():
+            raise ValueError(f"Expected non-empty string at '{lang}.learn.numberMatch.wins[{idx}]'")
+        clips[f"learn.numberMatch.wins.{idx}"] = phrase.strip()
+
+    size_order = _require_dict(learn, "sizeOrder", f"{lang}.learn")
+    clips["learn.sizeOrder.prompt"] = _require_str(size_order, "prompt", f"{lang}.learn.sizeOrder")
+    clips["learn.sizeOrder.tryAgain"] = _require_str(
+        size_order, "tryAgain", f"{lang}.learn.sizeOrder"
+    )
+    so_wins = _require_list(size_order, "wins", f"{lang}.learn.sizeOrder")
+    for idx, phrase in enumerate(so_wins):
+        if not isinstance(phrase, str) or not phrase.strip():
+            raise ValueError(f"Expected non-empty string at '{lang}.learn.sizeOrder.wins[{idx}]'")
+        clips[f"learn.sizeOrder.wins.{idx}"] = phrase.strip()
+
     return dict(sorted(clips.items()))
 
 

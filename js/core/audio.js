@@ -234,6 +234,35 @@ export function playVehicleSound(vehicleKey) {
   }
 }
 
+/**
+ * Play a short theme-matched celebratory sound effect for Adventure Mazes.
+ * @param {string} themeId
+ */
+export function playMazeThemeSound(themeId) {
+  switch (themeId) {
+    case 'astronaut':
+      playVehicleSound('rocket');
+      return;
+    case 'fire_truck':
+      playVehicleSound('fire_truck');
+      return;
+    case 'pirate_ship':
+      playVehicleSound('boat');
+      return;
+    case 'dinosaur':
+      playAnimalEffect('dinosaurs', 'brachiosaurus');
+      return;
+    case 'kitten':
+      playTone({ freq: 740, endFreq: 980, duration: 0.16, type: 'triangle', gain: 0.1, delay: 0 });
+      playTone({ freq: 980, endFreq: 860, duration: 0.18, type: 'sine', gain: 0.09, delay: 0.14 });
+      return;
+    case 'bunny':
+    default:
+      playTone({ freq: 523.25, endFreq: 783.99, duration: 0.12, type: 'sine', gain: 0.11, delay: 0 });
+      playTone({ freq: 659.25, endFreq: 1046.5, duration: 0.16, type: 'triangle', gain: 0.11, delay: 0.12 });
+  }
+}
+
 /** Gentle warm chime used as final audio feedback fallback when narration is unavailable. */
 function playNarrationFallbackChime() {
   playTone({ freq: 587.33, duration: 0.16, type: 'sine', gain: 0.08, delay: 0 });
