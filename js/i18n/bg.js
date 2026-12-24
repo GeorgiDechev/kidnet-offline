@@ -250,13 +250,333 @@ export default {
           }
         ]
       }
+    },
+    "tabs": {
+      "space": "Планетариум",
+      "vehicles": "Превозни средства и машини"
+    },
+    "vehicles": {
+      "hint": "Докосни превозно средство, за да чуеш звука му и интересен факт!",
+      "items": {
+        "fire_truck": {
+          "name": "Пожарна",
+          "fact": "Бърза с дълга стълба и вода, за да помага на хората."
+        },
+        "police_car": {
+          "name": "Полиция",
+          "fact": "Пази града и пуска сини светлини, когато бърза."
+        },
+        "excavator": {
+          "name": "Багер",
+          "fact": "С голямата си кофа копае пясък и земя на строежа."
+        },
+        "train": {
+          "name": "Влак",
+          "fact": "Върви по релси и вози много пътници с весело ту-ту!"
+        },
+        "airplane": {
+          "name": "Самолет",
+          "fact": "Има големи крила и лети високо над облаците."
+        },
+        "boat": {
+          "name": "Кораб",
+          "fact": "Плува по водата и пренася хора и товари далече."
+        },
+        "rocket": {
+          "name": "Ракета",
+          "fact": "Излита право нагоре чак до звездите и планетите!"
+        },
+        "bicycle": {
+          "name": "Колело",
+          "fact": "Въртим педалите с крака и звъним весело със звънчето."
+        }
+      }
     }
   },
   "learn": {
+    "subtabs": {
+      "discovery": "Открития",
+      "alphabet": "Азбука",
+      "counting": "Броене 1–10"
+    },
     "tabs": {
       "dinosaurs": "Динозаври",
       "oceans": "Океани",
       "nature": "Природа"
+    },
+    "alphabet": {
+      "modeExplore": "Разгледай буквите",
+      "modeQuiz": "Намери буквата!",
+      "quizPrompt": "Намери буквата!",
+      "hint": "Докосни буква, за да чуеш как звучи!",
+      "starsLabel": "Звезди: {count}",
+      "letters": [
+        {
+          "id": "01",
+          "letter": "А",
+          "word": "Ананас",
+          "icon": "pineapple",
+          "audioKey": "learn.alphabet.letters.01",
+          "spoken": "А — Ананас."
+        },
+        {
+          "id": "02",
+          "letter": "Б",
+          "word": "Балон",
+          "icon": "balloon",
+          "audioKey": "learn.alphabet.letters.02",
+          "spoken": "Б — Балон."
+        },
+        {
+          "id": "03",
+          "letter": "В",
+          "word": "Влак",
+          "icon": "train",
+          "audioKey": "learn.alphabet.letters.03",
+          "spoken": "В — Влак."
+        },
+        {
+          "id": "04",
+          "letter": "Г",
+          "word": "Гъба",
+          "icon": "mushroom",
+          "audioKey": "learn.alphabet.letters.04",
+          "spoken": "Г — Гъба."
+        },
+        {
+          "id": "05",
+          "letter": "Д",
+          "word": "Дърво",
+          "icon": "tree",
+          "audioKey": "learn.alphabet.letters.05",
+          "spoken": "Д — Дърво."
+        },
+        {
+          "id": "06",
+          "letter": "Е",
+          "word": "Елен",
+          "icon": "deer",
+          "audioKey": "learn.alphabet.letters.06",
+          "spoken": "Е — Елен."
+        },
+        {
+          "id": "07",
+          "letter": "Ж",
+          "word": "Жаба",
+          "icon": "frog",
+          "audioKey": "learn.alphabet.letters.07",
+          "spoken": "Ж — Жаба."
+        },
+        {
+          "id": "08",
+          "letter": "З",
+          "word": "Звезда",
+          "icon": "star",
+          "audioKey": "learn.alphabet.letters.08",
+          "spoken": "З — Звезда."
+        },
+        {
+          "id": "09",
+          "letter": "И",
+          "word": "Иглу",
+          "icon": "igloo",
+          "audioKey": "learn.alphabet.letters.09",
+          "spoken": "И — Иглу."
+        },
+        {
+          "id": "10",
+          "letter": "Й",
+          "word": "Йогурт",
+          "icon": "yogurt",
+          "audioKey": "learn.alphabet.letters.10",
+          "spoken": "Й — Йогурт."
+        },
+        {
+          "id": "11",
+          "letter": "К",
+          "word": "Коте",
+          "icon": "cat",
+          "audioKey": "learn.alphabet.letters.11",
+          "spoken": "К — Коте."
+        },
+        {
+          "id": "12",
+          "letter": "Л",
+          "word": "Лъв",
+          "icon": "lion",
+          "audioKey": "learn.alphabet.letters.12",
+          "spoken": "Л — Лъв."
+        },
+        {
+          "id": "13",
+          "letter": "М",
+          "word": "Мече",
+          "icon": "bear",
+          "audioKey": "learn.alphabet.letters.13",
+          "spoken": "М — Мече."
+        },
+        {
+          "id": "14",
+          "letter": "Н",
+          "word": "Носорог",
+          "icon": "rhino",
+          "audioKey": "learn.alphabet.letters.14",
+          "spoken": "Н — Носорог."
+        },
+        {
+          "id": "15",
+          "letter": "О",
+          "word": "Облак",
+          "icon": "cloud",
+          "audioKey": "learn.alphabet.letters.15",
+          "spoken": "О — Облак."
+        },
+        {
+          "id": "16",
+          "letter": "П",
+          "word": "Пеперуда",
+          "icon": "butterfly",
+          "audioKey": "learn.alphabet.letters.16",
+          "spoken": "П — Пеперуда."
+        },
+        {
+          "id": "17",
+          "letter": "Р",
+          "word": "Ракета",
+          "icon": "rocket",
+          "audioKey": "learn.alphabet.letters.17",
+          "spoken": "Р — Ракета."
+        },
+        {
+          "id": "18",
+          "letter": "С",
+          "word": "Слънце",
+          "icon": "sun",
+          "audioKey": "learn.alphabet.letters.18",
+          "spoken": "С — Слънце."
+        },
+        {
+          "id": "19",
+          "letter": "Т",
+          "word": "Торта",
+          "icon": "cake",
+          "audioKey": "learn.alphabet.letters.19",
+          "spoken": "Т — Торта."
+        },
+        {
+          "id": "20",
+          "letter": "У",
+          "word": "Усмивка",
+          "icon": "smile",
+          "audioKey": "learn.alphabet.letters.20",
+          "spoken": "У — Усмивка."
+        },
+        {
+          "id": "21",
+          "letter": "Ф",
+          "word": "Фар",
+          "icon": "lighthouse",
+          "audioKey": "learn.alphabet.letters.21",
+          "spoken": "Ф — Фар."
+        },
+        {
+          "id": "22",
+          "letter": "Х",
+          "word": "Хвърчило",
+          "icon": "kite",
+          "audioKey": "learn.alphabet.letters.22",
+          "spoken": "Х — Хвърчило."
+        },
+        {
+          "id": "23",
+          "letter": "Ц",
+          "word": "Цвете",
+          "icon": "flower",
+          "audioKey": "learn.alphabet.letters.23",
+          "spoken": "Ц — Цвете."
+        },
+        {
+          "id": "24",
+          "letter": "Ч",
+          "word": "Чадър",
+          "icon": "umbrella",
+          "audioKey": "learn.alphabet.letters.24",
+          "spoken": "Ч — Чадър."
+        },
+        {
+          "id": "25",
+          "letter": "Ш",
+          "word": "Шапка",
+          "icon": "hat",
+          "audioKey": "learn.alphabet.letters.25",
+          "spoken": "Ш — Шапка."
+        },
+        {
+          "id": "26",
+          "letter": "Щ",
+          "word": "Щъркел",
+          "icon": "stork",
+          "audioKey": "learn.alphabet.letters.26",
+          "spoken": "Щ — Щъркел."
+        },
+        {
+          "id": "27",
+          "letter": "Ъ",
+          "word": "Ъгъл",
+          "icon": "corner",
+          "audioKey": "learn.alphabet.letters.27",
+          "spoken": "Ъ — Ъгъл."
+        },
+        {
+          "id": "28",
+          "letter": "Ь",
+          "word": "Синьо",
+          "icon": "blue_drop",
+          "audioKey": "learn.alphabet.letters.28",
+          "spoken": "Ер малък — синьо."
+        },
+        {
+          "id": "29",
+          "letter": "Ю",
+          "word": "Юпитер",
+          "icon": "planet",
+          "audioKey": "learn.alphabet.letters.29",
+          "spoken": "Ю — Юпитер."
+        },
+        {
+          "id": "30",
+          "letter": "Я",
+          "word": "Ябълка",
+          "icon": "apple",
+          "audioKey": "learn.alphabet.letters.30",
+          "spoken": "Я — Ябълка."
+        }
+      ]
+    },
+    "counting": {
+      "modeExplore": "Брой 1–10",
+      "modeQuiz": "Преброй и избери!",
+      "quizPrompt": "Преброй и избери!",
+      "hint": "Докосни число, за да преброим заедно!",
+      "starsLabel": "Звезди: {count}",
+      "themes": {
+        "stars": "Звезди",
+        "apples": "Ябълки",
+        "rockets": "Ракети",
+        "dinosaurs": "Динозаври"
+      },
+      "numbers": {
+        "1": "Едно",
+        "2": "Две",
+        "3": "Три",
+        "4": "Четири",
+        "5": "Пет",
+        "6": "Шест",
+        "7": "Седем",
+        "8": "Осем",
+        "9": "Девет",
+        "10": "Десет"
+      }
     },
     "startQuiz": "Мини викторина (3 въпроса)",
     "quizLabel": "Въпрос {current} от {total}",
@@ -417,7 +737,39 @@ export default {
   "play": {
     "tabs": {
       "memory": "Памет",
-      "odd": "Кое е различно?"
+      "odd": "Кое е различно?",
+      "shadow": "Намери сянката",
+      "sorting": "Сортиране"
+    },
+    "shadow": {
+      "prompt": "Намери сянката!",
+      "roundLabel": "Кръг {current}",
+      "starsLabel": "Звезди: {score}",
+      "correct": "Браво! Точната сянка!",
+      "tryAgain": "Опитай друга картинка!",
+      "nextRound": "Следваща сянка"
+    },
+    "sorting": {
+      "modeColor": "По цвят",
+      "modeShape": "По форма",
+      "promptColor": "Сортирай по цвят!",
+      "promptShape": "Сортирай по форма!",
+      "hint": "Докосни или плъзни към правилната кошница!",
+      "starsLabel": "Звезди: {score}",
+      "correct": "Супер! В правилната кошница!",
+      "tryAgain": "Хм, опитай друга кошница!",
+      "colors": {
+        "red": "Червено",
+        "blue": "Синьо",
+        "yellow": "Жълто",
+        "green": "Зелено"
+      },
+      "shapes": {
+        "circle": "Кръг",
+        "square": "Квадрат",
+        "triangle": "Триъгълник",
+        "star": "Звезда"
+      }
     },
     "tierEasy": "Лесно (2×3)",
     "tierMedium": "Средно (3×4)",
@@ -435,7 +787,20 @@ export default {
   "create": {
     "tabs": {
       "sketch": "Рисуване",
-      "xylophone": "Ксилофон"
+      "xylophone": "Ксилофон",
+      "coloring": "Оцветяване по контур"
+    },
+    "coloring": {
+      "prompt": "Избери цвят и оцвети!",
+      "reset": "Изчисти картинката",
+      "templates": {
+        "dino": "Динозавър",
+        "rocket": "Ракета",
+        "whale": "Кит",
+        "firetruck": "Пожарна",
+        "butterfly": "Пеперуда",
+        "castle": "Замък"
+      }
     },
     "brushSize": "Четка",
     "sizeS": "Малка",

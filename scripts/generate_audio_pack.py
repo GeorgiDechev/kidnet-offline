@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -62,6 +63,34 @@ def _require_list(obj: dict[str, Any], key: str, path_label: str) -> list[Any]:
     if not isinstance(val, list):
         raise ValueError(f"Expected list at '{path_label}.{key}', got {type(val).__name__}")
     return val
+
+
+ALPHA_PREFIX = "learn.alphabet.letters."
+EXPECTED_ALPHA_COUNTS: dict[str, int] = {"bg": 30, "en": 26}
+
+
+def compute_text_hash(voice: str, rate: str, text: str) -> str:
+    """Compute a short deterministic SHA-256 hash identifying voice + rate + spoken text."""
+    payload = f"{voice}|{rate}|{text}".encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()[:16]
+
+
+def _load_existing_hashes(manifest_path: Path) -> dict[str, dict[str, str]]:
+    """Read previously stored clip text hashes from manifest.json when available."""
+    if not manifest_path.is_file():
+        return {"bg": {}, "en": {}}
+    try:
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"[AudioPack] Warning: could not read existing manifest hashes: {exc}", file=sys.stderr)
+        return {"bg": {}, "en": {}}
+    hashes = data.get("hashes")
+    if not isinstance(hashes, dict):
+        return {"bg": {}, "en": {}}
+    return {
+        "bg": hashes["bg"] if isinstance(hashes.get("bg"), dict) else {},
+        "en": hashes["en"] if isinstance(hashes.get("en"), dict) else {},
+    }
 
 
 def extract_spoken_strings(i18n_data: dict[str, Any], lang: str) -> dict[str, str]:
@@ -146,6 +175,47 @@ def extract_spoken_strings(i18n_data: dict[str, Any], lang: str) -> dict[str, st
     for key in ("savedNotice", "xyloHint"):
         clips[f"create.{key}"] = _require_str(create, key, f"{lang}.create")
 
+    # 8. PR 3 Explore — Vehicles & Machines (8 vehicles: name + short fun fact)
+    vehicles = _require_dict(explore, "vehicles", f"{lang}.explore")
+    vehicle_items = _require_dict(vehicles, "items", f"{lang}.explore.vehicles")
+    for veh_key in sorted(vehicle_items.keys()):
+        veh = _require_dict(vehicle_items, veh_key, f"{lang}.explore.vehicles.items")
+        name = _require_str(veh, "name", f"{lang}.explore.vehicles.items.{veh_key}")
+        fact = _require_str(veh, "fact", f"{lang}.explore.vehicles.items.{veh_key}")
+        clips[f"explore.vehicles.items.{veh_key}"] = f"{name}. {fact}"
+
+    # 9. PR 3 Learn — Alphabet Explorer (30 BG / 26 EN) + quiz prompt
+    alphabet = _require_dict(learn, "alphabet", f"{lang}.learn")
+    clips["learn.alphabet.quizPrompt"] = _require_str(alphabet, "quizPrompt", f"{lang}.learn.alphabet")
+    letters = _require_list(alphabet, "letters", f"{lang}.learn.alphabet")
+    for idx, entry in enumerate(letters):
+        if not isinstance(entry, dict):
+            raise ValueError(f"Expected alphabet object at '{lang}.learn.alphabet.letters[{idx}]'")
+        audio_key = _require_str(entry, "audioKey", f"{lang}.learn.alphabet.letters[{idx}]")
+        spoken = _require_str(entry, "spoken", f"{lang}.learn.alphabet.letters[{idx}]")
+        clips[audio_key] = spoken
+
+    # 10. PR 3 Learn — Counting 1–10 + quiz prompt
+    counting = _require_dict(learn, "counting", f"{lang}.learn")
+    clips["learn.counting.quizPrompt"] = _require_str(counting, "quizPrompt", f"{lang}.learn.counting")
+    numbers = _require_dict(counting, "numbers", f"{lang}.learn.counting")
+    for num in range(1, 11):
+        num_key = str(num)
+        clips[f"learn.counting.numbers.{num_key}"] = _require_str(
+            numbers, num_key, f"{lang}.learn.counting.numbers"
+        )
+
+    # 11. PR 3 Play — Shadow Match & Sorting prompts
+    shadow = _require_dict(play, "shadow", f"{lang}.play")
+    clips["play.shadow.prompt"] = _require_str(shadow, "prompt", f"{lang}.play.shadow")
+    sorting = _require_dict(play, "sorting", f"{lang}.play")
+    clips["play.sorting.promptColor"] = _require_str(sorting, "promptColor", f"{lang}.play.sorting")
+    clips["play.sorting.promptShape"] = _require_str(sorting, "promptShape", f"{lang}.play.sorting")
+
+    # 12. PR 3 Create — Coloring Book prompt
+    coloring = _require_dict(create, "coloring", f"{lang}.create")
+    clips["create.coloring.prompt"] = _require_str(coloring, "prompt", f"{lang}.create.coloring")
+
     return dict(sorted(clips.items()))
 
 
@@ -157,12 +227,16 @@ async def synthesize_clip(
     dest_path: Path,
     semaphore: asyncio.Semaphore,
     force: bool,
+    current_hash: str,
+    previous_hash: str | None,
 ) -> bool:
     """Synthesize a single MP3 clip with retries and atomic file replacement.
 
     Returns True when newly synthesized, False when reused from existing file.
     """
-    if not force and dest_path.is_file() and dest_path.stat().st_size > 0:
+    file_ready = dest_path.is_file() and dest_path.stat().st_size > 0
+    hash_unchanged = previous_hash is None or previous_hash == current_hash
+    if not force and file_ready and hash_unchanged:
         return False
 
     dest_path.parent.mkdir(parents=True, exist_ok=True)
@@ -223,29 +297,57 @@ async def generate_all(force: bool) -> int:
             raw_data = json.load(handle)
         spoken_by_lang[lang] = extract_spoken_strings(raw_data, lang)
 
-    if set(spoken_by_lang["bg"].keys()) != set(spoken_by_lang["en"].keys()):
-        bg_only = sorted(set(spoken_by_lang["bg"]) - set(spoken_by_lang["en"]))
-        en_only = sorted(set(spoken_by_lang["en"]) - set(spoken_by_lang["bg"]))
+    bg_non_alpha = {k for k in spoken_by_lang["bg"] if not k.startswith(ALPHA_PREFIX)}
+    en_non_alpha = {k for k in spoken_by_lang["en"] if not k.startswith(ALPHA_PREFIX)}
+    if bg_non_alpha != en_non_alpha:
+        bg_only = sorted(bg_non_alpha - en_non_alpha)
+        en_only = sorted(en_non_alpha - bg_non_alpha)
         print(
-            f"[AudioPack] Spoken key mismatch! bg_only={bg_only}, en_only={en_only}",
+            f"[AudioPack] Spoken non-alphabet key mismatch! bg_only={bg_only}, en_only={en_only}",
             file=sys.stderr,
         )
         return 1
 
+    for lang, expected_count in EXPECTED_ALPHA_COUNTS.items():
+        actual_alpha = {k for k in spoken_by_lang[lang] if k.startswith(ALPHA_PREFIX)}
+        expected_alpha = {f"{ALPHA_PREFIX}{i:02d}" for i in range(1, expected_count + 1)}
+        if actual_alpha != expected_alpha:
+            print(
+                f"[AudioPack] Alphabet key mismatch for {lang}: expected {expected_count} "
+                f"keys, got {len(actual_alpha)}.",
+                file=sys.stderr,
+            )
+            return 1
+
+    existing_hashes = _load_existing_hashes(MANIFEST_PATH)
     semaphore = asyncio.Semaphore(MAX_CONCURRENCY)
     tasks: list[asyncio.Task[bool]] = []
     manifest_clips: dict[str, dict[str, str]] = {"bg": {}, "en": {}}
+    manifest_hashes: dict[str, dict[str, str]] = {"bg": {}, "en": {}}
 
     for lang in ("bg", "en"):
         voice = VOICE_CONFIG[lang]["voice"]
         rate = VOICE_CONFIG[lang]["rate"]
         for logical_key, text in spoken_by_lang[lang].items():
             rel_posix = f"assets/audio/{lang}/{logical_key}.mp3"
+            short_hash = compute_text_hash(voice, rate, text)
+            prev_hash = existing_hashes[lang].get(logical_key)
             manifest_clips[lang][logical_key] = rel_posix
+            manifest_hashes[lang][logical_key] = short_hash
             dest_path = REPO_ROOT / rel_posix
             tasks.append(
                 asyncio.create_task(
-                    synthesize_clip(edge_tts, text, voice, rate, dest_path, semaphore, force)
+                    synthesize_clip(
+                        edge_tts,
+                        text,
+                        voice,
+                        rate,
+                        dest_path,
+                        semaphore,
+                        force,
+                        short_hash,
+                        prev_hash if isinstance(prev_hash, str) else None,
+                    )
                 )
             )
 
@@ -267,9 +369,10 @@ async def generate_all(force: bool) -> int:
             total_bytes += file_path.stat().st_size
 
     manifest_payload = {
-        "version": 1,
+        "version": 2,
         "voices": VOICE_CONFIG,
         "clips": manifest_clips,
+        "hashes": manifest_hashes,
     }
     MANIFEST_PATH.parent.mkdir(parents=True, exist_ok=True)
     MANIFEST_PATH.write_text(

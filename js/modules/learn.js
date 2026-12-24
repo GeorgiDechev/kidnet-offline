@@ -17,6 +17,8 @@ import {
   speakKey,
   stopSpeech,
 } from '../core/audio.js';
+import { mountAlphabet } from './alphabet.js';
+import { mountCounting } from './counting.js';
 
 const CATEGORIES = {
   dinosaurs: ['trex', 'triceratops', 'stegosaurus', 'brachiosaurus'],
@@ -150,6 +152,8 @@ function renderStar(filled) {
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountLearn(container, options = {}) {
+  let activeSubtab = 'discovery'; // 'discovery' | 'alphabet' | 'counting'
+  let unmountSub = null;
   let activeCategory = 'dinosaurs';
   let selectedItemKey = CATEGORIES.dinosaurs[0];
   let mode = 'cards'; // 'cards' | 'quiz' | 'quizDone'
@@ -157,6 +161,13 @@ export function mountLearn(container, options = {}) {
   let quizStars = 0;
   let hadWrongOnCurrent = false;
   let advanceTimeout = null;
+
+  const cleanupSub = () => {
+    if (unmountSub) {
+      unmountSub();
+      unmountSub = null;
+    }
+  };
 
   const clearPendingAdvance = () => {
     if (advanceTimeout !== null) {
@@ -176,12 +187,12 @@ export function mountLearn(container, options = {}) {
     }
   };
 
-  const render = () => {
+  const renderDiscovery = (host) => {
     const catKeys = Object.keys(CATEGORIES);
     const tabsHtml = catKeys
       .map(
         (key) => `
-          <button type="button" class="subtab-btn ${key === activeCategory ? 'active' : ''}" data-cat="${key}">
+          <button type="button" class="tier-btn ${key === activeCategory ? 'active' : ''}" data-cat="${key}">
             ${t(`learn.tabs.${key}`)}
           </button>`,
       )
@@ -255,43 +266,43 @@ export function mountLearn(container, options = {}) {
       `;
     }
 
-    container.innerHTML = `
-      <div class="subtab-bar">${tabsHtml}</div>
-      <div class="module-panel">${bodyHtml}</div>
+    host.innerHTML = `
+      <div class="game-controls">${tabsHtml}</div>
+      ${bodyHtml}
     `;
 
     // Wire category tabs
-    container.querySelectorAll('.subtab-btn[data-cat]').forEach((btn) => {
+    host.querySelectorAll('.tier-btn[data-cat]').forEach((btn) => {
       btn.addEventListener('click', () => {
         clearPendingAdvance();
         playPop();
         activeCategory = btn.getAttribute('data-cat');
         selectedItemKey = CATEGORIES[activeCategory][0];
         mode = 'cards';
-        render();
+        renderDiscovery(host);
       });
     });
 
     if (mode === 'cards') {
-      container.querySelectorAll('.discovery-card[data-item]').forEach((card) => {
+      host.querySelectorAll('.discovery-card[data-item]').forEach((card) => {
         card.addEventListener('click', () => {
           selectedItemKey = card.getAttribute('data-item');
           playAnimalEffect(activeCategory, selectedItemKey);
-          render();
+          renderDiscovery(host);
           speakCurrentCard();
         });
       });
-      container.querySelector('#btn-card-listen')?.addEventListener('click', () => {
+      host.querySelector('#btn-card-listen')?.addEventListener('click', () => {
         playAnimalEffect(activeCategory, selectedItemKey);
         speakCurrentCard();
       });
-      container.querySelector('#btn-start-quiz')?.addEventListener('click', () => {
+      host.querySelector('#btn-start-quiz')?.addEventListener('click', () => {
         playPop();
         mode = 'quiz';
         quizIndex = 0;
         quizStars = 0;
         hadWrongOnCurrent = false;
-        render();
+        renderDiscovery(host);
         const quizList = getRaw(`learn.categories.${activeCategory}.quiz`);
         if (Array.isArray(quizList) && quizList[0]) {
           void speakKey(`learn.categories.${activeCategory}.quiz.0`, quizList[0].prompt, getLang());
@@ -300,7 +311,7 @@ export function mountLearn(container, options = {}) {
     } else if (mode === 'quiz') {
       const quizList = getRaw(`learn.categories.${activeCategory}.quiz`) || [];
       const currentQ = quizList[quizIndex];
-      container.querySelector('#btn-quiz-listen')?.addEventListener('click', () => {
+      host.querySelector('#btn-quiz-listen')?.addEventListener('click', () => {
         playPop();
         if (currentQ) {
           void speakKey(
@@ -310,19 +321,19 @@ export function mountLearn(container, options = {}) {
           );
         }
       });
-      container.querySelector('#btn-back-cards')?.addEventListener('click', () => {
+      host.querySelector('#btn-back-cards')?.addEventListener('click', () => {
         clearPendingAdvance();
         playPop();
         mode = 'cards';
-        render();
+        renderDiscovery(host);
       });
-      container.querySelectorAll('.quiz-choice-btn[data-choice]').forEach((btn) => {
+      host.querySelectorAll('.quiz-choice-btn[data-choice]').forEach((btn) => {
         btn.addEventListener('click', () => {
           if (!currentQ || advanceTimeout !== null) {
             return;
           }
           const picked = btn.getAttribute('data-choice');
-          const feedback = container.querySelector('#quiz-feedback');
+          const feedback = host.querySelector('#quiz-feedback');
           if (picked === currentQ.answer) {
             btn.classList.add('correct');
             playSuccess();
@@ -339,7 +350,7 @@ export function mountLearn(container, options = {}) {
               if (quizIndex + 1 < quizList.length) {
                 quizIndex += 1;
                 hadWrongOnCurrent = false;
-                render();
+                renderDiscovery(host);
                 void speakKey(
                   `learn.categories.${activeCategory}.quiz.${quizIndex}`,
                   quizList[quizIndex].prompt,
@@ -348,7 +359,7 @@ export function mountLearn(container, options = {}) {
               } else {
                 mode = 'quizDone';
                 playCelebrate();
-                render();
+                renderDiscovery(host);
                 void speakKey('learn.quizCompleteTitle', t('learn.quizCompleteTitle'), getLang());
               }
             }, 950);
@@ -365,19 +376,55 @@ export function mountLearn(container, options = {}) {
         });
       });
     } else {
-      container.querySelector('#btn-retry-quiz')?.addEventListener('click', () => {
+      host.querySelector('#btn-retry-quiz')?.addEventListener('click', () => {
         playPop();
         mode = 'quiz';
         quizIndex = 0;
         quizStars = 0;
         hadWrongOnCurrent = false;
-        render();
+        renderDiscovery(host);
       });
-      container.querySelector('#btn-back-cards')?.addEventListener('click', () => {
+      host.querySelector('#btn-back-cards')?.addEventListener('click', () => {
         playPop();
         mode = 'cards';
+        renderDiscovery(host);
+      });
+    }
+  };
+
+  const render = () => {
+    clearPendingAdvance();
+    cleanupSub();
+    stopSpeech();
+    container.innerHTML = `
+      <div class="subtab-bar">
+        <button type="button" class="subtab-btn ${activeSubtab === 'discovery' ? 'active' : ''}" data-learn-tab="discovery">${t('learn.subtabs.discovery')}</button>
+        <button type="button" class="subtab-btn ${activeSubtab === 'alphabet' ? 'active' : ''}" data-learn-tab="alphabet">${t('learn.subtabs.alphabet')}</button>
+        <button type="button" class="subtab-btn ${activeSubtab === 'counting' ? 'active' : ''}" data-learn-tab="counting">${t('learn.subtabs.counting')}</button>
+      </div>
+      <div class="module-panel" id="learn-subview"></div>
+    `;
+
+    container.querySelectorAll('.subtab-btn[data-learn-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextTab = btn.getAttribute('data-learn-tab');
+        if (!nextTab || nextTab === activeSubtab) {
+          return;
+        }
+        playPop();
+        activeSubtab = nextTab;
         render();
       });
+    });
+
+    const host = container.querySelector('#learn-subview');
+    if (!host) return;
+    if (activeSubtab === 'discovery') {
+      renderDiscovery(host);
+    } else if (activeSubtab === 'alphabet') {
+      unmountSub = mountAlphabet(host);
+    } else {
+      unmountSub = mountCounting(host);
     }
   };
 
@@ -392,6 +439,7 @@ export function mountLearn(container, options = {}) {
 
   return () => {
     clearPendingAdvance();
+    cleanupSub();
     stopSpeech();
   };
 }
