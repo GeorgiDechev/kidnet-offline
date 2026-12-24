@@ -16,6 +16,8 @@ import {
   speakKey,
   stopSpeech,
 } from '../core/audio.js';
+import { mountShadowMatch } from './shadow_match.js';
+import { mountSorting } from './sorting.js';
 
 /** 8 distinct space & animal SVG tokens used in Memory Match (up to 4x4 = 8 pairs). */
 const MEMORY_TOKENS = [
@@ -120,7 +122,8 @@ function generateOddPuzzle(roundIndex) {
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountPlay(container, options = {}) {
-  let activeGame = 'memory'; // 'memory' | 'odd'
+  let activeGame = 'memory'; // 'memory' | 'odd' | 'shadow' | 'sorting'
+  let unmountSub = null;
 
   // Memory Match state
   let tierId = 'easy';
@@ -136,6 +139,13 @@ export function mountPlay(container, options = {}) {
   let oddRound = 0;
   let oddScore = 0;
   let oddSolved = false;
+
+  const cleanupSub = () => {
+    if (unmountSub) {
+      unmountSub();
+      unmountSub = null;
+    }
+  };
 
   const clearTimers = () => {
     if (mismatchTimer !== null) {
@@ -240,27 +250,48 @@ export function mountPlay(container, options = {}) {
   };
 
   const render = () => {
+    cleanupSub();
     const tabsHtml = `
       <button type="button" class="subtab-btn ${activeGame === 'memory' ? 'active' : ''}" data-game="memory">${t('play.tabs.memory')}</button>
       <button type="button" class="subtab-btn ${activeGame === 'odd' ? 'active' : ''}" data-game="odd">${t('play.tabs.odd')}</button>
+      <button type="button" class="subtab-btn ${activeGame === 'shadow' ? 'active' : ''}" data-game="shadow">${t('play.tabs.shadow')}</button>
+      <button type="button" class="subtab-btn ${activeGame === 'sorting' ? 'active' : ''}" data-game="sorting">${t('play.tabs.sorting')}</button>
     `;
 
+    const isInlineGame = activeGame === 'memory' || activeGame === 'odd';
     container.innerHTML = `
       <div class="subtab-bar">${tabsHtml}</div>
-      <div class="module-panel">${activeGame === 'memory' ? renderMemory() : renderOdd()}</div>
+      <div class="module-panel" id="play-subview">${isInlineGame ? (activeGame === 'memory' ? renderMemory() : renderOdd()) : ''}</div>
     `;
 
     container.querySelectorAll('.subtab-btn[data-game]').forEach((btn) => {
       btn.addEventListener('click', () => {
         clearTimers();
         playPop();
-        activeGame = btn.getAttribute('data-game');
+        const nextGame = btn.getAttribute('data-game');
+        if (!nextGame || nextGame === activeGame) {
+          return;
+        }
+        activeGame = nextGame;
+        stopSpeech();
         render();
         if (activeGame === 'odd') {
           void speakKey('play.oddPrompt', t('play.oddPrompt'), getLang());
         }
       });
     });
+
+    if (activeGame === 'shadow') {
+      const host = container.querySelector('#play-subview');
+      if (host) unmountSub = mountShadowMatch(host);
+      return;
+    }
+
+    if (activeGame === 'sorting') {
+      const host = container.querySelector('#play-subview');
+      if (host) unmountSub = mountSorting(host);
+      return;
+    }
 
     if (activeGame === 'memory') {
       container.querySelectorAll('.tier-btn[data-tier]').forEach((btn) => {
@@ -375,6 +406,7 @@ export function mountPlay(container, options = {}) {
 
   return () => {
     clearTimers();
+    cleanupSub();
     stopSpeech();
   };
 }

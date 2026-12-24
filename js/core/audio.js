@@ -161,6 +161,62 @@ export function playXylophoneNote(noteIndex) {
   playTone({ freq: freq * 2, duration: 0.18, type: 'sine', gain: 0.05, delay: 0 });
 }
 
+/**
+ * Dedicated gentle synthesized vehicle sound effects for the Explore Vehicles studio.
+ * @param {string} vehicleKey
+ */
+export function playVehicleSound(vehicleKey) {
+  switch (vehicleKey) {
+    case 'fire_truck':
+      // Gentle two-tone fire siren
+      playTone({ freq: 620, endFreq: 760, duration: 0.24, type: 'sine', gain: 0.12, delay: 0 });
+      playTone({ freq: 840, endFreq: 680, duration: 0.24, type: 'triangle', gain: 0.1, delay: 0.22 });
+      playTone({ freq: 620, endFreq: 800, duration: 0.24, type: 'sine', gain: 0.11, delay: 0.44 });
+      return;
+    case 'police_car':
+      // Playful rising-falling wee-woo glide
+      playTone({ freq: 580, endFreq: 920, duration: 0.22, type: 'sine', gain: 0.12, delay: 0 });
+      playTone({ freq: 920, endFreq: 580, duration: 0.22, type: 'sine', gain: 0.12, delay: 0.2 });
+      return;
+    case 'excavator':
+      // Warm low diesel rumble and gentle scoop thud
+      playTone({ freq: 115, endFreq: 86, duration: 0.24, type: 'sawtooth', gain: 0.06, delay: 0 });
+      playTone({ freq: 105, endFreq: 78, duration: 0.24, type: 'triangle', gain: 0.09, delay: 0.18 });
+      return;
+    case 'train':
+      // Double harmonious choo-choo whistle
+      playTone({ freq: 523.25, duration: 0.2, type: 'triangle', gain: 0.1, delay: 0 });
+      playTone({ freq: 659.25, duration: 0.2, type: 'sine', gain: 0.08, delay: 0 });
+      playTone({ freq: 523.25, duration: 0.28, type: 'triangle', gain: 0.1, delay: 0.26 });
+      playTone({ freq: 659.25, duration: 0.28, type: 'sine', gain: 0.08, delay: 0.26 });
+      return;
+    case 'airplane':
+      // Smooth soaring whoosh sweep
+      playTone({ freq: 220, endFreq: 640, duration: 0.34, type: 'sine', gain: 0.09, delay: 0 });
+      playTone({ freq: 640, endFreq: 300, duration: 0.36, type: 'triangle', gain: 0.06, delay: 0.3 });
+      return;
+    case 'boat':
+      // Warm deep harbor foghorn
+      playTone({ freq: 196, endFreq: 185, duration: 0.55, type: 'triangle', gain: 0.12, delay: 0 });
+      playTone({ freq: 293.66, endFreq: 277, duration: 0.52, type: 'sine', gain: 0.06, delay: 0.02 });
+      return;
+    case 'rocket':
+      // Ascending launch hum with a bright star chime
+      playTone({ freq: 140, endFreq: 560, duration: 0.52, type: 'sawtooth', gain: 0.06, delay: 0 });
+      playTone({ freq: 1046.5, duration: 0.28, type: 'triangle', gain: 0.09, delay: 0.34 });
+      return;
+    case 'bicycle':
+      // Bright double bicycle bell ("ding-ding")
+      playTone({ freq: 1318.51, duration: 0.2, type: 'sine', gain: 0.13, delay: 0 });
+      playTone({ freq: 1975.53, duration: 0.16, type: 'sine', gain: 0.06, delay: 0 });
+      playTone({ freq: 1318.51, duration: 0.26, type: 'sine', gain: 0.13, delay: 0.18 });
+      playTone({ freq: 1975.53, duration: 0.2, type: 'sine', gain: 0.06, delay: 0.18 });
+      return;
+    default:
+      playPop();
+  }
+}
+
 /** Gentle warm chime used as final audio feedback fallback when narration is unavailable. */
 function playNarrationFallbackChime() {
   playTone({ freq: 587.33, duration: 0.16, type: 'sine', gain: 0.08, delay: 0 });

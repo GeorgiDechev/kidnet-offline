@@ -8,7 +8,8 @@
  */
 
 import { getLang, getRaw, t } from '../core/i18n.js';
-import { playPlanetTone, speakKey, stopSpeech } from '../core/audio.js';
+import { playPlanetTone, playPop, speakKey, stopSpeech } from '../core/audio.js';
+import { mountVehicles } from './vehicles.js';
 
 /** Solar system layout coordinates inside the 860x420 SVG viewport. */
 const SOLAR_OBJECTS = [
@@ -108,183 +109,229 @@ function renderBodyArt(key, cx, cy, r) {
 }
 
 /**
- * Mount the Space Planetarium module into `container`.
+ * Mount the Space Planetarium & Vehicles module into `container`.
  * @param {HTMLElement} container
  * @param {{ announceWelcome?: boolean }} [options]
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountExplore(container, options = {}) {
+  let activeSubtab = 'space'; // 'space' | 'vehicles'
+  let unmountSub = null;
   let selectedKey = 'earth';
 
-  const speakSelected = () => {
-    const objData = getRaw(`explore.objects.${selectedKey}`);
-    if (!objData || typeof objData !== 'object') {
-      return;
+  const cleanupSub = () => {
+    if (unmountSub) {
+      unmountSub();
+      unmountSub = null;
     }
-    const factText = Array.isArray(objData.facts)
-      ? objData.facts.map((f) => f.text).join(' ')
-      : '';
-    void speakKey(`explore.objects.${selectedKey}`, `${objData.name}. ${factText}`, getLang());
   };
 
-  const renderFactPanel = () => {
-    const panel = container.querySelector('#planet-fact-panel');
-    if (!panel) {
-      return;
-    }
-    const meta = SOLAR_OBJECTS.find((o) => o.key === selectedKey) || SOLAR_OBJECTS[0];
-    const objData = getRaw(`explore.objects.${meta.key}`);
-    const name = objData && typeof objData.name === 'string' ? objData.name : meta.key;
-    const facts = objData && Array.isArray(objData.facts) ? objData.facts : [];
+  const renderSpaceView = (host) => {
+    const speakSelected = () => {
+      const objData = getRaw(`explore.objects.${selectedKey}`);
+      if (!objData || typeof objData !== 'object') {
+        return;
+      }
+      const factText = Array.isArray(objData.facts)
+        ? objData.facts.map((f) => f.text).join(' ')
+        : '';
+      void speakKey(`explore.objects.${selectedKey}`, `${objData.name}. ${factText}`, getLang());
+    };
 
-    panel.innerHTML = `
-      <div class="fact-portrait-wrap">
-        <svg viewBox="0 0 140 120" width="110" height="94" class="planet-float" aria-hidden="true">
-          ${renderBodyArt(meta.key, 70, 60, meta.key === 'saturn' ? 28 : 38)}
-        </svg>
-        <div>
-          <h2 class="fact-title" id="planet-fact-title"></h2>
-          <button type="button" id="btn-planet-listen" class="pill-btn accent-btn" style="margin-top:8px;">
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-              <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
-              <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-            </svg>
-            <span id="planet-listen-label"></span>
-          </button>
+    const renderFactPanel = () => {
+      const panel = host.querySelector('#planet-fact-panel');
+      if (!panel) {
+        return;
+      }
+      const meta = SOLAR_OBJECTS.find((o) => o.key === selectedKey) || SOLAR_OBJECTS[0];
+      const objData = getRaw(`explore.objects.${meta.key}`);
+      const name = objData && typeof objData.name === 'string' ? objData.name : meta.key;
+      const facts = objData && Array.isArray(objData.facts) ? objData.facts : [];
+
+      panel.innerHTML = `
+        <div class="fact-portrait-wrap">
+          <svg viewBox="0 0 140 120" width="110" height="94" class="planet-float" aria-hidden="true">
+            ${renderBodyArt(meta.key, 70, 60, meta.key === 'saturn' ? 28 : 38)}
+          </svg>
+          <div>
+            <h2 class="fact-title" id="planet-fact-title"></h2>
+            <button type="button" id="btn-planet-listen" class="pill-btn accent-btn" style="margin-top:8px;">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+                <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+              <span id="planet-listen-label"></span>
+            </button>
+          </div>
         </div>
+        <ul class="fact-list" id="planet-fact-list"></ul>
+      `;
+
+      const titleEl = panel.querySelector('#planet-fact-title');
+      if (titleEl) {
+        titleEl.textContent = name;
+      }
+      const listenLabel = panel.querySelector('#planet-listen-label');
+      if (listenLabel) {
+        listenLabel.textContent = t('common.listen');
+      }
+
+      const listEl = panel.querySelector('#planet-fact-list');
+      if (listEl) {
+        for (const fact of facts) {
+          const li = document.createElement('li');
+          li.className = 'fact-item';
+          const badge = document.createElement('span');
+          badge.className = 'fact-icon-badge';
+          badge.setAttribute('aria-hidden', 'true');
+          badge.innerHTML = FACT_ICONS[fact.icon] || FACT_ICONS.sparkle;
+          const textSpan = document.createElement('span');
+          textSpan.textContent = String(fact.text || '');
+          li.appendChild(badge);
+          li.appendChild(textSpan);
+          listEl.appendChild(li);
+        }
+      }
+
+      panel.querySelector('#btn-planet-listen')?.addEventListener('click', () => {
+        const idx = SOLAR_OBJECTS.findIndex((o) => o.key === selectedKey);
+        playPlanetTone(idx);
+        speakSelected();
+      });
+    };
+
+    const selectObject = (key, announce) => {
+      const idx = SOLAR_OBJECTS.findIndex((o) => o.key === key);
+      if (idx === -1) {
+        return;
+      }
+      selectedKey = key;
+      host.querySelectorAll('.planet-node').forEach((node) => {
+        node.classList.toggle('selected', node.getAttribute('data-planet') === key);
+      });
+      host.querySelectorAll('.planet-chip').forEach((chip) => {
+        chip.classList.toggle('active', chip.getAttribute('data-planet') === key);
+      });
+      renderFactPanel();
+      if (announce) {
+        playPlanetTone(idx);
+        speakSelected();
+      }
+    };
+
+    const orbitArcs = SOLAR_OBJECTS.filter((o) => o.orbitRx > 0)
+      .map(
+        (o) =>
+          `<circle cx="96" cy="210" r="${o.orbitRx}" fill="none" stroke="rgba(226,232,240,0.2)" stroke-width="1.6" stroke-dasharray="6 8" />`,
+      )
+      .join('');
+
+    const planetNodes = SOLAR_OBJECTS.map(
+      (o) => `
+        <g class="planet-node ${o.key === selectedKey ? 'selected' : ''}" data-planet="${o.key}" role="button" tabindex="0" aria-label="${t(`explore.objects.${o.key}.name`)}">
+          <circle cx="${o.x}" cy="${o.y}" r="${Math.max(30, o.r + 12)}" fill="transparent" />
+          ${renderBodyArt(o.key, o.x, o.y, o.r)}
+        </g>`,
+    ).join('');
+
+    const quickChips = SOLAR_OBJECTS.map(
+      (o) => `
+        <button type="button" class="planet-chip ${o.key === selectedKey ? 'active' : ''}" data-planet="${o.key}">
+          <span class="planet-swatch" style="background:${o.color};"></span>
+          <span>${t(`explore.objects.${o.key}.name`)}</span>
+        </button>`,
+    ).join('');
+
+    host.innerHTML = `
+      <div style="text-align:center; margin-bottom:14px;">
+        <p style="margin:0; color:#475569; font-weight:700; font-size:1.1rem;" data-explore-hint></p>
       </div>
-      <ul class="fact-list" id="planet-fact-list"></ul>
+      <div class="explore-layout">
+        <div class="space-stage">
+          <svg viewBox="0 0 860 420" class="solar-svg" role="img" aria-label="${t('explore.title')}">
+            <!-- Gentle twinkling background stars -->
+            <circle cx="48" cy="48" r="2.2" fill="#FFFFFF" opacity="0.8"/>
+            <circle cx="172" cy="70" r="1.8" fill="#FEF08A" opacity="0.85"/>
+            <circle cx="312" cy="42" r="2.5" fill="#E0F2FE" opacity="0.8"/>
+            <circle cx="488" cy="64" r="2" fill="#FFFFFF" opacity="0.7"/>
+            <circle cx="670" cy="44" r="2.4" fill="#FEF08A" opacity="0.8"/>
+            <circle cx="808" cy="68" r="2" fill="#FFFFFF" opacity="0.85"/>
+            <circle cx="236" cy="366" r="2.2" fill="#FFFFFF" opacity="0.7"/>
+            <circle cx="446" cy="356" r="1.9" fill="#FEF08A" opacity="0.8"/>
+            <circle cx="614" cy="362" r="2.4" fill="#E0F2FE" opacity="0.75"/>
+            <circle cx="782" cy="348" r="2.1" fill="#FFFFFF" opacity="0.8"/>
+            ${orbitArcs}
+            ${planetNodes}
+          </svg>
+          <div class="planet-quick-bar">${quickChips}</div>
+        </div>
+        <aside id="planet-fact-panel" class="fact-panel" aria-live="polite"></aside>
+      </div>
     `;
 
-    const titleEl = panel.querySelector('#planet-fact-title');
-    if (titleEl) {
-      titleEl.textContent = name;
-    }
-    const listenLabel = panel.querySelector('#planet-listen-label');
-    if (listenLabel) {
-      listenLabel.textContent = t('common.listen');
+    const hintEl = host.querySelector('[data-explore-hint]');
+    if (hintEl) {
+      hintEl.textContent = t('explore.hint');
     }
 
-    const listEl = panel.querySelector('#planet-fact-list');
-    if (listEl) {
-      for (const fact of facts) {
-        const li = document.createElement('li');
-        li.className = 'fact-item';
-        const badge = document.createElement('span');
-        badge.className = 'fact-icon-badge';
-        badge.setAttribute('aria-hidden', 'true');
-        badge.innerHTML = FACT_ICONS[fact.icon] || FACT_ICONS.sparkle;
-        const textSpan = document.createElement('span');
-        textSpan.textContent = String(fact.text || '');
-        li.appendChild(badge);
-        li.appendChild(textSpan);
-        listEl.appendChild(li);
-      }
-    }
+    host.querySelectorAll('.planet-node').forEach((node) => {
+      const key = node.getAttribute('data-planet');
+      node.addEventListener('click', () => selectObject(key, true));
+      node.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          selectObject(key, true);
+        }
+      });
+    });
 
-    panel.querySelector('#btn-planet-listen')?.addEventListener('click', () => {
-      const idx = SOLAR_OBJECTS.findIndex((o) => o.key === selectedKey);
-      playPlanetTone(idx);
-      speakSelected();
+    host.querySelectorAll('.planet-chip').forEach((chip) => {
+      const key = chip.getAttribute('data-planet');
+      chip.addEventListener('click', () => selectObject(key, true));
     });
-  };
 
-  const selectObject = (key, announce) => {
-    const idx = SOLAR_OBJECTS.findIndex((o) => o.key === key);
-    if (idx === -1) {
-      return;
-    }
-    selectedKey = key;
-    container.querySelectorAll('.planet-node').forEach((node) => {
-      node.classList.toggle('selected', node.getAttribute('data-planet') === key);
-    });
-    container.querySelectorAll('.planet-chip').forEach((chip) => {
-      chip.classList.toggle('active', chip.getAttribute('data-planet') === key);
-    });
     renderFactPanel();
-    if (announce) {
-      playPlanetTone(idx);
-      speakSelected();
+  };
+
+  const renderShell = (announceSpaceWelcome) => {
+    cleanupSub();
+    stopSpeech();
+    container.innerHTML = `
+      <div class="subtab-bar">
+        <button type="button" class="subtab-btn ${activeSubtab === 'space' ? 'active' : ''}" data-explore-tab="space">${t('explore.tabs.space')}</button>
+        <button type="button" class="subtab-btn ${activeSubtab === 'vehicles' ? 'active' : ''}" data-explore-tab="vehicles">${t('explore.tabs.vehicles')}</button>
+      </div>
+      <div id="explore-subview"></div>
+    `;
+
+    container.querySelectorAll('.subtab-btn[data-explore-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextTab = btn.getAttribute('data-explore-tab');
+        if (!nextTab || nextTab === activeSubtab) {
+          return;
+        }
+        playPop();
+        activeSubtab = nextTab;
+        renderShell(nextTab === 'space');
+      });
+    });
+
+    const host = container.querySelector('#explore-subview');
+    if (!host) return;
+    if (activeSubtab === 'space') {
+      renderSpaceView(host);
+      if (announceSpaceWelcome) {
+        void speakKey('welcome.explore', `${t('explore.title')}. ${t('explore.hint')}`, getLang());
+      }
+    } else {
+      unmountSub = mountVehicles(host);
     }
   };
 
-  const orbitArcs = SOLAR_OBJECTS.filter((o) => o.orbitRx > 0)
-    .map(
-      (o) =>
-        `<circle cx="96" cy="210" r="${o.orbitRx}" fill="none" stroke="rgba(226,232,240,0.2)" stroke-width="1.6" stroke-dasharray="6 8" />`,
-    )
-    .join('');
-
-  const planetNodes = SOLAR_OBJECTS.map(
-    (o) => `
-      <g class="planet-node ${o.key === selectedKey ? 'selected' : ''}" data-planet="${o.key}" role="button" tabindex="0" aria-label="${t(`explore.objects.${o.key}.name`)}">
-        <circle cx="${o.x}" cy="${o.y}" r="${Math.max(30, o.r + 12)}" fill="transparent" />
-        ${renderBodyArt(o.key, o.x, o.y, o.r)}
-      </g>`,
-  ).join('');
-
-  const quickChips = SOLAR_OBJECTS.map(
-    (o) => `
-      <button type="button" class="planet-chip ${o.key === selectedKey ? 'active' : ''}" data-planet="${o.key}">
-        <span class="planet-swatch" style="background:${o.color};"></span>
-        <span>${t(`explore.objects.${o.key}.name`)}</span>
-      </button>`,
-  ).join('');
-
-  container.innerHTML = `
-    <div style="text-align:center; margin-bottom:14px;">
-      <p style="margin:0; color:#475569; font-weight:700; font-size:1.1rem;" data-explore-hint></p>
-    </div>
-    <div class="explore-layout">
-      <div class="space-stage">
-        <svg viewBox="0 0 860 420" class="solar-svg" role="img" aria-label="${t('explore.title')}">
-          <!-- Gentle twinkling background stars -->
-          <circle cx="48" cy="48" r="2.2" fill="#FFFFFF" opacity="0.8"/>
-          <circle cx="172" cy="70" r="1.8" fill="#FEF08A" opacity="0.85"/>
-          <circle cx="312" cy="42" r="2.5" fill="#E0F2FE" opacity="0.8"/>
-          <circle cx="488" cy="64" r="2" fill="#FFFFFF" opacity="0.7"/>
-          <circle cx="670" cy="44" r="2.4" fill="#FEF08A" opacity="0.8"/>
-          <circle cx="808" cy="68" r="2" fill="#FFFFFF" opacity="0.85"/>
-          <circle cx="236" cy="366" r="2.2" fill="#FFFFFF" opacity="0.7"/>
-          <circle cx="446" cy="356" r="1.9" fill="#FEF08A" opacity="0.8"/>
-          <circle cx="614" cy="362" r="2.4" fill="#E0F2FE" opacity="0.75"/>
-          <circle cx="782" cy="348" r="2.1" fill="#FFFFFF" opacity="0.8"/>
-          ${orbitArcs}
-          ${planetNodes}
-        </svg>
-        <div class="planet-quick-bar">${quickChips}</div>
-      </div>
-      <aside id="planet-fact-panel" class="fact-panel" aria-live="polite"></aside>
-    </div>
-  `;
-
-  const hintEl = container.querySelector('[data-explore-hint]');
-  if (hintEl) {
-    hintEl.textContent = t('explore.hint');
-  }
-
-  container.querySelectorAll('.planet-node').forEach((node) => {
-    const key = node.getAttribute('data-planet');
-    node.addEventListener('click', () => selectObject(key, true));
-    node.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        selectObject(key, true);
-      }
-    });
-  });
-
-  container.querySelectorAll('.planet-chip').forEach((chip) => {
-    const key = chip.getAttribute('data-planet');
-    chip.addEventListener('click', () => selectObject(key, true));
-  });
-
-  renderFactPanel();
-  if (options.announceWelcome !== false) {
-    void speakKey('welcome.explore', `${t('explore.title')}. ${t('explore.hint')}`, getLang());
-  }
+  renderShell(options.announceWelcome !== false);
 
   return () => {
+    cleanupSub();
     stopSpeech();
   };
 }

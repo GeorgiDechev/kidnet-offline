@@ -8,7 +8,7 @@
  * changes so the activate handler removes stale caches cleanly.
  */
 
-const CACHE_NAME = 'kidnet-offline-v3';
+const CACHE_NAME = 'kidnet-offline-v4';
 
 /** Exact list of local static assets required for a 100% offline boot. */
 const PRECACHE_ASSETS = [
@@ -24,14 +24,21 @@ const PRECACHE_ASSETS = [
   './js/core/sha256.js',
   './js/core/state.js',
   './js/core/caregiver.js',
+  './js/data/svg_library.js',
   './js/i18n/bg.json',
   './js/i18n/en.json',
   './js/i18n/bg.js',
   './js/i18n/en.js',
   './js/modules/explore.js',
+  './js/modules/vehicles.js',
   './js/modules/learn.js',
+  './js/modules/alphabet.js',
+  './js/modules/counting.js',
   './js/modules/play.js',
+  './js/modules/shadow_match.js',
+  './js/modules/sorting.js',
   './js/modules/create.js',
+  './js/modules/coloring.js',
 ];
 
 self.addEventListener('install', (event) => {

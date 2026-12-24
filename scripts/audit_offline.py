@@ -42,6 +42,11 @@ ALLOWED_XML_NS_URLS = {
     "http://www.w3.org/1999/xlink",
 }
 
+ALPHABET_LETTERS_PATH = "learn.alphabet.letters"
+ALPHABET_AUDIO_PREFIX = "learn.alphabet.letters."
+EXPECTED_ALPHABET_COUNTS: dict[str, int] = {"bg": 30, "en": 26}
+HASH_HEX_RE = re.compile(r"^[0-9a-f]{16}$")
+
 URL_BYTES_RE = re.compile(rb"https?://[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=%-]+")
 
 
@@ -96,7 +101,7 @@ def audit_zero_external_urls(repo_root: Path) -> list[str]:
 
         for match in URL_BYTES_RE.finditer(raw_bytes):
             url_str = match.group(0).decode("ascii", errors="replace").rstrip(".,;:")
-            if url_str in ALLOWED_XML_NS_URLS:
+            if url_str.rstrip("'\")") in ALLOWED_XML_NS_URLS:
                 continue
             errors.append(f"Forbidden external URL in {rel_label}: {url_str}")
 
@@ -172,6 +177,40 @@ def _compare_i18n_structures(bg_val: Any, en_val: Any, path: str, errors: list[s
             next_path = f"{path}.{key}" if path else key
             _compare_i18n_structures(bg_val[key], en_val[key], next_path, errors)
     elif isinstance(bg_val, list):
+        if path == ALPHABET_LETTERS_PATH:
+            if len(bg_val) != EXPECTED_ALPHABET_COUNTS["bg"]:
+                errors.append(
+                    f"BG alphabet length mismatch at '{path}': expected "
+                    f"{EXPECTED_ALPHABET_COUNTS['bg']}, got {len(bg_val)}"
+                )
+            if len(en_val) != EXPECTED_ALPHABET_COUNTS["en"]:
+                errors.append(
+                    f"EN alphabet length mismatch at '{path}': expected "
+                    f"{EXPECTED_ALPHABET_COUNTS['en']}, got {len(en_val)}"
+                )
+            if not bg_val or not isinstance(bg_val[0], dict):
+                errors.append(f"Invalid alphabet entry schema at '{path}' in bg.json")
+                return
+            expected_keys = set(bg_val[0].keys())
+            for lang_label, items in (("bg", bg_val), ("en", en_val)):
+                for idx, item in enumerate(items):
+                    if not isinstance(item, dict):
+                        errors.append(
+                            f"Alphabet entry must be object at '{path}[{idx}]' in {lang_label}.json"
+                        )
+                        continue
+                    item_keys = set(item.keys())
+                    if item_keys != expected_keys:
+                        errors.append(
+                            f"Alphabet schema mismatch at '{path}[{idx}]' in {lang_label}.json: "
+                            f"expected {sorted(expected_keys)}, got {sorted(item_keys)}"
+                        )
+                    for key, val in item.items():
+                        if not isinstance(val, str) or not val.strip():
+                            errors.append(
+                                f"Empty/non-string alphabet value at '{path}[{idx}].{key}' in {lang_label}.json"
+                            )
+            return
         if len(bg_val) != len(en_val):
             errors.append(
                 f"i18n list length mismatch at '{path}': bg={len(bg_val)}, en={len(en_val)}"
@@ -233,11 +272,40 @@ def audit_audio_manifest(repo_root: Path) -> list[str]:
 
     bg_keys = set(clips["bg"].keys())
     en_keys = set(clips["en"].keys())
-    if bg_keys != en_keys:
+    bg_non_alpha = {k for k in bg_keys if not k.startswith(ALPHABET_AUDIO_PREFIX)}
+    en_non_alpha = {k for k in en_keys if not k.startswith(ALPHABET_AUDIO_PREFIX)}
+    if bg_non_alpha != en_non_alpha:
         errors.append(
-            f"Audio manifest key parity mismatch: bg_only={sorted(bg_keys - en_keys)}, "
-            f"en_only={sorted(en_keys - bg_keys)}"
+            f"Audio manifest key parity mismatch: bg_only={sorted(bg_non_alpha - en_non_alpha)}, "
+            f"en_only={sorted(en_non_alpha - bg_non_alpha)}"
         )
+
+    for lang, expected_count in EXPECTED_ALPHABET_COUNTS.items():
+        actual_alpha = {k for k in clips[lang].keys() if k.startswith(ALPHABET_AUDIO_PREFIX)}
+        expected_alpha = {f"{ALPHABET_AUDIO_PREFIX}{i:02d}" for i in range(1, expected_count + 1)}
+        if actual_alpha != expected_alpha:
+            errors.append(
+                f"Audio manifest alphabet mismatch for '{lang}': expected {expected_count} "
+                f"clips, got {len(actual_alpha)}"
+            )
+
+    if "hashes" in manifest:
+        hashes = manifest["hashes"]
+        if not isinstance(hashes, dict):
+            errors.append("Audio manifest 'hashes' field must be an object.")
+        else:
+            for lang in ("bg", "en"):
+                lang_hashes = hashes.get(lang)
+                if not isinstance(lang_hashes, dict):
+                    errors.append(f"Audio manifest missing 'hashes.{lang}' object.")
+                    continue
+                if set(lang_hashes.keys()) != set(clips[lang].keys()):
+                    errors.append(f"Audio manifest hash keys do not match clip keys for '{lang}'.")
+                for logical_key, digest in sorted(lang_hashes.items()):
+                    if not isinstance(digest, str) or not HASH_HEX_RE.match(digest):
+                        errors.append(
+                            f"Invalid audio hash for '{lang}/{logical_key}': {digest!r}"
+                        )
 
     for lang in ("bg", "en"):
         for logical_key, rel_path in sorted(clips[lang].items()):

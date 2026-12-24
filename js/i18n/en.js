@@ -250,13 +250,301 @@ export default {
           }
         ]
       }
+    },
+    "tabs": {
+      "space": "Space Planetarium",
+      "vehicles": "Vehicles & Machines"
+    },
+    "vehicles": {
+      "hint": "Tap a vehicle to hear its sound and a fun fact!",
+      "items": {
+        "fire_truck": {
+          "name": "Fire Truck",
+          "fact": "Races with a tall ladder and water to help people."
+        },
+        "police_car": {
+          "name": "Police Car",
+          "fact": "Keeps the town safe and flashes blue lights when hurrying."
+        },
+        "excavator": {
+          "name": "Excavator",
+          "fact": "Uses its big scoop arm to dig sand and dirt."
+        },
+        "train": {
+          "name": "Train",
+          "fact": "Rides along tracks with a cheerful choo-choo whistle!"
+        },
+        "airplane": {
+          "name": "Airplane",
+          "fact": "Stretches big wings to fly high above the clouds."
+        },
+        "boat": {
+          "name": "Boat",
+          "fact": "Floats across water carrying friends and cargo far away."
+        },
+        "rocket": {
+          "name": "Rocket",
+          "fact": "Blasts straight up into space to visit stars and planets!"
+        },
+        "bicycle": {
+          "name": "Bicycle",
+          "fact": "Pedal with your feet and ring the bright little bell."
+        }
+      }
     }
   },
   "learn": {
+    "subtabs": {
+      "discovery": "Discovery Cards",
+      "alphabet": "ABC",
+      "counting": "Counting 1–10"
+    },
     "tabs": {
       "dinosaurs": "Dinosaurs",
       "oceans": "Oceans",
       "nature": "Nature"
+    },
+    "alphabet": {
+      "modeExplore": "Explore Letters",
+      "modeQuiz": "Find the Letter!",
+      "quizPrompt": "Find the letter!",
+      "hint": "Tap a letter to hear how it sounds!",
+      "starsLabel": "Stars: {count}",
+      "letters": [
+        {
+          "id": "01",
+          "letter": "A",
+          "word": "Apple",
+          "icon": "apple",
+          "audioKey": "learn.alphabet.letters.01",
+          "spoken": "A — Apple."
+        },
+        {
+          "id": "02",
+          "letter": "B",
+          "word": "Bear",
+          "icon": "bear",
+          "audioKey": "learn.alphabet.letters.02",
+          "spoken": "B — Bear."
+        },
+        {
+          "id": "03",
+          "letter": "C",
+          "word": "Cat",
+          "icon": "cat",
+          "audioKey": "learn.alphabet.letters.03",
+          "spoken": "C — Cat."
+        },
+        {
+          "id": "04",
+          "letter": "D",
+          "word": "Dog",
+          "icon": "dog",
+          "audioKey": "learn.alphabet.letters.04",
+          "spoken": "D — Dog."
+        },
+        {
+          "id": "05",
+          "letter": "E",
+          "word": "Elephant",
+          "icon": "elephant",
+          "audioKey": "learn.alphabet.letters.05",
+          "spoken": "E — Elephant."
+        },
+        {
+          "id": "06",
+          "letter": "F",
+          "word": "Fish",
+          "icon": "fish",
+          "audioKey": "learn.alphabet.letters.06",
+          "spoken": "F — Fish."
+        },
+        {
+          "id": "07",
+          "letter": "G",
+          "word": "Giraffe",
+          "icon": "giraffe",
+          "audioKey": "learn.alphabet.letters.07",
+          "spoken": "G — Giraffe."
+        },
+        {
+          "id": "08",
+          "letter": "H",
+          "word": "House",
+          "icon": "house",
+          "audioKey": "learn.alphabet.letters.08",
+          "spoken": "H — House."
+        },
+        {
+          "id": "09",
+          "letter": "I",
+          "word": "Igloo",
+          "icon": "igloo",
+          "audioKey": "learn.alphabet.letters.09",
+          "spoken": "I — Igloo."
+        },
+        {
+          "id": "10",
+          "letter": "J",
+          "word": "Jellyfish",
+          "icon": "jellyfish",
+          "audioKey": "learn.alphabet.letters.10",
+          "spoken": "J — Jellyfish."
+        },
+        {
+          "id": "11",
+          "letter": "K",
+          "word": "Kite",
+          "icon": "kite",
+          "audioKey": "learn.alphabet.letters.11",
+          "spoken": "K — Kite."
+        },
+        {
+          "id": "12",
+          "letter": "L",
+          "word": "Lion",
+          "icon": "lion",
+          "audioKey": "learn.alphabet.letters.12",
+          "spoken": "L — Lion."
+        },
+        {
+          "id": "13",
+          "letter": "M",
+          "word": "Moon",
+          "icon": "moon",
+          "audioKey": "learn.alphabet.letters.13",
+          "spoken": "M — Moon."
+        },
+        {
+          "id": "14",
+          "letter": "N",
+          "word": "Nest",
+          "icon": "nest",
+          "audioKey": "learn.alphabet.letters.14",
+          "spoken": "N — Nest."
+        },
+        {
+          "id": "15",
+          "letter": "O",
+          "word": "Owl",
+          "icon": "owl",
+          "audioKey": "learn.alphabet.letters.15",
+          "spoken": "O — Owl."
+        },
+        {
+          "id": "16",
+          "letter": "P",
+          "word": "Pineapple",
+          "icon": "pineapple",
+          "audioKey": "learn.alphabet.letters.16",
+          "spoken": "P — Pineapple."
+        },
+        {
+          "id": "17",
+          "letter": "Q",
+          "word": "Queen",
+          "icon": "queen",
+          "audioKey": "learn.alphabet.letters.17",
+          "spoken": "Q — Queen."
+        },
+        {
+          "id": "18",
+          "letter": "R",
+          "word": "Rocket",
+          "icon": "rocket",
+          "audioKey": "learn.alphabet.letters.18",
+          "spoken": "R — Rocket."
+        },
+        {
+          "id": "19",
+          "letter": "S",
+          "word": "Sun",
+          "icon": "sun",
+          "audioKey": "learn.alphabet.letters.19",
+          "spoken": "S — Sun."
+        },
+        {
+          "id": "20",
+          "letter": "T",
+          "word": "Train",
+          "icon": "train",
+          "audioKey": "learn.alphabet.letters.20",
+          "spoken": "T — Train."
+        },
+        {
+          "id": "21",
+          "letter": "U",
+          "word": "Umbrella",
+          "icon": "umbrella",
+          "audioKey": "learn.alphabet.letters.21",
+          "spoken": "U — Umbrella."
+        },
+        {
+          "id": "22",
+          "letter": "V",
+          "word": "Violin",
+          "icon": "violin",
+          "audioKey": "learn.alphabet.letters.22",
+          "spoken": "V — Violin."
+        },
+        {
+          "id": "23",
+          "letter": "W",
+          "word": "Whale",
+          "icon": "whale",
+          "audioKey": "learn.alphabet.letters.23",
+          "spoken": "W — Whale."
+        },
+        {
+          "id": "24",
+          "letter": "X",
+          "word": "Xylophone",
+          "icon": "xylophone",
+          "audioKey": "learn.alphabet.letters.24",
+          "spoken": "X — Xylophone."
+        },
+        {
+          "id": "25",
+          "letter": "Y",
+          "word": "Yarn",
+          "icon": "yarn",
+          "audioKey": "learn.alphabet.letters.25",
+          "spoken": "Y — Yarn."
+        },
+        {
+          "id": "26",
+          "letter": "Z",
+          "word": "Zebra",
+          "icon": "zebra",
+          "audioKey": "learn.alphabet.letters.26",
+          "spoken": "Z — Zebra."
+        }
+      ]
+    },
+    "counting": {
+      "modeExplore": "Count 1–10",
+      "modeQuiz": "Count & Tap!",
+      "quizPrompt": "Count and tap!",
+      "hint": "Tap a number to count together!",
+      "starsLabel": "Stars: {count}",
+      "themes": {
+        "stars": "Stars",
+        "apples": "Apples",
+        "rockets": "Rockets",
+        "dinosaurs": "Dinosaurs"
+      },
+      "numbers": {
+        "1": "One",
+        "2": "Two",
+        "3": "Three",
+        "4": "Four",
+        "5": "Five",
+        "6": "Six",
+        "7": "Seven",
+        "8": "Eight",
+        "9": "Nine",
+        "10": "Ten"
+      }
     },
     "startQuiz": "Mini Quiz (3 Questions)",
     "quizLabel": "Question {current} of {total}",
@@ -417,7 +705,39 @@ export default {
   "play": {
     "tabs": {
       "memory": "Memory Match",
-      "odd": "Odd One Out"
+      "odd": "Odd One Out",
+      "shadow": "Shadow Match",
+      "sorting": "Shape & Color Sort"
+    },
+    "shadow": {
+      "prompt": "Find the shadow!",
+      "roundLabel": "Round {current}",
+      "starsLabel": "Stars: {score}",
+      "correct": "Yay! You matched the shadow!",
+      "tryAgain": "Try another picture!",
+      "nextRound": "Next Shadow"
+    },
+    "sorting": {
+      "modeColor": "By Color",
+      "modeShape": "By Shape",
+      "promptColor": "Sort by color!",
+      "promptShape": "Sort by shape!",
+      "hint": "Tap or drag to the matching basket!",
+      "starsLabel": "Stars: {score}",
+      "correct": "Awesome! Right basket!",
+      "tryAgain": "Hmm, try another basket!",
+      "colors": {
+        "red": "Red",
+        "blue": "Blue",
+        "yellow": "Yellow",
+        "green": "Green"
+      },
+      "shapes": {
+        "circle": "Circle",
+        "square": "Square",
+        "triangle": "Triangle",
+        "star": "Star"
+      }
     },
     "tierEasy": "Easy (2×3)",
     "tierMedium": "Medium (3×4)",
@@ -435,7 +755,20 @@ export default {
   "create": {
     "tabs": {
       "sketch": "Sketchpad",
-      "xylophone": "Xylophone"
+      "xylophone": "Xylophone",
+      "coloring": "Coloring Book"
+    },
+    "coloring": {
+      "prompt": "Pick a color and tap to fill!",
+      "reset": "Reset Picture",
+      "templates": {
+        "dino": "Friendly Dinosaur",
+        "rocket": "Space Rocket",
+        "whale": "Happy Whale",
+        "firetruck": "Fire Truck",
+        "butterfly": "Butterfly",
+        "castle": "Castle"
+      }
     },
     "brushSize": "Brush",
     "sizeS": "Small",

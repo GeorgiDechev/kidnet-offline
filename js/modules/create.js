@@ -22,6 +22,7 @@ import {
   stopSpeech,
 } from '../core/audio.js';
 import { saveDrawing, listDrawings, deleteDrawing } from '../core/state.js';
+import { mountColoring } from './coloring.js';
 
 const CANVAS_W = 1200;
 const CANVAS_H = 750;
@@ -157,11 +158,19 @@ function drawStamp(ctx, stampId, x, y, color, scale) {
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountCreate(container, options = {}) {
-  let activeTab = 'sketch'; // 'sketch' | 'xylophone'
+  let activeTab = 'sketch'; // 'sketch' | 'xylophone' | 'coloring'
+  let unmountSub = null;
   let brushColor = PALETTE[5];
   let brushSizePx = BRUSH_SIZES[1].px;
   let toolMode = 'brush'; // 'brush' | 'eraser' | 'stamp'
   let activeStamp = 'star';
+
+  const cleanupSub = () => {
+    if (unmountSub) {
+      unmountSub();
+      unmountSub = null;
+    }
+  };
 
   // Keep drawing state off-screen so switching to Xylophone and back preserves art.
   const bufferCanvas = document.createElement('canvas');
@@ -583,20 +592,34 @@ export function mountCreate(container, options = {}) {
 
   const render = () => {
     detachKeyListener();
+    cleanupSub();
     const tabsHtml = `
       <button type="button" class="subtab-btn ${activeTab === 'sketch' ? 'active' : ''}" data-tab="sketch">${t('create.tabs.sketch')}</button>
       <button type="button" class="subtab-btn ${activeTab === 'xylophone' ? 'active' : ''}" data-tab="xylophone">${t('create.tabs.xylophone')}</button>
+      <button type="button" class="subtab-btn ${activeTab === 'coloring' ? 'active' : ''}" data-tab="coloring">${t('create.tabs.coloring')}</button>
     `;
+
+    const inlineHtml =
+      activeTab === 'sketch'
+        ? renderSketch()
+        : activeTab === 'xylophone'
+          ? renderXylophone()
+          : '';
 
     container.innerHTML = `
       <div class="subtab-bar">${tabsHtml}</div>
-      <div class="module-panel">${activeTab === 'sketch' ? renderSketch() : renderXylophone()}</div>
+      <div class="module-panel" id="create-subview">${inlineHtml}</div>
     `;
 
     container.querySelectorAll('.subtab-btn[data-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        const nextTab = btn.getAttribute('data-tab');
+        if (!nextTab || nextTab === activeTab) {
+          return;
+        }
         playPop();
-        activeTab = btn.getAttribute('data-tab');
+        activeTab = nextTab;
+        stopSpeech();
         render();
         if (activeTab === 'xylophone') {
           void speakKey('create.xyloHint', t('create.xyloHint'), getLang());
@@ -606,8 +629,11 @@ export function mountCreate(container, options = {}) {
 
     if (activeTab === 'sketch') {
       wireSketch();
-    } else {
+    } else if (activeTab === 'xylophone') {
       wireXylophone();
+    } else {
+      const host = container.querySelector('#create-subview');
+      if (host) unmountSub = mountColoring(host);
     }
   };
 
@@ -622,6 +648,7 @@ export function mountCreate(container, options = {}) {
 
   return () => {
     detachKeyListener();
+    cleanupSub();
     stopSpeech();
   };
 }
