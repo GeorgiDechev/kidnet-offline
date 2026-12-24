@@ -263,6 +263,161 @@ export function playMazeThemeSound(themeId) {
   }
 }
 
+/**
+ * Play a gentle cosmic Web Audio sound effect tailored to each Deep Space object.
+ * @param {string} objectId
+ */
+export function playDeepSpaceSound(objectId) {
+  switch (objectId) {
+    case 'moon':
+      // Calm silvery lullaby chime
+      playTone({ freq: 587.33, duration: 0.36, type: 'sine', gain: 0.11, delay: 0 });
+      playTone({ freq: 880, duration: 0.42, type: 'triangle', gain: 0.07, delay: 0.1 });
+      return;
+    case 'pluto':
+      // Delicate icy crystal bell
+      playTone({ freq: 1046.5, duration: 0.28, type: 'sine', gain: 0.09, delay: 0 });
+      playTone({ freq: 1318.51, duration: 0.34, type: 'sine', gain: 0.07, delay: 0.12 });
+      return;
+    case 'comet':
+      // Shimmering whoosh sweep
+      playTone({ freq: 920, endFreq: 340, duration: 0.42, type: 'sine', gain: 0.11, delay: 0 });
+      playTone({ freq: 1240, endFreq: 680, duration: 0.28, type: 'triangle', gain: 0.06, delay: 0.06 });
+      return;
+    case 'asteroid':
+      // Soft tumbling rock thump
+      playTone({ freq: 190, endFreq: 115, duration: 0.22, type: 'triangle', gain: 0.12, delay: 0 });
+      playTone({ freq: 240, endFreq: 150, duration: 0.18, type: 'sine', gain: 0.08, delay: 0.14 });
+      return;
+    case 'black_hole':
+      // Mysterious gentle downward swirl
+      playTone({ freq: 340, endFreq: 110, duration: 0.52, type: 'sine', gain: 0.11, delay: 0 });
+      playTone({ freq: 220, endFreq: 95, duration: 0.48, type: 'triangle', gain: 0.07, delay: 0.08 });
+      return;
+    case 'milky_way':
+      // Starry dreamy arpeggio chord
+      playTone({ freq: 392.0, duration: 0.42, type: 'sine', gain: 0.09, delay: 0 });
+      playTone({ freq: 493.88, duration: 0.42, type: 'sine', gain: 0.08, delay: 0.09 });
+      playTone({ freq: 587.33, duration: 0.45, type: 'triangle', gain: 0.07, delay: 0.18 });
+      playTone({ freq: 783.99, duration: 0.48, type: 'sine', gain: 0.07, delay: 0.27 });
+      return;
+    case 'nebula':
+      // Warm colorful cosmic pad shimmer
+      playTone({ freq: 440, endFreq: 523.25, duration: 0.46, type: 'sine', gain: 0.09, delay: 0 });
+      playTone({ freq: 659.25, endFreq: 783.99, duration: 0.46, type: 'triangle', gain: 0.06, delay: 0.08 });
+      return;
+    case 'supernova':
+      // Bright sparkling star burst
+      playTone({ freq: 523.25, endFreq: 1174.66, duration: 0.26, type: 'triangle', gain: 0.12, delay: 0 });
+      playTone({ freq: 1046.5, duration: 0.34, type: 'sine', gain: 0.1, delay: 0.14 });
+      playTone({ freq: 1318.51, duration: 0.36, type: 'sine', gain: 0.08, delay: 0.24 });
+      return;
+    case 'mars_rover':
+      // Playful friendly robot beeps
+      playTone({ freq: 660, duration: 0.1, type: 'triangle', gain: 0.11, delay: 0 });
+      playTone({ freq: 880, duration: 0.1, type: 'triangle', gain: 0.11, delay: 0.12 });
+      playTone({ freq: 740, duration: 0.14, type: 'sine', gain: 0.1, delay: 0.24 });
+      return;
+    case 'space_station':
+      // Calm orbital radio ping
+      playTone({ freq: 783.99, duration: 0.14, type: 'sine', gain: 0.1, delay: 0 });
+      playTone({ freq: 1046.5, duration: 0.22, type: 'sine', gain: 0.09, delay: 0.18 });
+      return;
+    default:
+      playPlanetTone(4);
+  }
+}
+
+/**
+ * Play a crisp friendly countdown tone for the Space 2.0 rocket launch (`3`, `2`, `1`).
+ * @param {number} step
+ */
+export function playRocketCountdownBeep(step) {
+  const freq = step === 1 ? 880 : step === 2 ? 659.25 : 523.25;
+  playTone({ freq, duration: 0.18, type: 'triangle', gain: 0.13, delay: 0 });
+}
+
+/**
+ * Play a warm rocket thruster rumble + rising launch sweep for Space 2.0 blast-off.
+ */
+export function playRocketLaunchSound() {
+  // Low engine rumble
+  playTone({ freq: 95, endFreq: 160, duration: 0.75, type: 'sawtooth', gain: 0.055, delay: 0 });
+  playTone({ freq: 130, endFreq: 420, duration: 0.85, type: 'triangle', gain: 0.09, delay: 0.08 });
+  // Rising whoosh into orbit
+  playTone({ freq: 280, endFreq: 960, duration: 0.72, type: 'sine', gain: 0.1, delay: 0.38 });
+  playTone({ freq: 1046.5, duration: 0.3, type: 'sine', gain: 0.08, delay: 0.92 });
+}
+
+/**
+ * Play a gentle cosmic touchdown chime when the rocket arrives at its destination.
+ */
+export function playRocketLandingChime() {
+  playTone({ freq: 523.25, duration: 0.2, type: 'sine', gain: 0.11, delay: 0 });
+  playTone({ freq: 659.25, duration: 0.22, type: 'triangle', gain: 0.11, delay: 0.11 });
+  playTone({ freq: 1046.5, duration: 0.36, type: 'sine', gain: 0.12, delay: 0.22 });
+}
+
+/**
+ * Play a gentle playful Web Audio cue for each Animal Kingdom group and animal.
+ * @param {string} groupId
+ * @param {string} animalId
+ */
+export function playAnimalCue(groupId, animalId) {
+  if (animalId === 'dolphin' || groupId === 'marine') {
+    if (animalId === 'whale') {
+      // Gentle deep singing whale glide
+      playTone({ freq: 240, endFreq: 175, duration: 0.44, type: 'sine', gain: 0.12, delay: 0 });
+      playTone({ freq: 185, endFreq: 260, duration: 0.36, type: 'sine', gain: 0.09, delay: 0.22 });
+      return;
+    }
+    // Playful watery splash & bubbles
+    playTone({ freq: 380, endFreq: 760, duration: 0.16, type: 'sine', gain: 0.1, delay: 0 });
+    playTone({ freq: 520, endFreq: 940, duration: 0.15, type: 'sine', gain: 0.09, delay: 0.12 });
+    return;
+  }
+  if (groupId === 'insects') {
+    // Light playful buzz / flutter
+    playTone({ freq: 420, endFreq: 490, duration: 0.11, type: 'sawtooth', gain: 0.045, delay: 0 });
+    playTone({ freq: 490, endFreq: 430, duration: 0.12, type: 'sawtooth', gain: 0.045, delay: 0.1 });
+    playTone({ freq: 540, endFreq: 680, duration: 0.1, type: 'triangle', gain: 0.07, delay: 0.2 });
+    return;
+  }
+  if (groupId === 'birds') {
+    if (animalId === 'owl') {
+      // Soft two-note owl "hoo-hoo"
+      playTone({ freq: 440, endFreq: 392, duration: 0.22, type: 'sine', gain: 0.11, delay: 0 });
+      playTone({ freq: 392, endFreq: 349, duration: 0.26, type: 'sine', gain: 0.1, delay: 0.22 });
+      return;
+    }
+    // Cheerful bird chirp
+    playTone({ freq: 780, endFreq: 1180, duration: 0.12, type: 'triangle', gain: 0.1, delay: 0 });
+    playTone({ freq: 920, endFreq: 1320, duration: 0.13, type: 'triangle', gain: 0.09, delay: 0.12 });
+    return;
+  }
+  if (groupId === 'reptiles_amphibians') {
+    if (animalId === 'frog') {
+      // Playful ribbit-pop bounce
+      playTone({ freq: 240, endFreq: 520, duration: 0.14, type: 'triangle', gain: 0.12, delay: 0 });
+      playTone({ freq: 280, endFreq: 580, duration: 0.14, type: 'triangle', gain: 0.11, delay: 0.16 });
+      return;
+    }
+    // Gentle snappy low click-rustle
+    playTone({ freq: 210, endFreq: 145, duration: 0.18, type: 'triangle', gain: 0.11, delay: 0 });
+    playTone({ freq: 290, endFreq: 210, duration: 0.16, type: 'sine', gain: 0.09, delay: 0.14 });
+    return;
+  }
+  // Mammals: warm friendly bass/roar for big mammals, bouncy chime for giraffe
+  if (animalId === 'giraffe') {
+    playTone({ freq: 440, endFreq: 587.33, duration: 0.16, type: 'triangle', gain: 0.11, delay: 0 });
+    playTone({ freq: 587.33, endFreq: 659.25, duration: 0.18, type: 'sine', gain: 0.1, delay: 0.14 });
+    return;
+  }
+  const basePitch = animalId === 'elephant' ? 165 : animalId === 'bear' ? 150 : 185;
+  playTone({ freq: basePitch, endFreq: basePitch * 0.72, duration: 0.3, type: 'sawtooth', gain: 0.065, delay: 0 });
+  playTone({ freq: basePitch * 1.25, endFreq: basePitch * 0.85, duration: 0.24, type: 'triangle', gain: 0.08, delay: 0.08 });
+}
+
 /** Gentle warm chime used as final audio feedback fallback when narration is unavailable. */
 function playNarrationFallbackChime() {
   playTone({ freq: 587.33, duration: 0.16, type: 'sine', gain: 0.08, delay: 0 });

@@ -18,6 +18,7 @@ import {
   stopSpeech,
 } from '../core/audio.js';
 import { mountAlphabet } from './alphabet.js';
+import { mountAnimalKingdom } from './animal_kingdom.js';
 import { mountCounting } from './counting.js';
 import { mountNumberMatch } from './number_match.js';
 import { mountSizeOrder } from './size_order.js';
@@ -154,7 +155,7 @@ function renderStar(filled) {
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountLearn(container, options = {}) {
-  let activeSubtab = 'discovery'; // 'discovery' | 'alphabet' | 'counting' | 'numberMatch' | 'sizeOrder'
+  let activeSubtab = 'discovery'; // 'discovery' | 'animalKingdom' | 'alphabet' | 'counting' | 'numberMatch' | 'sizeOrder'
   let unmountSub = null;
   let activeCategory = 'dinosaurs';
   let selectedItemKey = CATEGORIES.dinosaurs[0];
@@ -401,6 +402,7 @@ export function mountLearn(container, options = {}) {
     container.innerHTML = `
       <div class="subtab-bar">
         <button type="button" class="subtab-btn ${activeSubtab === 'discovery' ? 'active' : ''}" data-learn-tab="discovery">${t('learn.subtabs.discovery')}</button>
+        <button type="button" class="subtab-btn ${activeSubtab === 'animalKingdom' ? 'active' : ''}" data-learn-tab="animalKingdom">${t('learn.subtabs.animalKingdom')}</button>
         <button type="button" class="subtab-btn ${activeSubtab === 'alphabet' ? 'active' : ''}" data-learn-tab="alphabet">${t('learn.subtabs.alphabet')}</button>
         <button type="button" class="subtab-btn ${activeSubtab === 'counting' ? 'active' : ''}" data-learn-tab="counting">${t('learn.subtabs.counting')}</button>
         <button type="button" class="subtab-btn ${activeSubtab === 'numberMatch' ? 'active' : ''}" data-learn-tab="numberMatch">${t('learn.subtabs.numberMatch')}</button>
@@ -425,6 +427,8 @@ export function mountLearn(container, options = {}) {
     if (!host) return;
     if (activeSubtab === 'discovery') {
       renderDiscovery(host);
+    } else if (activeSubtab === 'animalKingdom') {
+      unmountSub = mountAnimalKingdom(host);
     } else if (activeSubtab === 'alphabet') {
       unmountSub = mountAlphabet(host);
     } else if (activeSubtab === 'counting') {

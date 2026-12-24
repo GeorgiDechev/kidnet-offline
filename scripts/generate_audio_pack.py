@@ -247,6 +247,42 @@ def extract_spoken_strings(i18n_data: dict[str, Any], lang: str) -> dict[str, st
             raise ValueError(f"Expected non-empty string at '{lang}.learn.sizeOrder.wins[{idx}]'")
         clips[f"learn.sizeOrder.wins.{idx}"] = phrase.strip()
 
+    # 14. PR 6 — Space 2.0 (Deep Space 10 objects, Rocket Launch, Space Quiz) & Animal Kingdom (21 animals + quiz prompts)
+    rocket = _require_dict(explore, "rocket", f"{lang}.explore")
+    clips["explore.rocket.launch"] = _require_str(rocket, "launch", f"{lang}.explore.rocket")
+
+    deep_space = _require_dict(explore, "deepSpace", f"{lang}.explore")
+    clips["explore.deepSpace.prompt"] = _require_str(
+        deep_space, "prompt", f"{lang}.explore.deepSpace"
+    )
+    ds_items = _require_dict(deep_space, "items", f"{lang}.explore.deepSpace")
+    for ds_key in sorted(ds_items.keys()):
+        ds_obj = _require_dict(ds_items, ds_key, f"{lang}.explore.deepSpace.items")
+        clips[f"explore.deepSpace.items.{ds_key}"] = _require_str(
+            ds_obj, "spoken", f"{lang}.explore.deepSpace.items.{ds_key}"
+        )
+
+    space_quiz = _require_dict(explore, "spaceQuiz", f"{lang}.explore")
+    sq_questions = _require_dict(space_quiz, "questions", f"{lang}.explore.spaceQuiz")
+    for sq_key in sorted(sq_questions.keys()):
+        clips[f"explore.spaceQuiz.questions.{sq_key}"] = _require_str(
+            sq_questions, sq_key, f"{lang}.explore.spaceQuiz.questions"
+        )
+
+    animal_kingdom = _require_dict(learn, "animalKingdom", f"{lang}.learn")
+    clips["learn.animalKingdom.quizGroupPrompt"] = _require_str(
+        animal_kingdom, "quizGroupPrompt", f"{lang}.learn.animalKingdom"
+    )
+    clips["learn.animalKingdom.quizHabitatPrompt"] = _require_str(
+        animal_kingdom, "quizHabitatPrompt", f"{lang}.learn.animalKingdom"
+    )
+    ak_animals = _require_dict(animal_kingdom, "animals", f"{lang}.learn.animalKingdom")
+    for ak_key in sorted(ak_animals.keys()):
+        ak_obj = _require_dict(ak_animals, ak_key, f"{lang}.learn.animalKingdom.animals")
+        clips[f"learn.animalKingdom.animals.{ak_key}"] = _require_str(
+            ak_obj, "spoken", f"{lang}.learn.animalKingdom.animals.{ak_key}"
+        )
+
     return dict(sorted(clips.items()))
 
 
