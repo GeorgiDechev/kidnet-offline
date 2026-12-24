@@ -11,7 +11,8 @@
   <title>Offline KidNet</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
-  <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./assets/icons/icon-192.png" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
@@ -310,6 +311,31 @@
             <input id="toggle-mod-create" type="checkbox" class="toggle-input" data-module="create" />
             <span class="toggle-track" aria-hidden="true"></span>
           </label>
+        </section>
+
+        <!-- Offline Readiness Status card (100% Airplane-Mode Precache) -->
+        <section class="dash-section dash-section-wide offline-status-section" aria-live="polite">
+          <div class="offline-status-header">
+            <h3 class="dash-section-title" data-i18n="caregiver.offlineTitle">Офлайн готовност (Самолетен режим)</h3>
+            <span id="offline-status-badge" class="offline-badge offline-badge-pending">0 / 192</span>
+          </div>
+          <p id="offline-status-text" class="offline-status-text" data-i18n="caregiver.offlineChecking">
+            Проверка на офлайн кеша...
+          </p>
+          <div class="offline-progress-track" aria-hidden="true">
+            <div id="offline-progress-bar" class="offline-progress-bar" style="width: 0%"></div>
+          </div>
+          <div class="offline-status-footer">
+            <span id="offline-status-meta" class="offline-status-meta"></span>
+            <button
+              id="btn-sync-offline"
+              type="button"
+              class="pill-btn accent-btn"
+              data-i18n="caregiver.offlineSyncBtn"
+            >
+              Синхронизирай офлайн кеша
+            </button>
+          </div>
         </section>
 
         <!-- Change PIN form -->

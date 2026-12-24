@@ -91,7 +91,17 @@ export default {
     "pinInvalid": "PIN must be exactly 4 digits.",
     "pinMismatch": "The two PIN entries do not match.",
     "pinSaved": "Your new PIN has been saved!",
-    "pinSaveError": "Could not save the new PIN."
+    "pinSaveError": "Could not save the new PIN.",
+    "offlineTitle": "Offline Readiness (Airplane Mode)",
+    "offlineChecking": "Checking offline cache...",
+    "offlineReady": "Offline Ready: {cachedAudio} / {totalAudio} audio clips — Ready for Airplane Mode",
+    "offlineSyncing": "Downloading offline pack: {cachedAudio} / {totalAudio} audio clips...",
+    "offlinePartial": "Offline cache: {cachedAudio} / {totalAudio} audio clips ({cachedCore} / {totalCore} app files)",
+    "offlineUnavailable": "Offline caching requires HTTPS (GitHub Pages) or localhost.",
+    "offlineError": "Some files are not cached yet. Connect to the internet and try again.",
+    "offlineSyncBtn": "Verify & Preload Offline Pack",
+    "offlineSyncingBtn": "Syncing...",
+    "offlineMeta": "App files: {cachedCore}/{totalCore} • Version: {version}"
   },
   "explore": {
     "title": "Space Planetarium",

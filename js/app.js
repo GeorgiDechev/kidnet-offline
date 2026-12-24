@@ -19,6 +19,8 @@ import {
   initCaregiver,
   isCaregiverUiOpen,
   renderDashboard,
+  refreshOfflineStatus,
+  triggerOfflinePrecache,
   syncBodyModalClass,
   formatSeconds,
 } from './core/caregiver.js';
@@ -210,6 +212,11 @@ async function registerServiceWorker() {
   }
   try {
     await navigator.serviceWorker.register('./sw.js', { scope: './' });
+    await navigator.serviceWorker.ready;
+    const status = await refreshOfflineStatus();
+    if (status && !status.ready && !status.inProgress) {
+      void triggerOfflinePrecache();
+    }
   } catch (error) {
     console.error('[KidNet App] Service Worker registration failed:', error);
   }

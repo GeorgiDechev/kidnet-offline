@@ -32,6 +32,186 @@ const RING_CIRCUMFERENCE = 169.65;
 let pinBuffer = '';
 let isVerifyingPin = false;
 let lockoutIntervalId = null;
+let latestOfflineStatus = null;
+let offlineSyncRequested = false;
+
+const SW_MESSAGE_TIMEOUT_MS = 120000;
+
+/**
+ * Send a command message (`KIDNET_GET_OFFLINE_STATUS` or `KIDNET_PRECACHE_ALL`)
+ * to the active Service Worker and await its structured readiness snapshot.
+ * Returns `null` when the Service Worker is unavailable (e.g. non-HTTPS LAN HTTP).
+ * @param {'KIDNET_GET_OFFLINE_STATUS' | 'KIDNET_PRECACHE_ALL'} messageType
+ * @returns {Promise<object | null>}
+ */
+async function sendServiceWorkerCommand(messageType) {
+  if (
+    typeof navigator === 'undefined' ||
+    !('serviceWorker' in navigator) ||
+    !window.isSecureContext
+  ) {
+    return null;
+  }
+
+  let worker = navigator.serviceWorker.controller;
+  if (!worker) {
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      worker = registration && (registration.active || registration.waiting || registration.installing);
+    } catch (error) {
+      console.warn('[KidNet Caregiver] Service Worker ready wait failed:', error);
+      return null;
+    }
+  }
+  if (!worker) {
+    return null;
+  }
+
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    const timerId = window.setTimeout(() => {
+      console.warn(`[KidNet Caregiver] Timed out waiting for SW response to ${messageType}.`);
+      resolve(null);
+    }, SW_MESSAGE_TIMEOUT_MS);
+
+    channel.port1.onmessage = (event) => {
+      window.clearTimeout(timerId);
+      resolve(event.data || null);
+    };
+
+    try {
+      worker.postMessage({ type: messageType }, [channel.port2]);
+    } catch (error) {
+      window.clearTimeout(timerId);
+      console.error(`[KidNet Caregiver] Failed to post ${messageType} to Service Worker:`, error);
+      resolve(null);
+    }
+  });
+}
+
+/**
+ * Render the Offline Readiness Status card inside the Caregiver Dashboard.
+ * Safe to invoke whenever live SW progress arrives or the UI language changes.
+ */
+export function renderOfflineReadiness() {
+  const badgeEl = document.getElementById('offline-status-badge');
+  const textEl = document.getElementById('offline-status-text');
+  const barEl = document.getElementById('offline-progress-bar');
+  const metaEl = document.getElementById('offline-status-meta');
+  const syncBtn = document.getElementById('btn-sync-offline');
+  if (!badgeEl || !textEl || !barEl || !metaEl || !syncBtn) {
+    return;
+  }
+
+  const swSupported =
+    typeof navigator !== 'undefined' && 'serviceWorker' in navigator && window.isSecureContext;
+
+  if (!swSupported) {
+    badgeEl.className = 'offline-badge offline-badge-pending';
+    badgeEl.textContent = 'HTTP';
+    textEl.textContent = t('caregiver.offlineUnavailable');
+    barEl.style.width = '0%';
+    metaEl.textContent = '';
+    syncBtn.disabled = true;
+    syncBtn.textContent = t('caregiver.offlineSyncBtn');
+    return;
+  }
+
+  const status = latestOfflineStatus;
+  if (!status) {
+    badgeEl.className = 'offline-badge offline-badge-pending';
+    badgeEl.textContent = '...';
+    textEl.textContent = t('caregiver.offlineChecking');
+    barEl.style.width = '0%';
+    metaEl.textContent = '';
+    syncBtn.disabled = offlineSyncRequested;
+    syncBtn.textContent = offlineSyncRequested
+      ? t('caregiver.offlineSyncingBtn')
+      : t('caregiver.offlineSyncBtn');
+    return;
+  }
+
+  const cachedAudio = Number(status.cachedAudio) || 0;
+  const totalAudio = Number(status.totalAudio) || 0;
+  const cachedCore = Number(status.cachedCore) || 0;
+  const totalCore = Number(status.totalCore) || 0;
+  const isBusy = Boolean(status.inProgress || offlineSyncRequested);
+
+  const totalItems = totalCore + totalAudio;
+  const cachedItems = cachedCore + cachedAudio;
+  const pct = totalItems > 0 ? Math.min(100, Math.round((cachedItems / totalItems) * 100)) : 0;
+
+  barEl.style.width = `${pct}%`;
+  badgeEl.textContent = totalAudio > 0 ? `${cachedAudio} / ${totalAudio}` : `${pct}%`;
+
+  if (status.ready) {
+    badgeEl.className = 'offline-badge offline-badge-ready';
+    textEl.textContent = t('caregiver.offlineReady', { cachedAudio, totalAudio });
+  } else if (isBusy) {
+    badgeEl.className = 'offline-badge offline-badge-syncing';
+    textEl.textContent = t('caregiver.offlineSyncing', { cachedAudio, totalAudio });
+  } else if (status.error && cachedAudio < totalAudio) {
+    badgeEl.className = 'offline-badge offline-badge-pending';
+    textEl.textContent = `${t('caregiver.offlinePartial', {
+      cachedAudio,
+      totalAudio,
+      cachedCore,
+      totalCore,
+    })} — ${t('caregiver.offlineError')}`;
+  } else {
+    badgeEl.className = 'offline-badge offline-badge-pending';
+    textEl.textContent = t('caregiver.offlinePartial', {
+      cachedAudio,
+      totalAudio,
+      cachedCore,
+      totalCore,
+    });
+  }
+
+  metaEl.textContent = t('caregiver.offlineMeta', {
+    cachedCore,
+    totalCore,
+    version: status.cacheVersion || 'kidnet-offline-v5',
+  });
+
+  syncBtn.disabled = isBusy;
+  syncBtn.textContent = isBusy ? t('caregiver.offlineSyncingBtn') : t('caregiver.offlineSyncBtn');
+}
+
+/**
+ * Query the Service Worker for current offline readiness and refresh the card.
+ * @returns {Promise<object | null>}
+ */
+export async function refreshOfflineStatus() {
+  const status = await sendServiceWorkerCommand('KIDNET_GET_OFFLINE_STATUS');
+  if (status && status.type === 'KIDNET_OFFLINE_STATUS') {
+    latestOfflineStatus = status;
+  }
+  renderOfflineReadiness();
+  return latestOfflineStatus;
+}
+
+/**
+ * Trigger a full offline pack verification & preload in the Service Worker.
+ * @returns {Promise<object | null>}
+ */
+export async function triggerOfflinePrecache() {
+  if (offlineSyncRequested) {
+    return latestOfflineStatus;
+  }
+  offlineSyncRequested = true;
+  renderOfflineReadiness();
+  try {
+    const status = await sendServiceWorkerCommand('KIDNET_PRECACHE_ALL');
+    if (status && status.type === 'KIDNET_OFFLINE_STATUS') {
+      latestOfflineStatus = status;
+    }
+  } finally {
+    offlineSyncRequested = false;
+    renderOfflineReadiness();
+  }
+  return latestOfflineStatus;
+}
 
 /** Format seconds cleanly as `MM:SS` (or `H:MM:SS` if >= 1 hour). */
 export function formatSeconds(totalSec) {
@@ -277,6 +457,7 @@ function openDashboardModal() {
     modal.hidden = false;
   }
   renderDashboard(getState());
+  void refreshOfflineStatus();
   syncBodyModalClass();
 }
 
@@ -339,6 +520,8 @@ export function renderDashboard(state) {
       modToggle.checked = Boolean(state.enabledModules[modKey]);
     }
   });
+
+  renderOfflineReadiness();
 }
 
 /**
@@ -449,6 +632,26 @@ export function initCaregiver() {
       updateSettings({ enabledModules: { [modKey]: event.target.checked } });
     });
   });
+
+  document.getElementById('btn-sync-offline')?.addEventListener('click', () => {
+    playPop();
+    void triggerOfflinePrecache();
+  });
+
+  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'KIDNET_OFFLINE_STATUS') {
+        latestOfflineStatus = event.data;
+        if (!event.data.inProgress) {
+          offlineSyncRequested = false;
+        }
+        renderOfflineReadiness();
+      }
+    });
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      void refreshOfflineStatus();
+    });
+  }
 
   document.getElementById('change-pin-form')?.addEventListener('submit', async (event) => {
     event.preventDefault();

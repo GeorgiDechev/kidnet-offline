@@ -12,6 +12,23 @@ let ttsEnabled = true;
 let warnedMissingVoiceLang = new Set();
 
 const AUDIO_MANIFEST_URL = './assets/audio/manifest.json';
+
+/**
+ * Resolve a relative app asset path safely against `document.baseURI` so the
+ * app works identically at root `/` and under any subpath (e.g. `/kidnet-offline/`).
+ * @param {string} relPath
+ * @returns {string}
+ */
+function resolveAssetUrl(relPath) {
+  if (typeof globalThis.document !== 'undefined' && typeof globalThis.document.baseURI === 'string') {
+    try {
+      return new URL(relPath, globalThis.document.baseURI).href;
+    } catch (error) {
+      console.warn('[KidNet Audio] Failed to resolve relative asset URL against baseURI:', relPath, error);
+    }
+  }
+  return relPath;
+}
 const PREFERRED_FEMALE_VOICE_HINTS = ['kalina', 'elena', 'ana', 'jenny', 'aria', 'zira', 'female'];
 let audioManifest = null;
 let manifestLoadPromise = null;
@@ -239,7 +256,7 @@ export function preloadAudioManifest() {
     return Promise.resolve(null);
   }
   manifestLoadPromise = globalThis
-    .fetch(AUDIO_MANIFEST_URL, { cache: 'default' })
+    .fetch(resolveAssetUrl(AUDIO_MANIFEST_URL), { cache: 'default' })
     .then((response) => {
       if (!response.ok) {
         throw new Error(`HTTP ${response.status} while loading ${AUDIO_MANIFEST_URL}`);
@@ -449,7 +466,7 @@ export async function speakKey(i18nKey, fallbackText, lang) {
   }
 
   try {
-    const audioEl = new globalThis.Audio(`./${clipRelPath}`);
+    const audioEl = new globalThis.Audio(resolveAssetUrl(`./${clipRelPath}`));
     audioEl.preload = 'auto';
     activeAudioEl = audioEl;
 

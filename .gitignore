@@ -1,3 +1,7 @@
 # Python bytecode caches
 __pycache__/
 *.py[cod]
+
+# Temporary PR description files
+pr*_body.md
+
