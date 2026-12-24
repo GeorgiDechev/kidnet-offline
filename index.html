@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:;" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4F46E5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Offline KidNet</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- Persistent top navigation header -->
+  <header id="app-header" class="app-header">
+    <div class="header-left">
+      <button
+        id="btn-home"
+        type="button"
+        class="icon-btn home-btn"
+        aria-label="Начало"
+        hidden
+      >
+        <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z" fill="currentColor" />
+        </svg>
+        <span class="btn-label" data-i18n="nav.home">Начало</span>
+      </button>
+      <div id="brand-badge" class="brand-badge">
+        <img src="./assets/icons/icon.svg" alt="" width="40" height="40" class="brand-logo" />
+        <span id="header-title" class="header-title" data-i18n="app.title">KidNet</span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div id="timer-chip" class="timer-chip" aria-live="polite" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4" />
+          <path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+        </svg>
+        <span id="timer-chip-text">30:00</span>
+      </div>
+
+      <!-- Discrete Parents button requiring 3-second press-and-hold -->
+      <button
+        id="btn-parents-trigger"
+        type="button"
+        class="hold-btn parents-btn"
+        aria-label="Родители"
+        data-hold-ms="3000"
+      >
+        <svg class="hold-ring" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+          <circle class="hold-ring-track" cx="32" cy="32" r="27" />
+          <circle class="hold-ring-progress" cx="32" cy="32" r="27" />
+        </svg>
+        <svg class="hold-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <rect x="5" y="10" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2" />
+          <path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          <circle cx="12" cy="15" r="1.6" fill="currentColor" />
+        </svg>
+        <span class="hold-label" data-i18n="nav.parents">Родители</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main application viewport switching between Home and active module -->
+  <main id="main-viewport" class="main-viewport">
+    <section id="view-home" class="view-home" aria-labelledby="home-greeting">
+      <div class="home-hero">
+        <h1 id="home-greeting" class="home-greeting" data-i18n="home.greeting">Здравей, малък изследователю!</h1>
+        <p class="home-subtitle" data-i18n="home.subtitle">Избери какво искаш да правим днес</p>
+      </div>
+      <div id="home-cards" class="home-cards" role="list">
+        <!-- Populated dynamically by js/app.js so enabledModules stays in sync -->
+      </div>
+    </section>
+
+    <section id="view-module" class="view-module" aria-live="polite" hidden></section>
+  </main>
+
+  <!-- Full-screen Break-Time Lock Overlay (persists across reloads until caregiver unlocks) -->
+  <div
+    id="break-overlay"
+    class="break-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="break-title"
+    hidden
+  >
+    <div class="break-stars" aria-hidden="true">
+      <span class="twinkle twinkle-1"></span>
+      <span class="twinkle twinkle-2"></span>
+      <span class="twinkle twinkle-3"></span>
+      <span class="twinkle twinkle-4"></span>
+      <span class="twinkle twinkle-5"></span>
+    </div>
+
+    <div class="break-card">
+      <!-- Sleeping moon custom SVG -->
+      <svg class="sleeping-moon" viewBox="0 0 220 200" width="210" height="190" aria-hidden="true">
+        <defs>
+          <radialGradient id="moon-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.48" />
+            <stop offset="100%" stop-color="#FEF08A" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="106" cy="104" r="88" fill="url(#moon-glow)" />
+        <path
+          d="M126 32a66 66 0 1 0 38 118 54 54 0 1 1-38-118z"
+          fill="#FDE68A"
+          stroke="#F59E0B"
+          stroke-width="4"
+          stroke-linejoin="round"
+        />
+        <!-- Sleeping closed eye and gentle smile -->
+        <path d="M84 102 Q93 111 102 102" fill="none" stroke="#92400E" stroke-width="4.5" stroke-linecap="round" />
+        <circle cx="80" cy="116" r="7" fill="#FCA5A5" opacity="0.65" />
+        <path d="M98 122 Q108 130 116 121" fill="none" stroke="#92400E" stroke-width="4" stroke-linecap="round" />
+        <!-- Soft floating cloud -->
+        <path
+          d="M42 152h76a16 16 0 0 0 2-32 22 22 0 0 0-42-6 18 18 0 0 0-34 8 15 15 0 0 0-2 30z"
+          fill="#E0E7FF"
+          opacity="0.92"
+        />
+        <!-- Cozy Zzz symbols -->
+        <text x="150" y="72" fill="#FEF9C3" font-size="22" font-weight="800" class="zzz zzz-1">Z</text>
+        <text x="170" y="50" fill="#FDE68A" font-size="18" font-weight="800" class="zzz zzz-2">z</text>
+        <text x="184" y="34" fill="#E0E7FF" font-size="14" font-weight="800" class="zzz zzz-3">z</text>
+      </svg>
+
+      <h2 id="break-title" class="break-title" data-i18n="break.title">Време е за почивка!</h2>
+      <p class="break-message" data-i18n="break.message">
+        Днес игра много и научи страхотни неща. Нека очите ти си починат малко!
+      </p>
+
+      <div class="break-unlock-wrap">
+        <p class="break-hint" data-i18n="break.hint">Родител: задръж бутона за 3 секунди</p>
+        <button
+          id="btn-lock-parents-trigger"
+          type="button"
+          class="hold-btn parents-btn parents-btn-light"
+          aria-label="Родители"
+          data-hold-ms="3000"
+        >
+          <svg class="hold-ring" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+            <circle class="hold-ring-track" cx="32" cy="32" r="27" />
+            <circle class="hold-ring-progress" cx="32" cy="32" r="27" />
+          </svg>
+          <svg class="hold-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2" />
+            <path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="12" cy="15" r="1.6" fill="currentColor" />
+          </svg>
+          <span class="hold-label" data-i18n="nav.parents">Родители</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Caregiver PIN Modal (always layered above Break-Time Overlay) -->
+  <div
+    id="pin-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pin-modal-title"
+    hidden
+  >
+    <div class="modal-card pin-card">
+      <div class="modal-header">
+        <h2 id="pin-modal-title" class="modal-title" data-i18n="pin.title">Родителски PIN</h2>
+        <button id="btn-pin-cancel" type="button" class="pill-btn secondary-btn" data-i18n="common.cancel">Отказ</button>
+      </div>
+      <p class="pin-subtitle" data-i18n="pin.subtitle">Въведете 4-цифрения код за достъп</p>
+
+      <div id="pin-dots" class="pin-dots" aria-live="polite">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+
+      <p id="pin-feedback" class="pin-feedback" role="alert" aria-live="assertive"></p>
+
+      <div id="pin-keypad" class="pin-keypad" role="group" aria-label="PIN">
+        <button type="button" class="keypad-btn" data-digit="1">1</button>
+        <button type="button" class="keypad-btn" data-digit="2">2</button>
+        <button type="button" class="keypad-btn" data-digit="3">3</button>
+        <button type="button" class="keypad-btn" data-digit="4">4</button>
+        <button type="button" class="keypad-btn" data-digit="5">5</button>
+        <button type="button" class="keypad-btn" data-digit="6">6</button>
+        <button type="button" class="keypad-btn" data-digit="7">7</button>
+        <button type="button" class="keypad-btn" data-digit="8">8</button>
+        <button type="button" class="keypad-btn" data-digit="9">9</button>
+        <button type="button" class="keypad-btn keypad-action" data-action="clear" data-i18n="pin.clear">C</button>
+        <button type="button" class="keypad-btn" data-digit="0">0</button>
+        <button type="button" class="keypad-btn keypad-action" data-action="backspace" aria-label="Изтрий">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Caregiver Dashboard Modal (always layered above Break-Time Overlay) -->
+  <div
+    id="caregiver-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="caregiver-title"
+    hidden
+  >
+    <div class="modal-card dashboard-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="caregiver-title" class="modal-title" data-i18n="caregiver.title">Родителски панел</h2>
+          <p class="dashboard-subtitle" data-i18n="caregiver.subtitle">Настройки за безопасно и спокойно ползване</p>
+        </div>
+        <button id="btn-caregiver-close" type="button" class="pill-btn primary-btn" data-i18n="common.done">Готово</button>
+      </div>
+
+      <!-- Security banner shown while default PIN 1234 is active -->
+      <div id="default-pin-banner" class="alert-banner warning-banner" role="status" hidden>
+        <strong data-i18n="caregiver.defaultPinTitle">Използвате стандартния PIN (1234).</strong>
+        <span data-i18n="caregiver.defaultPinBody">Препоръчваме да го смените по-долу за по-добра защита.</span>
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- Screen-time & Break-time controls -->
+        <section class="dash-section dash-section-wide">
+          <h3 class="dash-section-title" data-i18n="caregiver.screenTimeTitle">Дневно екранно време</h3>
+          <div class="time-stats">
+            <div class="stat-box">
+              <span class="stat-label" data-i18n="caregiver.usedToday">Използвано днес</span>
+              <strong id="dash-used-time" class="stat-value">00:00</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label" data-i18n="caregiver.remainingToday">Оставащо</span>
+              <strong id="dash-remaining-time" class="stat-value">30:00</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label" data-i18n="caregiver.statusLabel">Статус</span>
+              <strong id="dash-lock-status" class="stat-value">Активно</strong>
+            </div>
+          </div>
+
+          <div class="preset-row" role="group" aria-label="Дневен лимит">
+            <button type="button" class="preset-btn" data-limit="900" data-i18n="caregiver.limit15">15 мин</button>
+            <button type="button" class="preset-btn" data-limit="1800" data-i18n="caregiver.limit30">30 мин</button>
+            <button type="button" class="preset-btn" data-limit="2700" data-i18n="caregiver.limit45">45 мин</button>
+            <button type="button" class="preset-btn" data-limit="3600" data-i18n="caregiver.limit60">60 мин</button>
+            <button type="button" class="preset-btn" data-limit="0" data-i18n="caregiver.limitUnlimited">Без лимит</button>
+          </div>
+
+          <div class="action-row">
+            <button id="btn-extend-15" type="button" class="pill-btn accent-btn" data-i18n="caregiver.extend15">+15 мин</button>
+            <button id="btn-reset-timer" type="button" class="pill-btn secondary-btn" data-i18n="caregiver.resetTimer">Нулирай днешния таймер</button>
+            <button id="btn-lock-now" type="button" class="pill-btn danger-btn" data-i18n="caregiver.lockNow">Почивка сега</button>
+          </div>
+        </section>
+
+        <!-- Language & Audio toggles -->
+        <section class="dash-section">
+          <h3 class="dash-section-title" data-i18n="caregiver.generalTitle">Език и звук</h3>
+
+          <div class="setting-row">
+            <span class="setting-label" data-i18n="caregiver.language">Език</span>
+            <div class="segmented-control" role="group" aria-label="Language">
+              <button id="btn-lang-bg" type="button" class="seg-btn" data-lang="bg">BG</button>
+              <button id="btn-lang-en" type="button" class="seg-btn" data-lang="en">EN</button>
+            </div>
+          </div>
+
+          <label class="toggle-row">
+            <span class="setting-label" data-i18n="caregiver.sound">Звукови ефекти</span>
+            <input id="toggle-sound" type="checkbox" class="toggle-input" />
+            <span class="toggle-track" aria-hidden="true"></span>
+          </label>
+
+          <label class="toggle-row">
+            <span class="setting-label" data-i18n="caregiver.tts">Гласово четене</span>
+            <input id="toggle-tts" type="checkbox" class="toggle-input" />
+            <span class="toggle-track" aria-hidden="true"></span>
+          </label>
+        </section>
+
+        <!-- Enabled Modules switches -->
+        <section class="dash-section">
+          <h3 class="dash-section-title" data-i18n="caregiver.modulesTitle">Активни модули</h3>
+
+          <label class="toggle-row">
+            <span class="setting-label" data-i18n="modules.explore.title">Космос</span>
+            <input id="toggle-mod-explore" type="checkbox" class="toggle-input" data-module="explore" />
+            <span class="toggle-track" aria-hidden="true"></span>
+          </label>
+          <label class="toggle-row">
+            <span class="setting-label" data-i18n="modules.learn.title">Открития</span>
+            <input id="toggle-mod-learn" type="checkbox" class="toggle-input" data-module="learn" />
+            <span class="toggle-track" aria-hidden="true"></span>
+          </label>
+          <label class="toggle-row">
+            <span class="setting-label" data-i18n="modules.play.title">Игри</span>
+            <input id="toggle-mod-play" type="checkbox" class="toggle-input" data-module="play" />
+            <span class="toggle-track" aria-hidden="true"></span>
+          </label>
+          <label class="toggle-row">
+            <span class="setting-label" data-i18n="modules.create.title">Ателие</span>
+            <input id="toggle-mod-create" type="checkbox" class="toggle-input" data-module="create" />
+            <span class="toggle-track" aria-hidden="true"></span>
+          </label>
+        </section>
+
+        <!-- Change PIN form -->
+        <section class="dash-section dash-section-wide">
+          <h3 class="dash-section-title" data-i18n="caregiver.changePinTitle">Смяна на родителски PIN</h3>
+          <form id="change-pin-form" class="change-pin-form" novalidate>
+            <div class="input-group">
+              <label for="input-new-pin" data-i18n="caregiver.newPin">Нов PIN (4 цифри)</label>
+              <input
+                id="input-new-pin"
+                type="password"
+                inputmode="numeric"
+                maxlength="4"
+                pattern="[0-9]{4}"
+                autocomplete="off"
+                placeholder="••••"
+              />
+            </div>
+            <div class="input-group">
+              <label for="input-confirm-pin" data-i18n="caregiver.confirmPin">Потвърдете PIN</label>
+              <input
+                id="input-confirm-pin"
+                type="password"
+                inputmode="numeric"
+                maxlength="4"
+                pattern="[0-9]{4}"
+                autocomplete="off"
+                placeholder="••••"
+              />
+            </div>
+            <button id="btn-save-pin" type="submit" class="pill-btn primary-btn" data-i18n="caregiver.savePin">Запази PIN</button>
+          </form>
+          <p id="change-pin-feedback" class="form-feedback" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

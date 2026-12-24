@@ -1,0 +1,21 @@
+{
+  "name": "Offline KidNet",
+  "short_name": "KidNet",
+  "description": "Offline learning, games, space exploration, and art studio for kids aged 3-6.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#F7F9FC",
+  "theme_color": "#4F46E5",
+  "lang": "bg",
+  "categories": ["education", "kids", "games"],
+  "icons": [
+    {
+      "src": "./assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,376 @@
+/**
+ * Offline KidNet — Module 2: Discovery Cards & Mini-Quiz (Learn).
+ *
+ * Three colorful visual tabs (Dinosaurs, Oceans, Nature & Animals), each with
+ * 4 large custom SVG cards, playful synthesized sounds, short age 3-6 facts,
+ * optional TTS narration, and a 3-question visual/audio mini-quiz awarding
+ * up to 3 stars.
+ */
+
+import { getLang, getRaw, t } from '../core/i18n.js';
+import {
+  playPop,
+  playAnimalEffect,
+  playSuccess,
+  playGentleError,
+  playCelebrate,
+  speak,
+  stopSpeech,
+} from '../core/audio.js';
+
+const CATEGORIES = {
+  dinosaurs: ['trex', 'triceratops', 'stegosaurus', 'brachiosaurus'],
+  oceans: ['whale', 'dolphin', 'turtle', 'octopus'],
+  nature: ['owl', 'hedgehog', 'butterfly', 'bee'],
+};
+
+/** Custom crisp SVG illustrations for all 12 discovery cards. */
+const ITEM_SVGS = {
+  trex: `
+    <svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="#DCFCE7"/>
+      <path d="M24 88c14-12 22-24 26-44h28c14 0 22 10 22 20s-8 14-18 14H66l-4 18H46l2-14-18 10z" fill="#16A34A" stroke="#14532D" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="80" cy="54" r="4" fill="#1E293B"/>
+      <path d="M74 68l4 5 4-5 4 5 4-5" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M62 72l8 4" stroke="#14532D" stroke-width="3" stroke-linecap="round"/>
+    </svg>`,
+  triceratops: `
+    <svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="#FEF3C7"/>
+      <path d="M58 30l-10 34h36l6-22z" fill="#F59E0B" stroke="#92400E" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M26 84c6-22 24-30 46-26l22 12c4 8 0 18-10 18H36z" fill="#D97706" stroke="#92400E" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M78 58l20-16M86 64l18-6" stroke="#FEF9C3" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="78" cy="69" r="3.8" fill="#1E293B"/>
+    </svg>`,
+  stegosaurus: `
+    <svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="#E0E7FF"/>
+      <polygon points="36,60 44,36 52,60" fill="#FB923C" stroke="#9A3412" stroke-width="2"/>
+      <polygon points="50,58 60,30 70,58" fill="#F97316" stroke="#9A3412" stroke-width="2"/>
+      <polygon points="66,60 76,38 84,60" fill="#FB923C" stroke="#9A3412" stroke-width="2"/>
+      <path d="M22 86c10-26 30-34 52-30l24 14v18H34l-4-6z" fill="#22C55E" stroke="#14532D" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="88" cy="70" r="3.6" fill="#1E293B"/>
+    </svg>`,
+  brachiosaurus: `
+    <svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="#CCFBF1"/>
+      <path d="M22 92h44l8-46h16l6 10-12 6-10 38H22z" fill="#0D9488" stroke="#115E59" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="80" cy="48" r="3.5" fill="#1E293B"/>
+      <path d="M78 55h10" stroke="#115E59" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="42" cy="76" r="5" fill="#99F6E4" opacity="0.6"/>
+      <circle cx="56" cy="68" r="4" fill="#99F6E4" opacity="0.6"/>
+    </svg>`,
+  whale: `
+    <svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="#DBEAFE"/>
+      <path d="M46 42c-4-10-14-10-14-4M54 40c2-12 12-12 14-4" fill="none" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M20 74c0-20 22-30 50-24 18 4 24 14 28 24-12 10-28 16-48 16-18 0-30-6-30-16z" fill="#2563EB" stroke="#1E3A8A" stroke-width="3"/>
+      <path d="M24 76c14 10 38 10 60 0" fill="none" stroke="#BFDBFE" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="38" cy="66" r="3.6" fill="#0F172A"/>
+    </svg>`,
+  dolphin: `
+    <svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="#E0F2FE"/>
+      <path d="M22 76c12-28 42-38 66-22 10 6 12 12 12 18-10 4-16 0-22-4-18-8-32 4-36 18l-10-4-10 4z" fill="#0284C7" stroke="#0C4A6E" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="78" cy="57" r="3.5" fill="#0F172A"/>
+      <path d="M88 64c4 1 8 0 11-2" fill="none" stroke="#0C4A6E" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`,
+  turtle: `
+    <svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="#DCFCE7"/>
+      <ellipse cx="32" cy="76" rx="14" ry="8" fill="#16A34A" stroke="#14532D" stroke-width="2.5"/>
+      <ellipse cx="78" cy="78" rx="12" ry="7" fill="#16A34A" stroke="#14532D" stroke-width="2.5"/>
+      <circle cx="94" cy="60" r="12" fill="#22C55E" stroke="#14532D" stroke-width="2.5"/>
+      <circle cx="97" cy="57" r="2.8" fill="#0F172A"/>
+      <path d="M28 68a32 28 0 0 1 60 0z" fill="#059669" stroke="#14532D" stroke-width="3"/>
+      <path d="M44 52h28M58 40v28" stroke="#6EE7B7" stroke-width="3" stroke-linecap="round"/>
+    </svg>`,
+  octopus: `
+    <svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="#FCE7F3"/>
+      <path d="M26 76c-4 14 10 20 16 10M42 78c0 16 14 18 18 8M60 78c4 16 18 18 18 6M78 76c6 14 20 14 16-2" fill="none" stroke="#DB2777" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="60" cy="52" r="26" fill="#EC4899" stroke="#9D174D" stroke-width="3"/>
+      <circle cx="50" cy="52" r="4.5" fill="#FFFFFF"/><circle cx="50" cy="52" r="2.4" fill="#0F172A"/>
+      <circle cx="70" cy="52" r="4.5" fill="#FFFFFF"/><circle cx="70" cy="52" r="2.4" fill="#0F172A"/>
+      <path d="M54 62q6 5 12 0" fill="none" stroke="#9D174D" stroke-width="3" stroke-linecap="round"/>
+    </svg>`,
+  owl: `
+    <svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="#EDE9FE"/>
+      <path d="M36 36l12 10h24l12-10-4 24c4 22-8 36-20 36S36 82 40 60z" fill="#92400E" stroke="#451A03" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="60" cy="74" rx="16" ry="18" fill="#FEF3C7"/>
+      <circle cx="50" cy="54" r="9" fill="#FFFFFF"/><circle cx="50" cy="54" r="4" fill="#1E293B"/>
+      <circle cx="70" cy="54" r="9" fill="#FFFFFF"/><circle cx="70" cy="54" r="4" fill="#1E293B"/>
+      <polygon points="56,60 64,60 60,68" fill="#F59E0B"/>
+    </svg>`,
+  hedgehog: `
+    <svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="#FEF3C7"/>
+      <path d="M24 78c4-28 24-40 46-32l6 8-6 14 22 10c-8 10-20 12-34 12H32z" fill="#78350F" stroke="#451A03" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M68 62l28 16c-6 10-18 12-32 10l-4-16z" fill="#FDE68A" stroke="#92400E" stroke-width="2.5"/>
+      <circle cx="96" cy="78" r="3.5" fill="#1E293B"/>
+      <circle cx="80" cy="71" r="3" fill="#1E293B"/>
+    </svg>`,
+  butterfly: `
+    <svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="#FCE7F3"/>
+      <ellipse cx="38" cy="48" rx="22" ry="18" fill="#F43F5E" stroke="#9F1239" stroke-width="2.5" transform="rotate(-18 38 48)"/>
+      <ellipse cx="82" cy="48" rx="22" ry="18" fill="#F43F5E" stroke="#9F1239" stroke-width="2.5" transform="rotate(18 82 48)"/>
+      <ellipse cx="42" cy="76" rx="16" ry="13" fill="#FB923C" stroke="#9A3412" stroke-width="2.5"/>
+      <ellipse cx="78" cy="76" rx="16" ry="13" fill="#FB923C" stroke="#9A3412" stroke-width="2.5"/>
+      <rect x="55" y="38" width="10" height="46" rx="5" fill="#312E81"/>
+      <path d="M56 38q-6-10-12-10M64 38q6-10 12-10" fill="none" stroke="#312E81" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`,
+  bee: `
+    <svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="#FEF9C3"/>
+      <ellipse cx="46" cy="42" rx="16" ry="10" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="2.5" transform="rotate(-24 46 42)"/>
+      <ellipse cx="74" cy="42" rx="16" ry="10" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="2.5" transform="rotate(24 74 42)"/>
+      <ellipse cx="60" cy="66" rx="28" ry="20" fill="#FACC15" stroke="#854D0E" stroke-width="3"/>
+      <rect x="46" y="48" width="8" height="36" fill="#1E293B" rx="3"/>
+      <rect x="64" y="48" width="8" height="36" fill="#1E293B" rx="3"/>
+      <circle cx="80" cy="62" r="3" fill="#1E293B"/>
+    </svg>`,
+};
+
+/** Render a filled or outline golden reward star SVG. */
+function renderStar(filled) {
+  return `<svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true">
+    <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"
+      fill="${filled ? '#FACC15' : '#E2E8F0'}"
+      stroke="${filled ? '#CA8A04' : '#94A3B8'}"
+      stroke-width="1.6" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+/**
+ * Mount the Discovery Cards module into `container`.
+ * @param {HTMLElement} container
+ * @returns {() => void} Cleanup callback invoked on unmount.
+ */
+export function mountLearn(container) {
+  let activeCategory = 'dinosaurs';
+  let selectedItemKey = CATEGORIES.dinosaurs[0];
+  let mode = 'cards'; // 'cards' | 'quiz' | 'quizDone'
+  let quizIndex = 0;
+  let quizStars = 0;
+  let hadWrongOnCurrent = false;
+  let advanceTimeout = null;
+
+  const clearPendingAdvance = () => {
+    if (advanceTimeout !== null) {
+      clearTimeout(advanceTimeout);
+      advanceTimeout = null;
+    }
+  };
+
+  const speakCurrentCard = () => {
+    const data = getRaw(`learn.categories.${activeCategory}.items.${selectedItemKey}`);
+    if (data && typeof data === 'object') {
+      speak(`${data.name}. ${data.fact}`, getLang());
+    }
+  };
+
+  const render = () => {
+    const catKeys = Object.keys(CATEGORIES);
+    const tabsHtml = catKeys
+      .map(
+        (key) => `
+          <button type="button" class="subtab-btn ${key === activeCategory ? 'active' : ''}" data-cat="${key}">
+            ${t(`learn.tabs.${key}`)}
+          </button>`,
+      )
+      .join('');
+
+    let bodyHtml = '';
+    if (mode === 'cards') {
+      const items = CATEGORIES[activeCategory];
+      const gridHtml = items
+        .map(
+          (itemKey) => `
+            <button type="button" class="discovery-card ${itemKey === selectedItemKey ? 'selected' : ''}" data-item="${itemKey}">
+              ${ITEM_SVGS[itemKey]}
+              <span class="discovery-card-label">${t(`learn.categories.${activeCategory}.items.${itemKey}.name`)}</span>
+            </button>`,
+        )
+        .join('');
+
+      bodyHtml = `
+        <div class="learn-grid">${gridHtml}</div>
+        <div class="discovery-detail">
+          <div style="display:flex; justify-content:center;">${ITEM_SVGS[selectedItemKey]}</div>
+          <div>
+            <h2 style="margin:0 0 8px; font-size:1.7rem; font-weight:900;">${t(`learn.categories.${activeCategory}.items.${selectedItemKey}.name`)}</h2>
+            <p style="margin:0 0 14px; font-size:1.18rem; color:#334155; font-weight:600;">${t(`learn.categories.${activeCategory}.items.${selectedItemKey}.fact`)}</p>
+            <div style="display:flex; flex-wrap:wrap; gap:12px;">
+              <button type="button" id="btn-card-listen" class="pill-btn accent-btn">${t('common.listen')}</button>
+              <button type="button" id="btn-start-quiz" class="pill-btn primary-btn">${t('learn.startQuiz')}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (mode === 'quiz') {
+      const quizList = getRaw(`learn.categories.${activeCategory}.quiz`);
+      const q = Array.isArray(quizList) ? quizList[quizIndex] : null;
+      if (q) {
+        const choicesHtml = q.choices
+          .map(
+            (choiceKey) => `
+              <button type="button" class="quiz-choice-btn" data-choice="${choiceKey}">
+                ${ITEM_SVGS[choiceKey]}
+                <span>${t(`learn.categories.${activeCategory}.items.${choiceKey}.name`)}</span>
+              </button>`,
+          )
+          .join('');
+
+        bodyHtml = `
+          <div class="quiz-card">
+            <div class="quiz-progress">${t('learn.quizLabel', { current: quizIndex + 1, total: quizList.length })}</div>
+            <h2 class="quiz-question">${q.prompt}</h2>
+            <button type="button" id="btn-quiz-listen" class="pill-btn secondary-btn" style="margin-bottom:18px;">${t('common.listen')}</button>
+            <div class="quiz-choices">${choicesHtml}</div>
+            <div id="quiz-feedback" class="feedback-banner" aria-live="polite"></div>
+            <button type="button" id="btn-back-cards" class="pill-btn secondary-btn">${t('common.backToCards')}</button>
+          </div>
+        `;
+      }
+    } else {
+      const total = 3;
+      const starsHtml = [0, 1, 2].map((i) => renderStar(i < quizStars)).join('');
+      bodyHtml = `
+        <div class="celebration-box">
+          <h2 style="margin:0 0 8px; font-size:2rem; font-weight:900;">${t('learn.quizCompleteTitle')}</h2>
+          <div class="stars-row">${starsHtml}</div>
+          <p style="font-size:1.25rem; font-weight:700; margin:0 0 20px;">${t('learn.quizCompleteMsg', { stars: quizStars, total })}</p>
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:12px;">
+            <button type="button" id="btn-retry-quiz" class="pill-btn primary-btn">${t('common.playAgain')}</button>
+            <button type="button" id="btn-back-cards" class="pill-btn secondary-btn">${t('common.backToCards')}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    container.innerHTML = `
+      <div class="subtab-bar">${tabsHtml}</div>
+      <div class="module-panel">${bodyHtml}</div>
+    `;
+
+    // Wire category tabs
+    container.querySelectorAll('.subtab-btn[data-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        clearPendingAdvance();
+        playPop();
+        activeCategory = btn.getAttribute('data-cat');
+        selectedItemKey = CATEGORIES[activeCategory][0];
+        mode = 'cards';
+        render();
+      });
+    });
+
+    if (mode === 'cards') {
+      container.querySelectorAll('.discovery-card[data-item]').forEach((card) => {
+        card.addEventListener('click', () => {
+          selectedItemKey = card.getAttribute('data-item');
+          playAnimalEffect(activeCategory, selectedItemKey);
+          render();
+          speakCurrentCard();
+        });
+      });
+      container.querySelector('#btn-card-listen')?.addEventListener('click', () => {
+        playAnimalEffect(activeCategory, selectedItemKey);
+        speakCurrentCard();
+      });
+      container.querySelector('#btn-start-quiz')?.addEventListener('click', () => {
+        playPop();
+        mode = 'quiz';
+        quizIndex = 0;
+        quizStars = 0;
+        hadWrongOnCurrent = false;
+        render();
+        const quizList = getRaw(`learn.categories.${activeCategory}.quiz`);
+        if (Array.isArray(quizList) && quizList[0]) {
+          speak(quizList[0].prompt, getLang());
+        }
+      });
+    } else if (mode === 'quiz') {
+      const quizList = getRaw(`learn.categories.${activeCategory}.quiz`) || [];
+      const currentQ = quizList[quizIndex];
+      container.querySelector('#btn-quiz-listen')?.addEventListener('click', () => {
+        playPop();
+        if (currentQ) {
+          speak(currentQ.prompt, getLang());
+        }
+      });
+      container.querySelector('#btn-back-cards')?.addEventListener('click', () => {
+        clearPendingAdvance();
+        playPop();
+        mode = 'cards';
+        render();
+      });
+      container.querySelectorAll('.quiz-choice-btn[data-choice]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!currentQ || advanceTimeout !== null) {
+            return;
+          }
+          const picked = btn.getAttribute('data-choice');
+          const feedback = container.querySelector('#quiz-feedback');
+          if (picked === currentQ.answer) {
+            btn.classList.add('correct');
+            playSuccess();
+            if (!hadWrongOnCurrent) {
+              quizStars += 1;
+            }
+            if (feedback) {
+              feedback.className = 'feedback-banner ok';
+              feedback.textContent = t('learn.quizCorrect');
+            }
+            speak(t('learn.quizCorrect'), getLang());
+            advanceTimeout = window.setTimeout(() => {
+              advanceTimeout = null;
+              if (quizIndex + 1 < quizList.length) {
+                quizIndex += 1;
+                hadWrongOnCurrent = false;
+                render();
+                speak(quizList[quizIndex].prompt, getLang());
+              } else {
+                mode = 'quizDone';
+                playCelebrate();
+                render();
+              }
+            }, 950);
+          } else {
+            hadWrongOnCurrent = true;
+            btn.classList.add('wrong');
+            playGentleError();
+            if (feedback) {
+              feedback.className = 'feedback-banner try';
+              feedback.textContent = t('learn.quizTryAgain');
+            }
+            speak(t('learn.quizTryAgain'), getLang());
+          }
+        });
+      });
+    } else {
+      container.querySelector('#btn-retry-quiz')?.addEventListener('click', () => {
+        playPop();
+        mode = 'quiz';
+        quizIndex = 0;
+        quizStars = 0;
+        hadWrongOnCurrent = false;
+        render();
+      });
+      container.querySelector('#btn-back-cards')?.addEventListener('click', () => {
+        playPop();
+        mode = 'cards';
+        render();
+      });
+    }
+  };
+
+  render();
+
+  return () => {
+    clearPendingAdvance();
+    stopSpeech();
+  };
+}
