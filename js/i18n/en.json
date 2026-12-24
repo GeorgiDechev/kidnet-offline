@@ -48,7 +48,15 @@
     "parentPinShort": "PIN",
     "unlockTitle": "Extend Play Session",
     "unlockSubtitle": "Choose how much time to add, or stop the timer for today:",
-    "disableToday": "Stop Timer for Today"
+    "disableToday": "Stop Timer for Today",
+    "breatheBtn": "🎈 Breathe with the Balloon",
+    "breatheStopBtn": "Close Breathing",
+    "breatheInhale": "Breathe in slowly...",
+    "breatheHold": "Hold...",
+    "breatheExhale": "Breathe out gently...",
+    "breatheDone": "Well done! You are calm and ready to rest.",
+    "breatheCycle": "Cycle {current}/{total}",
+    "breathePrompt": "Breathe in slowly with the balloon, hold, and breathe out."
   },
   "timer": {
     "warningBanner": "2 minutes left",
@@ -89,7 +97,18 @@
     "generalTitle": "Language & Audio",
     "language": "Language",
     "sound": "Sound Effects",
+    "sfx": "Micro Sound Effects (Web Audio)",
     "tts": "Voice Narration",
+    "ageTitle": "Age Profile Filter",
+    "ageAll": "All Ages (3–6)",
+    "age34": "3–4 yrs (Little Explorers)",
+    "age56": "5–6 yrs (Preschool)",
+    "ageAllShort": "All",
+    "age34Short": "3–4 yrs",
+    "age56Short": "5–6 yrs",
+    "ageDescAll": "All modules, games, and daily missions are visible.",
+    "ageDesc34": "Shows calm 3–4 yr modules and hides Word Builder, Visual Math, Logic Patterns, and Connect-the-Dots 1–20 (including in Daily Missions).",
+    "ageDesc56": "Shows all modules and highlights preschool challenges (Word Builder, Visual Math, Logic Patterns, Connect-the-Dots 1–20).",
     "modulesTitle": "Enabled Modules",
     "changePinTitle": "Change Caregiver PIN",
     "newPin": "New PIN (4 digits)",
@@ -1886,7 +1905,12 @@
       "connectDots": "Connect the Dots",
       "xylophone": "Xylophone",
       "coloring": "Coloring Book",
-      "musicStudio": "Music Studio"
+      "musicStudio": "Music Studio",
+      "stickerSandbox": "Sticker Sandbox"
+    },
+    "stickerSandbox": {
+      "prompt": "Decorate the scene with your favorite stickers!",
+      "reward": "Wonderful scene! You earned a star!"
     },
     "connectDots": {
       "prompt": "Connect the dots in order starting from one!",
@@ -2058,6 +2082,8 @@
   },
   "stickers": {
     "title": "Sticker Album",
+    "modeAlbum": "Album",
+    "modeSandbox": "Sandbox",
     "welcome": "Welcome to your sticker album!",
     "unlockedToast": "Hooray! You unlocked a new sticker!",
     "tapLocked": "Earn more stars to unlock this sticker!",
@@ -2143,5 +2169,25 @@
     "tracing": "Stylus Tracing",
     "connect_dots": "Connect the Dots",
     "music_studio": "Music Studio"
+  },
+  "stickerSandbox": {
+    "scenesLabel": "Choose a scene",
+    "controlsLabel": "Sticker controls",
+    "countBadge": "{count}/{max} stickers",
+    "emptyHint": "Tap or drag a sticker from below onto the scene!",
+    "bigger": "Bigger",
+    "smaller": "Smaller",
+    "flip": "Flip",
+    "deleteSelected": "Delete",
+    "clearScene": "Clear Scene",
+    "paletteTitle": "Your Stickers",
+    "starterHint": "3 starter stickers • Earn stars to unlock all 36!",
+    "sceneFull": "Scene is full (max {max} stickers). Remove a sticker to add a new one!",
+    "scenes": {
+      "space": "Space",
+      "jungle": "Jungle & Meadow",
+      "ocean": "Ocean",
+      "city": "City & Road"
+    }
   }
 }

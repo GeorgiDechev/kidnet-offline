@@ -21,11 +21,18 @@ import {
   speakKey,
   stopSpeech,
 } from '../core/audio.js';
-import { saveDrawing, listDrawings, deleteDrawing } from '../core/state.js';
+import { saveDrawing, listDrawings, deleteDrawing, getState } from '../core/state.js';
+import {
+  getAllowedSubtabs,
+  isSubtabRecommendedForAge,
+  resolveSafeSubtab,
+} from '../core/age_filter.js';
+import { playTap } from '../core/sfx.js';
 import { mountColoring } from './coloring.js';
 import { mountTracing } from './tracing.js';
 import { mountConnectDots } from './connect_dots.js';
 import { mountMusicStudio } from './music_studio.js';
+import { mountStickerSandbox } from './sticker_sandbox.js';
 
 const CANVAS_W = 1200;
 const CANVAS_H = 750;
@@ -161,11 +168,19 @@ function drawStamp(ctx, stampId, x, y, color, scale) {
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountCreate(container, options = {}) {
-  const validCreateTabs = ['sketch', 'tracing', 'connectDots', 'musicStudio', 'coloring', 'xylophone'];
+  const createTabIds = ['sketch', 'tracing', 'connectDots', 'musicStudio', 'coloring', 'stickerSandbox'];
+  const getAgeProfile = () => {
+    try {
+      return getState().ageProfile || 'all';
+    } catch (error) {
+      console.warn('[KidNet Create] State unavailable while reading ageProfile; using "all":', error);
+      return 'all';
+    }
+  };
   let activeTab =
-    typeof options.initialSubtab === 'string' && validCreateTabs.includes(options.initialSubtab)
-      ? options.initialSubtab
-      : 'sketch'; // 'sketch' | 'tracing' | 'connectDots' | 'xylophone' | 'coloring'
+    options.initialSubtab === 'xylophone'
+      ? 'xylophone'
+      : resolveSafeSubtab('create', options.initialSubtab, createTabIds, getAgeProfile()); // 'sketch' | 'tracing' | 'connectDots' | 'musicStudio' | 'coloring' | 'stickerSandbox' | 'xylophone'
   let unmountSub = null;
   let brushColor = PALETTE[5];
   let brushSizePx = BRUSH_SIZES[1].px;
@@ -600,13 +615,20 @@ export function mountCreate(container, options = {}) {
   const render = () => {
     detachKeyListener();
     cleanupSub();
-    const tabsHtml = `
-      <button type="button" class="subtab-btn ${activeTab === 'sketch' ? 'active' : ''}" data-tab="sketch">${t('create.tabs.sketch')}</button>
-      <button type="button" class="subtab-btn ${activeTab === 'tracing' ? 'active' : ''}" data-tab="tracing">${t('create.tabs.tracing')}</button>
-      <button type="button" class="subtab-btn ${activeTab === 'connectDots' ? 'active' : ''}" data-tab="connectDots">${t('create.tabs.connectDots')}</button>
-      <button type="button" class="subtab-btn ${activeTab === 'musicStudio' ? 'active' : ''}" data-tab="musicStudio">${t('create.tabs.musicStudio')}</button>
-      <button type="button" class="subtab-btn ${activeTab === 'coloring' ? 'active' : ''}" data-tab="coloring">${t('create.tabs.coloring')}</button>
-    `;
+    const ageProfile = getAgeProfile();
+    const visibleTabs = getAllowedSubtabs('create', createTabIds, ageProfile);
+    if (activeTab !== 'xylophone') {
+      activeTab = resolveSafeSubtab('create', activeTab, createTabIds, ageProfile);
+    }
+
+    const tabsHtml = visibleTabs
+      .map((tabId) => {
+        const recBadge = isSubtabRecommendedForAge('create', tabId, ageProfile)
+          ? '<span class="age-rec-badge" aria-hidden="true">5–6 ★</span>'
+          : '';
+        return `<button type="button" class="subtab-btn ${activeTab === tabId ? 'active' : ''}" data-tab="${tabId}">${t(`create.tabs.${tabId}`)}${recBadge}</button>`;
+      })
+      .join('');
 
     const inlineHtml =
       activeTab === 'sketch'
@@ -626,7 +648,7 @@ export function mountCreate(container, options = {}) {
         if (!nextTab || nextTab === activeTab) {
           return;
         }
-        playPop();
+        playTap();
         activeTab = nextTab;
         stopSpeech();
         render();
@@ -647,6 +669,9 @@ export function mountCreate(container, options = {}) {
     } else if (activeTab === 'musicStudio') {
       const host = container.querySelector('#create-subview');
       if (host) unmountSub = mountMusicStudio(host);
+    } else if (activeTab === 'stickerSandbox') {
+      const host = container.querySelector('#create-subview');
+      if (host) unmountSub = mountStickerSandbox(host);
     } else if (activeTab === 'xylophone') {
       wireXylophone();
     } else {

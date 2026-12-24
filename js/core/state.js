@@ -23,8 +23,11 @@ import {
   isValidActivityId,
 } from './daily_mission.js';
 import { WARNING_THRESHOLD_SEC } from './screen_timer.js';
+import { DEFAULT_AGE_PROFILE, isValidAgeProfile, normalizeAgeProfile } from './age_filter.js';
+import { playCelebration } from './sfx.js';
 
 const STORAGE_KEY = 'kidnet_state_v1';
+const SANDBOX_STORAGE_KEY = 'kidnet_sticker_sandbox_v1';
 const SCHEMA_VERSION = 1;
 const DEFAULT_PIN_PLAINTEXT = '1234';
 const DEFAULT_DAILY_LIMIT_SEC = 1800; // 30 minutes
@@ -189,9 +192,11 @@ async function createDefaultState() {
     lang: 'bg',
     soundEnabled: true,
     ttsEnabled: true,
+    sfxEnabled: true,
+    ageProfile: DEFAULT_AGE_PROFILE,
     pin: await createPinRecord(DEFAULT_PIN_PLAINTEXT, true),
     rewards: createDefaultRewards(),
-    dailyMission: createDailyMissionState(todayKey, 0),
+    dailyMission: createDailyMissionState(todayKey, 0, DEFAULT_AGE_PROFILE),
     activityStats: createDefaultActivityStats(),
   };
 }
@@ -422,6 +427,8 @@ export function getState() {
   return {
     ...currentState,
     warningShownForSession: Boolean(currentState.warningShownForSession),
+    sfxEnabled: typeof currentState.sfxEnabled === 'boolean' ? currentState.sfxEnabled : true,
+    ageProfile: normalizeAgeProfile(currentState.ageProfile),
     enabledModules: { ...currentState.enabledModules },
     pin: {
       isDefaultPin: currentState.pin.isDefaultPin,
@@ -511,11 +518,24 @@ export async function initState() {
   }
 
   const todayKey = getLocalDateKey();
+  const normalizedAgeProfile = normalizeAgeProfile(parsed.ageProfile);
+  let normalizedSfxEnabled = true;
+  if (typeof parsed.sfxEnabled === 'boolean') {
+    normalizedSfxEnabled = parsed.sfxEnabled;
+  } else if (parsed.sfxEnabled !== undefined) {
+    console.warn(
+      '[KidNet State] Invalid persisted sfxEnabled; failing closed to true:',
+      parsed.sfxEnabled,
+    );
+  }
+
   currentState = {
     ...parsed,
     warningShownForSession: Boolean(parsed.warningShownForSession),
+    sfxEnabled: normalizedSfxEnabled,
+    ageProfile: normalizedAgeProfile,
     rewards: sanitizeRewards(parsed.rewards),
-    dailyMission: sanitizeDailyMissionState(parsed.dailyMission, todayKey),
+    dailyMission: sanitizeDailyMissionState(parsed.dailyMission, todayKey, normalizedAgeProfile),
     activityStats: sanitizeActivityStats(parsed.activityStats),
   };
 
@@ -566,7 +586,11 @@ export function applyActiveTimerDelta(deltaSec, options = {}) {
     currentState.usedSec = 0;
     currentState.isLocked = false;
     currentState.warningShownForSession = false;
-    currentState.dailyMission = sanitizeDailyMissionState(currentState.dailyMission, todayKey);
+    currentState.dailyMission = sanitizeDailyMissionState(
+      currentState.dailyMission,
+      todayKey,
+      currentState.ageProfile,
+    );
     rolledOver = true;
   }
 
@@ -689,8 +713,8 @@ export function setDailyLimit(seconds) {
 }
 
 /**
- * Update general caregiver preferences (`lang`, `soundEnabled`, `ttsEnabled`, `enabledModules`).
- * @param {{ lang?: string, soundEnabled?: boolean, ttsEnabled?: boolean, enabledModules?: Record<string, boolean> }} partial
+ * Update general caregiver preferences (`lang`, `soundEnabled`, `ttsEnabled`, `sfxEnabled`, `ageProfile`, `enabledModules`).
+ * @param {{ lang?: string, soundEnabled?: boolean, ttsEnabled?: boolean, sfxEnabled?: boolean, ageProfile?: string, enabledModules?: Record<string, boolean> }} partial
  */
 export function updateSettings(partial) {
   if (!currentState || typeof partial !== 'object' || partial === null) {
@@ -708,6 +732,23 @@ export function updateSettings(partial) {
   }
   if (typeof partial.ttsEnabled === 'boolean') {
     currentState.ttsEnabled = partial.ttsEnabled;
+  }
+  if (typeof partial.sfxEnabled === 'boolean') {
+    currentState.sfxEnabled = partial.sfxEnabled;
+  }
+  if (partial.ageProfile !== undefined) {
+    if (isValidAgeProfile(partial.ageProfile)) {
+      if (currentState.ageProfile !== partial.ageProfile) {
+        currentState.ageProfile = partial.ageProfile;
+        currentState.dailyMission = sanitizeDailyMissionState(
+          currentState.dailyMission,
+          getLocalDateKey(),
+          currentState.ageProfile,
+        );
+      }
+    } else {
+      console.error('[KidNet State] Rejected unsupported ageProfile:', partial.ageProfile);
+    }
   }
   if (typeof partial.enabledModules === 'object' && partial.enabledModules !== null) {
     for (const key of MODULE_KEYS) {
@@ -907,7 +948,12 @@ export function awardActivityStar(sourceModule, count = 1) {
 
   // Automatically record Daily Mission progress & idempotently grant 3/3 bonus once per day.
   const todayKey = getLocalDateKey();
-  const missionStep = recordDailyMissionActivity(currentState.dailyMission, activityId, todayKey);
+  const missionStep = recordDailyMissionActivity(
+    currentState.dailyMission,
+    activityId,
+    todayKey,
+    currentState.ageProfile,
+  );
   currentState.dailyMission = missionStep.state;
 
   let bonusStickers = [];
@@ -922,6 +968,10 @@ export function awardActivityStar(sourceModule, count = 1) {
 
   persistState();
   notify();
+
+  if (missionStep.missionJustCompleted || newlyUnlocked.length > 0) {
+    playCelebration();
+  }
 
   if (missionStep.missionJustCompleted && onDailyMissionCompletedCallback) {
     try {
@@ -1063,7 +1113,12 @@ export function resetStickerAlbum() {
   const todayKey = getLocalDateKey();
   currentState.rewards = createDefaultRewards();
   currentState.activityStats = createDefaultActivityStats();
-  currentState.dailyMission = createDailyMissionState(todayKey, 0);
+  currentState.dailyMission = createDailyMissionState(todayKey, 0, currentState.ageProfile);
+  try {
+    localStorage.removeItem(SANDBOX_STORAGE_KEY);
+  } catch (error) {
+    console.warn('[KidNet State] Failed to clear Sticker Sandbox storage during reset:', error);
+  }
   persistState();
   notify();
 }
@@ -1085,15 +1140,20 @@ export function applyValidatedBackup(normalizedPayload) {
   }
 
   const todayKey = getLocalDateKey();
+  const nextAgeProfile = normalizeAgeProfile(settings.ageProfile);
+  const nextSfxEnabled =
+    typeof settings.sfxEnabled === 'boolean' ? settings.sfxEnabled : true;
   const nextState = {
     ...currentState,
     lang: settings.lang,
     soundEnabled: settings.soundEnabled,
     ttsEnabled: settings.ttsEnabled,
+    sfxEnabled: nextSfxEnabled,
+    ageProfile: nextAgeProfile,
     dailyLimitSec: settings.dailyLimitSec,
     enabledModules: { ...settings.enabledModules },
     rewards: sanitizeRewards(rewards),
-    dailyMission: sanitizeDailyMissionState(dailyMission, todayKey),
+    dailyMission: sanitizeDailyMissionState(dailyMission, todayKey, nextAgeProfile),
     activityStats: sanitizeActivityStats(activityStats),
   };
 

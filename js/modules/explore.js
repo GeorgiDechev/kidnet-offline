@@ -8,7 +8,14 @@
  */
 
 import { getLang, getRaw, t } from '../core/i18n.js';
+import { getState } from '../core/state.js';
+import {
+  getAllowedSubtabs,
+  isSubtabRecommendedForAge,
+  resolveSafeSubtab,
+} from '../core/age_filter.js';
 import { playPlanetTone, playPop, speakKey, stopSpeech } from '../core/audio.js';
+import { playTap } from '../core/sfx.js';
 import { mountVehicles } from './vehicles.js';
 import {
   PLANET_BADGES,
@@ -132,10 +139,20 @@ function renderBodyArt(key, cx, cy, r) {
  */
 export function mountExplore(container, options = {}) {
   const validSubtabs = ['space', 'deepSpace', 'vehicles'];
-  let activeSubtab =
-    typeof options.initialSubtab === 'string' && validSubtabs.includes(options.initialSubtab)
-      ? options.initialSubtab
-      : 'space'; // 'space' | 'deepSpace' | 'vehicles'
+  const getAgeProfile = () => {
+    try {
+      return getState().ageProfile || 'all';
+    } catch (error) {
+      console.warn('[KidNet Explore] State unavailable while reading ageProfile; using "all":', error);
+      return 'all';
+    }
+  };
+  let activeSubtab = resolveSafeSubtab(
+    'explore',
+    options.initialSubtab,
+    validSubtabs,
+    getAgeProfile(),
+  ); // 'space' | 'deepSpace' | 'vehicles'
   let spaceQuizActive = options.initialSubtab === 'spaceQuiz';
   let unmountSub = null;
   let closeRocketOverlay = null;
@@ -402,11 +419,22 @@ export function mountExplore(container, options = {}) {
   const renderShell = (announceSpaceWelcome, viewOpts = {}) => {
     cleanupSub();
     stopSpeech();
+    const ageProfile = getAgeProfile();
+    const visibleSubtabs = getAllowedSubtabs('explore', validSubtabs, ageProfile);
+    activeSubtab = resolveSafeSubtab('explore', activeSubtab, validSubtabs, ageProfile);
+
+    const tabsHtml = visibleSubtabs
+      .map((tabId) => {
+        const recBadge = isSubtabRecommendedForAge('explore', tabId, ageProfile)
+          ? '<span class="age-rec-badge" aria-hidden="true">5–6 ★</span>'
+          : '';
+        return `<button type="button" class="subtab-btn ${activeSubtab === tabId ? 'active' : ''}" data-explore-tab="${tabId}">${t(`explore.tabs.${tabId}`)}${recBadge}</button>`;
+      })
+      .join('');
+
     container.innerHTML = `
       <div class="subtab-bar">
-        <button type="button" class="subtab-btn ${activeSubtab === 'space' ? 'active' : ''}" data-explore-tab="space">${t('explore.tabs.space')}</button>
-        <button type="button" class="subtab-btn ${activeSubtab === 'deepSpace' ? 'active' : ''}" data-explore-tab="deepSpace">${t('explore.tabs.deepSpace')}</button>
-        <button type="button" class="subtab-btn ${activeSubtab === 'vehicles' ? 'active' : ''}" data-explore-tab="vehicles">${t('explore.tabs.vehicles')}</button>
+        ${tabsHtml}
       </div>
       <div id="explore-subview"></div>
     `;
@@ -417,7 +445,7 @@ export function mountExplore(container, options = {}) {
         if (!nextTab || (nextTab === activeSubtab && !spaceQuizActive)) {
           return;
         }
-        playPop();
+        playTap();
         activeSubtab = nextTab;
         spaceQuizActive = false;
         renderShell(nextTab === 'space');

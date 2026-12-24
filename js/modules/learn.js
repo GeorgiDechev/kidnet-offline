@@ -24,7 +24,13 @@ import { mountNumberMatch } from './number_match.js';
 import { mountSizeOrder } from './size_order.js';
 import { mountVisualMath } from './visual_math.js';
 import { mountWordBuilder } from './word_builder.js';
-import { awardActivityStar } from '../core/state.js';
+import { awardActivityStar, getState } from '../core/state.js';
+import {
+  getAllowedSubtabs,
+  isSubtabRecommendedForAge,
+  resolveSafeSubtab,
+} from '../core/age_filter.js';
+import { playTap } from '../core/sfx.js';
 import { NATURE_WONDER_SVGS } from '../data/space_animal_svgs.js';
 import {
   attachMediaBehaviors,
@@ -197,10 +203,20 @@ export function mountLearn(container, options = {}) {
     'numberMatch',
     'sizeOrder',
   ];
-  let activeSubtab =
-    typeof options.initialSubtab === 'string' && validLearnTabs.includes(options.initialSubtab)
-      ? options.initialSubtab
-      : 'discovery'; // 'discovery' | 'animalKingdom' | 'alphabet' | 'counting' | 'numberMatch' | 'sizeOrder'
+  const getAgeProfile = () => {
+    try {
+      return getState().ageProfile || 'all';
+    } catch (error) {
+      console.warn('[KidNet Learn] State unavailable while reading ageProfile; using "all":', error);
+      return 'all';
+    }
+  };
+  let activeSubtab = resolveSafeSubtab(
+    'learn',
+    options.initialSubtab,
+    validLearnTabs,
+    getAgeProfile(),
+  ); // 'discovery' | 'animalKingdom' | 'alphabet' | 'counting' | 'numberMatch' | 'sizeOrder'
   let unmountSub = null;
   let activeCategory = 'dinosaurs';
   let selectedItemKey = CATEGORIES.dinosaurs[0];
@@ -502,16 +518,22 @@ export function mountLearn(container, options = {}) {
     clearPendingAdvance();
     cleanupSub();
     stopSpeech();
+    const ageProfile = getAgeProfile();
+    const visibleTabs = getAllowedSubtabs('learn', validLearnTabs, ageProfile);
+    activeSubtab = resolveSafeSubtab('learn', activeSubtab, validLearnTabs, ageProfile);
+
+    const tabsHtml = visibleTabs
+      .map((tabId) => {
+        const recBadge = isSubtabRecommendedForAge('learn', tabId, ageProfile)
+          ? '<span class="age-rec-badge" aria-hidden="true">5–6 ★</span>'
+          : '';
+        return `<button type="button" class="subtab-btn ${activeSubtab === tabId ? 'active' : ''}" data-learn-tab="${tabId}">${t(`learn.subtabs.${tabId}`)}${recBadge}</button>`;
+      })
+      .join('');
+
     container.innerHTML = `
       <div class="subtab-bar">
-        <button type="button" class="subtab-btn ${activeSubtab === 'discovery' ? 'active' : ''}" data-learn-tab="discovery">${t('learn.subtabs.discovery')}</button>
-        <button type="button" class="subtab-btn ${activeSubtab === 'animalKingdom' ? 'active' : ''}" data-learn-tab="animalKingdom">${t('learn.subtabs.animalKingdom')}</button>
-        <button type="button" class="subtab-btn ${activeSubtab === 'alphabet' ? 'active' : ''}" data-learn-tab="alphabet">${t('learn.subtabs.alphabet')}</button>
-        <button type="button" class="subtab-btn ${activeSubtab === 'wordBuilder' ? 'active' : ''}" data-learn-tab="wordBuilder">${t('learn.subtabs.wordBuilder')}</button>
-        <button type="button" class="subtab-btn ${activeSubtab === 'counting' ? 'active' : ''}" data-learn-tab="counting">${t('learn.subtabs.counting')}</button>
-        <button type="button" class="subtab-btn ${activeSubtab === 'visualMath' ? 'active' : ''}" data-learn-tab="visualMath">${t('learn.subtabs.visualMath')}</button>
-        <button type="button" class="subtab-btn ${activeSubtab === 'numberMatch' ? 'active' : ''}" data-learn-tab="numberMatch">${t('learn.subtabs.numberMatch')}</button>
-        <button type="button" class="subtab-btn ${activeSubtab === 'sizeOrder' ? 'active' : ''}" data-learn-tab="sizeOrder">${t('learn.subtabs.sizeOrder')}</button>
+        ${tabsHtml}
       </div>
       <div class="module-panel" id="learn-subview"></div>
     `;
@@ -522,7 +544,7 @@ export function mountLearn(container, options = {}) {
         if (!nextTab || nextTab === activeSubtab) {
           return;
         }
-        playPop();
+        playTap();
         activeSubtab = nextTab;
         render();
       });

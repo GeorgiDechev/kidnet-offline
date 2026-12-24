@@ -378,3 +378,176 @@ export function attachScreenTimer({
     },
   };
 }
+
+/* ---------- PR #12, Module D: Gentle "Breathe with the Balloon" Break Exercise ---------- */
+
+/**
+ * Calm preschool breathing rhythm inside the Break-Time overlay:
+ * Inhale (3s) -> Hold (1s) -> Exhale (3s), repeated for 3 gentle cycles.
+ * Strictly visual/calming — NEVER unlocks or modifies the screen-time lock.
+ */
+export const BREATHING_PHASES = Object.freeze([
+  Object.freeze({ id: 'inhale', durationMs: 3000, labelKey: 'break.breatheInhale' }),
+  Object.freeze({ id: 'hold', durationMs: 1000, labelKey: 'break.breatheHold' }),
+  Object.freeze({ id: 'exhale', durationMs: 3000, labelKey: 'break.breatheExhale' }),
+]);
+
+export const BREATHING_TOTAL_CYCLES = 3;
+export const BREATHING_CYCLE_MS = BREATHING_PHASES.reduce((sum, p) => sum + p.durationMs, 0);
+export const BREATHING_TOTAL_MS = BREATHING_CYCLE_MS * BREATHING_TOTAL_CYCLES;
+
+/**
+ * Pure state calculator for the Break-Time "Breathe with the Balloon" exercise.
+ * Maps `elapsedMs` deterministically to `{ phase, cycle, totalCycles, done, labelKey }`.
+ *
+ * @param {number} elapsedMs
+ * @returns {{
+ *   phase: 'inhale' | 'hold' | 'exhale' | 'done',
+ *   cycle: number,
+ *   totalCycles: number,
+ *   done: boolean,
+ *   labelKey: string
+ * }}
+ */
+export function getBreathingPhaseAtMs(elapsedMs) {
+  const safeElapsed =
+    typeof elapsedMs === 'number' && Number.isFinite(elapsedMs) && elapsedMs > 0 ? elapsedMs : 0;
+
+  if (safeElapsed >= BREATHING_TOTAL_MS) {
+    return {
+      phase: 'done',
+      cycle: BREATHING_TOTAL_CYCLES,
+      totalCycles: BREATHING_TOTAL_CYCLES,
+      done: true,
+      labelKey: 'break.breatheDone',
+    };
+  }
+
+  const cycleIndex = Math.floor(safeElapsed / BREATHING_CYCLE_MS);
+  const inCycleMs = safeElapsed % BREATHING_CYCLE_MS;
+
+  let cursor = 0;
+  for (const step of BREATHING_PHASES) {
+    if (inCycleMs < cursor + step.durationMs) {
+      return {
+        phase: step.id,
+        cycle: cycleIndex + 1,
+        totalCycles: BREATHING_TOTAL_CYCLES,
+        done: false,
+        labelKey: step.labelKey,
+      };
+    }
+    cursor += step.durationMs;
+  }
+
+  return {
+    phase: 'exhale',
+    cycle: cycleIndex + 1,
+    totalCycles: BREATHING_TOTAL_CYCLES,
+    done: false,
+    labelKey: 'break.breatheExhale',
+  };
+}
+
+/**
+ * Mount a clean, self-contained controller for the optional "Breathe with the Balloon"
+ * widget inside `#break-overlay`. Automatically resets and clears timers whenever
+ * stopped or when the break overlay closes.
+ *
+ * @param {{
+ *   translate: (key: string, params?: Record<string, string | number>) => string,
+ *   onStart?: () => void
+ * }} opts
+ * @returns {{ stop: () => void, refreshText: () => void }}
+ */
+export function attachBreakBreathingController({ translate, onStart }) {
+  let intervalId = null;
+  let startedAtMs = 0;
+  let lastSnapshot = null;
+
+  const getEls = () => ({
+    panel: document.getElementById('break-breathe-panel'),
+    toggleBtn: document.getElementById('btn-break-breathe-start'),
+    stopBtn: document.getElementById('btn-break-breathe-close'),
+    balloon: document.getElementById('break-breathe-balloon'),
+    cueText: document.getElementById('break-breathe-cue'),
+    cycleText: document.getElementById('break-breathe-cycle'),
+  });
+
+  const renderSnapshot = (snap) => {
+    const { balloon, cueText, cycleText } = getEls();
+    if (balloon) {
+      balloon.setAttribute('data-phase', snap.phase);
+    }
+    if (cueText) {
+      cueText.textContent = translate(snap.labelKey);
+    }
+    if (cycleText) {
+      cycleText.textContent = snap.done
+        ? '✨ 3/3'
+        : translate('break.breatheCycle', { current: snap.cycle, total: snap.totalCycles });
+    }
+  };
+
+  const stop = () => {
+    if (intervalId !== null) {
+      globalThis.clearInterval(intervalId);
+      intervalId = null;
+    }
+    lastSnapshot = null;
+    const { panel, toggleBtn, balloon, cueText, cycleText } = getEls();
+    if (panel) panel.hidden = true;
+    if (toggleBtn) toggleBtn.hidden = false;
+    if (balloon) balloon.setAttribute('data-phase', 'idle');
+    if (cueText) cueText.textContent = '';
+    if (cycleText) cycleText.textContent = '';
+  };
+
+  const start = () => {
+    if (intervalId !== null) {
+      globalThis.clearInterval(intervalId);
+      intervalId = null;
+    }
+    const { panel, toggleBtn } = getEls();
+    if (panel) panel.hidden = false;
+    if (toggleBtn) toggleBtn.hidden = true;
+
+    startedAtMs = Date.now();
+    lastSnapshot = getBreathingPhaseAtMs(0);
+    renderSnapshot(lastSnapshot);
+
+    if (typeof onStart === 'function') {
+      onStart();
+    }
+
+    intervalId = globalThis.setInterval(() => {
+      const snap = getBreathingPhaseAtMs(Date.now() - startedAtMs);
+      if (
+        !lastSnapshot ||
+        lastSnapshot.phase !== snap.phase ||
+        lastSnapshot.cycle !== snap.cycle ||
+        lastSnapshot.done !== snap.done
+      ) {
+        lastSnapshot = snap;
+        renderSnapshot(snap);
+      }
+      if (snap.done && intervalId !== null) {
+        globalThis.clearInterval(intervalId);
+        intervalId = null;
+      }
+    }, 200);
+  };
+
+  const { toggleBtn, stopBtn } = getEls();
+  toggleBtn?.addEventListener('click', start);
+  stopBtn?.addEventListener('click', stop);
+
+  return {
+    stop,
+    refreshText() {
+      if (lastSnapshot) {
+        renderSnapshot(lastSnapshot);
+      }
+    },
+  };
+}

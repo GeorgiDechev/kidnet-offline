@@ -36,6 +36,7 @@ import {
 import { STICKER_IDS } from '../data/sticker_svgs.js';
 import { t, applyTranslations } from './i18n.js';
 import { playPop, playSuccess, playGentleError, stopSpeech } from './audio.js';
+import { playTap } from './sfx.js';
 
 const HOLD_DURATION_MS = 3000;
 const RING_CIRCUMFERENCE = 169.65;
@@ -187,7 +188,7 @@ export function renderOfflineReadiness() {
   metaEl.textContent = t('caregiver.offlineMeta', {
     cachedCore,
     totalCore,
-    version: status.cacheVersion || 'kidnet-offline-v12',
+    version: status.cacheVersion || 'kidnet-offline-v13',
   });
 
   syncBtn.disabled = isBusy;
@@ -568,9 +569,39 @@ export function renderDashboard(state) {
   if (soundToggle) {
     soundToggle.checked = state.soundEnabled;
   }
+  const sfxToggle = document.getElementById('toggle-sfx');
+  if (sfxToggle) {
+    sfxToggle.checked = state.sfxEnabled !== false;
+  }
   const ttsToggle = document.getElementById('toggle-tts');
   if (ttsToggle) {
     ttsToggle.checked = state.ttsEnabled;
+  }
+
+  const activeAge = state.ageProfile || 'all';
+  document.querySelectorAll('.age-profile-btn[data-age-profile]').forEach((btn) => {
+    const val = btn.getAttribute('data-age-profile');
+    btn.classList.toggle('active', val === activeAge);
+  });
+  const ageDescEl = document.getElementById('dash-age-desc');
+  if (ageDescEl) {
+    const descKey =
+      activeAge === '3-4'
+        ? 'caregiver.ageDesc34'
+        : activeAge === '5-6'
+          ? 'caregiver.ageDesc56'
+          : 'caregiver.ageDescAll';
+    ageDescEl.textContent = t(descKey);
+  }
+  const ageBadgeEl = document.getElementById('dash-age-badge');
+  if (ageBadgeEl) {
+    const labelKey =
+      activeAge === '3-4'
+        ? 'caregiver.age34Short'
+        : activeAge === '5-6'
+          ? 'caregiver.age56Short'
+          : 'caregiver.ageAllShort';
+    ageBadgeEl.textContent = t(labelKey);
   }
 
   ['explore', 'learn', 'play', 'create'].forEach((modKey) => {
@@ -823,8 +854,24 @@ export function initCaregiver() {
     updateSettings({ soundEnabled: event.target.checked });
   });
 
+  document.getElementById('toggle-sfx')?.addEventListener('change', (event) => {
+    updateSettings({ sfxEnabled: event.target.checked });
+    if (event.target.checked) {
+      playTap();
+    }
+  });
+
   document.getElementById('toggle-tts')?.addEventListener('change', (event) => {
     updateSettings({ ttsEnabled: event.target.checked });
+  });
+
+  document.querySelectorAll('.age-profile-btn[data-age-profile]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextAge = btn.getAttribute('data-age-profile');
+      if (!nextAge) return;
+      playTap();
+      updateSettings({ ageProfile: nextAge });
+    });
   });
 
   ['explore', 'learn', 'play', 'create'].forEach((modKey) => {
