@@ -26,6 +26,13 @@ import {
   stopSpeech,
 } from '../core/audio.js';
 import { DEEP_SPACE_SVGS, SPACE_BADGE_SVGS } from '../data/space_animal_svgs.js';
+import {
+  attachMediaBehaviors,
+  closePhotoLightbox,
+  getMediaMode,
+  renderMediaToggleHtml,
+  renderMediaVisualHtml,
+} from '../core/media.js';
 
 /**
  * Structured visual badge metadata for the Sun and all 8 Solar System planets.
@@ -116,10 +123,11 @@ export const PLANET_BADGES = {
   },
 };
 
-/** Strictly 10 cosmic wonders beyond the 8 planets for Deep Space exploration. */
+/** Strictly 16 cosmic wonders beyond the 8 planets for Deep Space exploration. */
 export const DEEP_SPACE_OBJECTS = [
   {
     id: 'moon',
+    photoKey: 'space.moon',
     svg: DEEP_SPACE_SVGS.moon,
     audioKey: 'explore.deepSpace.items.moon',
     color: '#94A3B8',
@@ -127,6 +135,7 @@ export const DEEP_SPACE_OBJECTS = [
   },
   {
     id: 'pluto',
+    photoKey: 'space.pluto',
     svg: DEEP_SPACE_SVGS.pluto,
     audioKey: 'explore.deepSpace.items.pluto',
     color: '#B45309',
@@ -134,6 +143,7 @@ export const DEEP_SPACE_OBJECTS = [
   },
   {
     id: 'comet',
+    photoKey: 'space.comet',
     svg: DEEP_SPACE_SVGS.comet,
     audioKey: 'explore.deepSpace.items.comet',
     color: '#0EA5E9',
@@ -141,6 +151,7 @@ export const DEEP_SPACE_OBJECTS = [
   },
   {
     id: 'asteroid',
+    photoKey: 'space.asteroid',
     svg: DEEP_SPACE_SVGS.asteroid,
     audioKey: 'explore.deepSpace.items.asteroid',
     color: '#78716C',
@@ -148,6 +159,7 @@ export const DEEP_SPACE_OBJECTS = [
   },
   {
     id: 'black_hole',
+    photoKey: 'space.black_hole',
     svg: DEEP_SPACE_SVGS.black_hole,
     audioKey: 'explore.deepSpace.items.black_hole',
     color: '#7C3AED',
@@ -155,6 +167,7 @@ export const DEEP_SPACE_OBJECTS = [
   },
   {
     id: 'milky_way',
+    photoKey: 'space.milky_way',
     svg: DEEP_SPACE_SVGS.milky_way,
     audioKey: 'explore.deepSpace.items.milky_way',
     color: '#4F46E5',
@@ -162,6 +175,7 @@ export const DEEP_SPACE_OBJECTS = [
   },
   {
     id: 'nebula',
+    photoKey: 'space.nebula',
     svg: DEEP_SPACE_SVGS.nebula,
     audioKey: 'explore.deepSpace.items.nebula',
     color: '#DB2777',
@@ -169,6 +183,7 @@ export const DEEP_SPACE_OBJECTS = [
   },
   {
     id: 'supernova',
+    photoKey: 'space.supernova',
     svg: DEEP_SPACE_SVGS.supernova,
     audioKey: 'explore.deepSpace.items.supernova',
     color: '#EA580C',
@@ -176,6 +191,7 @@ export const DEEP_SPACE_OBJECTS = [
   },
   {
     id: 'mars_rover',
+    photoKey: 'space.mars_rover',
     svg: DEEP_SPACE_SVGS.mars_rover,
     audioKey: 'explore.deepSpace.items.mars_rover',
     color: '#D97706',
@@ -183,10 +199,59 @@ export const DEEP_SPACE_OBJECTS = [
   },
   {
     id: 'space_station',
+    photoKey: 'space.space_station',
     svg: DEEP_SPACE_SVGS.space_station,
     audioKey: 'explore.deepSpace.items.space_station',
     color: '#2563EB',
     badges: { type: 'station', typeIcon: 'type_explorer', temperature: 'mild', distance: 'near' },
+  },
+  {
+    id: 'aurora',
+    photoKey: 'space.aurora',
+    svg: DEEP_SPACE_SVGS.aurora,
+    audioKey: 'explore.deepSpace.items.aurora',
+    color: '#10B981',
+    badges: { type: 'aurora', typeIcon: 'type_cosmic', temperature: 'freezing', distance: 'near' },
+  },
+  {
+    id: 'solar_eclipse',
+    photoKey: 'space.solar_eclipse',
+    svg: DEEP_SPACE_SVGS.solar_eclipse,
+    audioKey: 'explore.deepSpace.items.solar_eclipse',
+    color: '#F59E0B',
+    badges: { type: 'eclipse', typeIcon: 'type_star', temperature: 'hot', distance: 'near' },
+  },
+  {
+    id: 'andromeda',
+    photoKey: 'space.andromeda',
+    svg: DEEP_SPACE_SVGS.andromeda,
+    audioKey: 'explore.deepSpace.items.andromeda',
+    color: '#6366F1',
+    badges: { type: 'galaxy', typeIcon: 'type_cosmic', temperature: 'freezing', distance: 'deep' },
+  },
+  {
+    id: 'james_webb',
+    photoKey: 'space.james_webb',
+    svg: DEEP_SPACE_SVGS.james_webb,
+    audioKey: 'explore.deepSpace.items.james_webb',
+    color: '#EAB308',
+    badges: { type: 'telescope', typeIcon: 'type_explorer', temperature: 'freezing', distance: 'solar' },
+  },
+  {
+    id: 'astronaut_spacewalk',
+    photoKey: 'space.astronaut_spacewalk',
+    svg: DEEP_SPACE_SVGS.astronaut_spacewalk,
+    audioKey: 'explore.deepSpace.items.astronaut_spacewalk',
+    color: '#38BDF8',
+    badges: { type: 'astronaut', typeIcon: 'type_explorer', temperature: 'freezing', distance: 'near' },
+  },
+  {
+    id: 'meteor_shower',
+    photoKey: 'space.meteor_shower',
+    svg: DEEP_SPACE_SVGS.meteor_shower,
+    audioKey: 'explore.deepSpace.items.meteor_shower',
+    color: '#EC4899',
+    badges: { type: 'meteors', typeIcon: 'type_cosmic', temperature: 'hot', distance: 'near' },
   },
 ];
 
@@ -283,17 +348,19 @@ export const SPACE_QUIZ_POOL = [
   { targetId: 'space_station', targetKind: 'deepSpace', questionKey: 'explore.spaceQuiz.questions.space_station' },
 ];
 
-/** Unified catalog of all 19 cosmic objects (Sun + 8 planets + 10 Deep Space objects). */
+/** Unified catalog of all 25 cosmic objects (Sun + 8 planets + 16 Deep Space objects). */
 export const ALL_SPACE_DESTINATIONS = [
   ...SOLAR_KEYS.map((id) => ({
     id,
     kind: 'solar',
+    photoKey: `space.${id}`,
     labelKey: `explore.objects.${id}.name`,
     svg: renderSolarThumbSvg(id),
   })),
   ...DEEP_SPACE_OBJECTS.map((obj) => ({
     id: obj.id,
     kind: 'deepSpace',
+    photoKey: obj.photoKey,
     labelKey: `explore.deepSpace.items.${obj.id}.name`,
     svg: obj.svg,
   })),
@@ -710,19 +777,27 @@ export function mountSpaceQuiz(container, options) {
     if (!currentQ) {
       pickNextQuestion();
     }
+    const mediaMode = getMediaMode();
     const choicesHtml = currentQ.options
-      .map(
-        (opt) => `
+      .map((opt) => {
+        const optLabel = t(opt.labelKey);
+        return `
           <button
             type="button"
             class="space-quiz-card"
             data-quiz-choice="${opt.id}"
-            aria-label="${t(opt.labelKey)}"
+            aria-label="${optLabel}"
           >
-            <span class="space-quiz-art">${opt.svg}</span>
-            <span class="space-quiz-label">${t(opt.labelKey)}</span>
-          </button>`,
-      )
+            <span class="space-quiz-art">${renderMediaVisualHtml({
+              photoKey: opt.photoKey,
+              alt: optLabel,
+              fallbackSvg: opt.svg,
+              mode: mediaMode,
+              variant: 'thumb',
+            })}</span>
+            <span class="space-quiz-label">${optLabel}</span>
+          </button>`;
+      })
       .join('');
 
     const feedbackClass =
@@ -742,6 +817,7 @@ export function mountSpaceQuiz(container, options) {
       <div class="module-panel space-quiz-panel">
         <div class="space-quiz-topbar">
           <button type="button" id="btn-space-quiz-back" class="pill-btn secondary-btn">${t('explore.spaceQuiz.backBtn')}</button>
+          ${renderMediaToggleHtml(mediaMode)}
           <span class="stars-pill" aria-live="polite">⭐ ${t('explore.spaceQuiz.starsLabel', { count: stars })}</span>
         </div>
 
@@ -764,6 +840,10 @@ export function mountSpaceQuiz(container, options) {
       playPop();
       stopSpeech();
       options.onBack();
+    });
+
+    attachMediaBehaviors(container, {
+      onModeChange: () => render(feedbackState),
     });
 
     container.querySelector('#btn-space-quiz-listen')?.addEventListener('click', () => {
@@ -884,18 +964,26 @@ export function mountDeepSpace(container, options) {
     const activeFacts =
       activeData && Array.isArray(activeData.facts) ? activeData.facts : [];
 
-    const cardsHtml = DEEP_SPACE_OBJECTS.map(
-      (obj) => `
+    const mediaMode = getMediaMode();
+    const cardsHtml = DEEP_SPACE_OBJECTS.map((obj) => {
+      const objLabel = t(`${obj.audioKey}.name`);
+      return `
         <button
           type="button"
           class="deep-space-card ${obj.id === selectedId ? 'selected' : ''}"
           data-deep-id="${obj.id}"
-          aria-label="${t(`${obj.audioKey}.name`)}"
+          aria-label="${objLabel}"
         >
-          <span class="deep-space-art">${obj.svg}</span>
-          <span class="deep-space-label">${t(`${obj.audioKey}.name`)}</span>
-        </button>`,
-    ).join('');
+          <span class="deep-space-art">${renderMediaVisualHtml({
+            photoKey: obj.photoKey,
+            alt: objLabel,
+            fallbackSvg: obj.svg,
+            mode: mediaMode,
+            variant: 'thumb',
+          })}</span>
+          <span class="deep-space-label">${objLabel}</span>
+        </button>`;
+    }).join('');
 
     const factsListHtml = activeFacts
       .map(
@@ -911,6 +999,7 @@ export function mountDeepSpace(container, options) {
       <div class="space-action-strip">
         <p class="activity-hint" style="margin:0;">${t('explore.deepSpace.prompt')}</p>
         <div class="space-action-buttons">
+          ${renderMediaToggleHtml(mediaMode)}
           <button type="button" id="btn-deep-rocket" class="pill-btn rocket-launch-btn">
             <span>🚀</span>
             <span>${t('explore.rocket.btn')}</span>
@@ -929,7 +1018,15 @@ export function mountDeepSpace(container, options) {
 
         <aside class="fact-panel deep-space-detail" aria-live="polite">
           <div class="fact-portrait-wrap">
-            <div class="deep-space-portrait planet-float">${activeObj.svg}</div>
+            <div class="deep-space-portrait ${mediaMode === 'drawing' ? 'planet-float' : ''}">${renderMediaVisualHtml({
+              photoKey: activeObj.photoKey,
+              alt: activeName,
+              title: activeName,
+              fallbackSvg: activeObj.svg,
+              mode: mediaMode,
+              variant: 'hero',
+              zoomable: mediaMode === 'photo',
+            })}</div>
             <div>
               <h2 class="fact-title">${activeName}</h2>
               <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
@@ -948,6 +1045,18 @@ export function mountDeepSpace(container, options) {
         </aside>
       </div>
     `;
+
+    attachMediaBehaviors(container, {
+      onModeChange: () => render(),
+      onSpeak: () => {
+        playDeepSpaceSound(selectedId);
+        speakSelected(220);
+      },
+      getFallbackSvg: (photoKey) => {
+        const match = DEEP_SPACE_OBJECTS.find((o) => o.photoKey === photoKey);
+        return match ? match.svg : '';
+      },
+    });
 
     container.querySelectorAll('.deep-space-card[data-deep-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -993,6 +1102,7 @@ export function mountDeepSpace(container, options) {
 
   return () => {
     clearSpeakTimer();
+    closePhotoLightbox();
     stopSpeech();
   };
 }

@@ -20,6 +20,16 @@ export const VEHICLE_KEYS = [
   'boat',
   'rocket',
   'bicycle',
+  'ambulance',
+  'tractor',
+  'dump_truck',
+  'crane',
+  'helicopter',
+  'submarine',
+  'motorcycle',
+  'tram',
+  'snowplow',
+  'hot_air_balloon',
 ];
 
 /**
@@ -125,6 +135,96 @@ export const VEHICLE_SVGS = {
     <path d="M40 46h20" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
     <path d="M80 52l-4-16h12" fill="none" stroke="#1E293B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="88" cy="34" r="5" fill="#FACC15" stroke="#854D0E" stroke-width="2"/>
+  </svg>`,
+
+  ambulance: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <rect x="78" y="38" width="12" height="9" rx="4" fill="#3B82F6" stroke="#1E293B" stroke-width="2.5"/>
+    <rect x="14" y="46" width="64" height="42" rx="7" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+    <path d="M78 50h18l12 18v20H78z" fill="#F8FAFC" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M82 55h11l7 11H82z" fill="#BAE6FD" stroke="#1E293B" stroke-width="2.5"/>
+    <rect x="38" y="54" width="12" height="26" rx="2" fill="#EF4444"/>
+    <rect x="31" y="61" width="26" height="12" rx="2" fill="#EF4444"/>
+    <circle cx="34" cy="90" r="12" fill="#334155" stroke="#1E293B" stroke-width="3.5"/><circle cx="34" cy="90" r="5" fill="#E2E8F0"/>
+    <circle cx="92" cy="90" r="12" fill="#334155" stroke="#1E293B" stroke-width="3.5"/><circle cx="92" cy="90" r="5" fill="#E2E8F0"/>
+  </svg>`,
+
+  tractor: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <rect x="82" y="28" width="8" height="26" rx="3" fill="#475569" stroke="#1E293B" stroke-width="2.5"/>
+    <rect x="26" y="32" width="38" height="34" rx="6" fill="#22C55E" stroke="#14532D" stroke-width="3.5"/>
+    <rect x="33" y="39" width="24" height="18" rx="3" fill="#BAE6FD" stroke="#1E293B" stroke-width="2.5"/>
+    <rect x="58" y="52" width="44" height="28" rx="6" fill="#16A34A" stroke="#14532D" stroke-width="3.5"/>
+    <circle cx="40" cy="84" r="20" fill="#1E293B" stroke="#0F172A" stroke-width="3"/><circle cx="40" cy="84" r="9" fill="#FACC15"/>
+    <circle cx="92" cy="90" r="12" fill="#1E293B" stroke="#0F172A" stroke-width="3"/><circle cx="92" cy="90" r="5" fill="#FACC15"/>
+  </svg>`,
+
+  dump_truck: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <polygon points="14,34 74,44 70,76 20,76" fill="#F59E0B" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M74 52h22l12 16v18H74z" fill="#FACC15" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M78 56h14l7 10H78z" fill="#BAE6FD" stroke="#1E293B" stroke-width="2.5"/>
+    <rect x="16" y="76" width="90" height="12" rx="4" fill="#64748B" stroke="#1E293B" stroke-width="3"/>
+    <circle cx="34" cy="90" r="13" fill="#1E293B"/><circle cx="34" cy="90" r="5" fill="#FDE047"/>
+    <circle cx="90" cy="90" r="13" fill="#1E293B"/><circle cx="90" cy="90" r="5" fill="#FDE047"/>
+  </svg>`,
+
+  crane: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <rect x="34" y="24" width="16" height="80" fill="#FACC15" stroke="#1E293B" stroke-width="3"/>
+    <rect x="16" y="24" width="88" height="12" rx="4" fill="#F59E0B" stroke="#1E293B" stroke-width="3"/>
+    <path d="M90 36v32" stroke="#334155" stroke-width="3.5"/>
+    <path d="M84 68c0 8 12 8 12 0" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+    <rect x="24" y="96" width="36" height="10" rx="4" fill="#334155"/>
+  </svg>`,
+
+  helicopter: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M18 26h84" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+    <path d="M60 26v16" stroke="#475569" stroke-width="5"/>
+    <path d="M16 58h34" stroke="#EF4444" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="14" cy="58" r="8" fill="#CBD5E1" stroke="#1E293B" stroke-width="2.5"/>
+    <ellipse cx="68" cy="60" rx="30" ry="20" fill="#EF4444" stroke="#1E293B" stroke-width="3.5"/>
+    <path d="M68 42c16 0 28 8 28 18H68z" fill="#BAE6FD" stroke="#1E293B" stroke-width="2.5"/>
+    <path d="M46 90h44M56 80v10M80 80v10" stroke="#334155" stroke-width="4.5" stroke-linecap="round"/>
+  </svg>`,
+
+  submarine: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M58 22h12v22H58z" fill="#F59E0B" stroke="#1E293B" stroke-width="3"/>
+    <path d="M64 22v-8h10" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="60" cy="66" rx="44" ry="22" fill="#FACC15" stroke="#1E293B" stroke-width="3.5"/>
+    <circle cx="44" cy="66" r="8" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+    <circle cx="64" cy="66" r="8" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+    <circle cx="84" cy="66" r="8" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+    <rect x="8" y="56" width="8" height="20" rx="3" fill="#EF4444" stroke="#1E293B" stroke-width="2.5"/>
+  </svg>`,
+
+  motorcycle: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <circle cx="28" cy="84" r="18" fill="#334155" stroke="#0F172A" stroke-width="3.5"/><circle cx="28" cy="84" r="7" fill="#E2E8F0"/>
+    <circle cx="92" cy="84" r="18" fill="#334155" stroke="#0F172A" stroke-width="3.5"/><circle cx="92" cy="84" r="7" fill="#E2E8F0"/>
+    <path d="M28 84l20-26h28l16 26" fill="none" stroke="#EF4444" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M46 56h28l10-12" fill="none" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="88" cy="52" r="6" fill="#FDE047" stroke="#1E293B" stroke-width="2.5"/>
+  </svg>`,
+
+  tram: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M46 28l14-14 14 14M40 14h40" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+    <rect x="16" y="30" width="88" height="56" rx="12" fill="#FACC15" stroke="#1E293B" stroke-width="3.5"/>
+    <rect x="24" y="40" width="20" height="22" rx="4" fill="#BAE6FD" stroke="#1E293B" stroke-width="2.5"/>
+    <rect x="50" y="40" width="20" height="22" rx="4" fill="#BAE6FD" stroke="#1E293B" stroke-width="2.5"/>
+    <rect x="76" y="40" width="20" height="22" rx="4" fill="#BAE6FD" stroke="#1E293B" stroke-width="2.5"/>
+    <circle cx="34" cy="92" r="9" fill="#1E293B"/><circle cx="86" cy="92" r="9" fill="#1E293B"/>
+    <path d="M10 102h100" stroke="#64748B" stroke-width="4" stroke-linecap="round"/>
+  </svg>`,
+
+  snowplow: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <rect x="18" y="44" width="52" height="38" rx="7" fill="#F97316" stroke="#1E293B" stroke-width="3.5"/>
+    <rect x="46" y="50" width="18" height="16" rx="3" fill="#BAE6FD" stroke="#1E293B" stroke-width="2.5"/>
+    <path d="M74 56c16 0 28 12 34 32H74z" fill="#FACC15" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="34" cy="88" r="12" fill="#334155" stroke="#1E293B" stroke-width="3.5"/><circle cx="34" cy="88" r="5" fill="#E2E8F0"/>
+    <circle cx="66" cy="88" r="12" fill="#334155" stroke="#1E293B" stroke-width="3.5"/><circle cx="66" cy="88" r="5" fill="#E2E8F0"/>
+  </svg>`,
+
+  hot_air_balloon: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M60 12c24 0 36 18 32 40-3 16-14 26-22 30H50c-8-4-19-14-22-30-4-22 8-40 32-40z" fill="#EC4899" stroke="#1E293B" stroke-width="3.5"/>
+    <path d="M60 12c10 16 10 48 0 70M60 12c-10 16-10 48 0 70" fill="none" stroke="#FACC15" stroke-width="7"/>
+    <path d="M52 82v10M68 82v10" stroke="#78350F" stroke-width="3"/>
+    <rect x="48" y="92" width="24" height="16" rx="4" fill="#B45309" stroke="#451A03" stroke-width="3"/>
   </svg>`,
 };
 

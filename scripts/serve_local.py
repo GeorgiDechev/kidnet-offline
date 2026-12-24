@@ -30,6 +30,7 @@ MIME_MAP = {
     ".webmanifest": "application/manifest+json; charset=utf-8",
     ".mp3": "audio/mpeg",
     ".png": "image/png",
+    ".webp": "image/webp",
     ".ico": "image/x-icon",
 }
 

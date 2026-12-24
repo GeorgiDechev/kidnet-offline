@@ -125,6 +125,65 @@ export const DEEP_SPACE_SVGS = {
     <path d="M60 36v-12" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
     <circle cx="60" cy="21" r="4" fill="#EF4444"/>
   </svg>`,
+
+  aurora: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <rect x="8" y="10" width="104" height="100" rx="18" fill="#0F172A"/>
+    <path d="M12 68c16-36 32-16 48-34s30 4 48-16v42c-18 18-32-2-48 16s-32-4-48 18z" fill="#22C55E" opacity="0.55"/>
+    <path d="M14 58c16-24 34-6 50-24s28 6 42-10v28c-14 14-28-4-44 12s-32-4-48 14z" fill="#38BDF8" opacity="0.55"/>
+    <path d="M18 46c14-14 30-4 44-16s26 4 38-8v18c-12 10-24-2-38 10s-30-2-44 10z" fill="#A855F7" opacity="0.5"/>
+    <path d="M8 94l22-18 20 12 24-20 22 14 16-10v38H8z" fill="#1E293B"/>
+    <circle cx="28" cy="22" r="2.2" fill="#FEF08A"/>
+    <circle cx="88" cy="24" r="2.4" fill="#FFFFFF"/>
+  </svg>`,
+
+  solar_eclipse: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <circle cx="60" cy="60" r="48" fill="#FDE047" opacity="0.22"/>
+    <circle cx="60" cy="60" r="39" fill="#FACC15" opacity="0.45"/>
+    <circle cx="60" cy="60" r="32" fill="#0F172A" stroke="#FEF08A" stroke-width="4"/>
+    <path d="M86 38l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFFFFF"/>
+    <circle cx="22" cy="24" r="2.4" fill="#E0F2FE"/>
+    <circle cx="96" cy="92" r="2.2" fill="#FEF08A"/>
+  </svg>`,
+
+  andromeda: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <ellipse cx="60" cy="60" rx="52" ry="20" fill="#4338CA" opacity="0.42" transform="rotate(-26 60 60)"/>
+    <ellipse cx="60" cy="60" rx="42" ry="14" fill="#818CF8" opacity="0.58" transform="rotate(-26 60 60)"/>
+    <ellipse cx="60" cy="60" rx="26" ry="9" fill="#FDE68A" opacity="0.85" transform="rotate(-26 60 60)"/>
+    <circle cx="60" cy="60" r="9" fill="#FFFFFF"/>
+    <circle cx="26" cy="40" r="2.5" fill="#E0F2FE"/>
+    <circle cx="94" cy="76" r="2.5" fill="#FEF08A"/>
+    <circle cx="82" cy="26" r="2" fill="#FBCFE8"/>
+  </svg>`,
+
+  james_webb: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <polygon points="14,76 60,94 106,76 60,108" fill="#C4B5FD" stroke="#4C1D95" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="22,68 60,84 98,68 60,92" fill="#E0E7FF" stroke="#4338CA" stroke-width="2.5" stroke-linejoin="round"/>
+    <polygon points="60,14 78,24 78,44 60,54 42,44 42,24" fill="#FACC15" stroke="#92400E" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="60,24 70,30 70,40 60,46 50,40 50,30" fill="#FDE047" stroke="#B45309" stroke-width="2"/>
+    <path d="M60 54v20M44 42l16 28M76 42L60 70" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+  </svg>`,
+
+  astronaut_spacewalk: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M18 96c12-16 22-14 30-26" fill="none" stroke="#CBD5E1" stroke-width="3" stroke-dasharray="5 4"/>
+    <rect x="38" y="48" width="44" height="36" rx="14" fill="#F8FAFC" stroke="#1E293B" stroke-width="3.5"/>
+    <rect x="49" y="57" width="22" height="12" rx="4" fill="#3B82F6" stroke="#1E3A8A" stroke-width="2"/>
+    <circle cx="60" cy="34" r="22" fill="#F8FAFC" stroke="#1E293B" stroke-width="3.5"/>
+    <rect x="44" y="23" width="32" height="22" rx="11" fill="#F59E0B" stroke="#92400E" stroke-width="2.5"/>
+    <path d="M50 28c4-3 9-3 12-1" fill="none" stroke="#FEF9C3" stroke-width="3" stroke-linecap="round"/>
+    <path d="M38 58l-14 10M82 58l14-8M48 84l-6 18M72 84l6 18" stroke="#F8FAFC" stroke-width="10" stroke-linecap="round"/>
+    <path d="M38 58l-14 10M82 58l14-8M48 84l-6 18M72 84l6 18" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+  </svg>`,
+
+  meteor_shower: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M22 44L62 18" stroke="#FEF08A" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="22" cy="44" r="5" fill="#FFFFFF"/>
+    <path d="M36 74L96 34" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="36" cy="74" r="6.5" fill="#FEF08A" stroke="#F59E0B" stroke-width="2"/>
+    <path d="M54 96L104 62" stroke="#F472B6" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="54" cy="96" r="5" fill="#FFFFFF"/>
+    <circle cx="88" cy="22" r="2.5" fill="#FEF08A"/>
+    <circle cx="26" cy="92" r="2.5" fill="#E0F2FE"/>
+  </svg>`,
 };
 
 /** Small crisp SVG icons for Planet & Deep Space visual badges + Rocket launch art. */
@@ -160,6 +219,12 @@ export const ANIMAL_GROUP_SVGS = {
     <circle cx="24" cy="13" r="5" fill="#D97706"/>
     <circle cx="33" cy="17" r="5" fill="#D97706"/>
     <path d="M13 31c0-6 5-10 11-10s11 4 11 10c0 5-4 8-11 8s-11-3-11-8z" fill="#B45309"/>
+  </svg>`,
+  farm_pets: `<svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
+    <polygon points="8,24 24,10 40,24" fill="#DC2626" stroke="#7F1D1D" stroke-width="2.4" stroke-linejoin="round"/>
+    <rect x="12" y="24" width="24" height="16" rx="2" fill="#EF4444" stroke="#7F1D1D" stroke-width="2.4"/>
+    <rect x="19" y="29" width="10" height="11" fill="#FEF3C7" stroke="#7F1D1D" stroke-width="2"/>
+    <path d="M19 29l10 11M29 29L19 40" stroke="#92400E" stroke-width="1.6"/>
   </svg>`,
   birds: `<svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
     <path d="M8 36c4-14 16-24 32-26-4 14-12 24-26 26z" fill="#0284C7" stroke="#0C4A6E" stroke-width="2.4" stroke-linejoin="round"/>
@@ -466,5 +531,414 @@ export const ANIMAL_SVGS = {
     <circle cx="87" cy="50" r="3.4" fill="#FFFFFF"/>
     <circle cx="88" cy="50" r="1.8" fill="#0F172A"/>
     <path d="M84 60q4 3 8 0" fill="none" stroke="#450A0A" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>`,
+
+  // ---- PR 7 Wild Mammals (9 new) ----
+  tiger: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <circle cx="34" cy="34" r="11" fill="#F97316" stroke="#7C2D12" stroke-width="3"/>
+    <circle cx="86" cy="34" r="11" fill="#F97316" stroke="#7C2D12" stroke-width="3"/>
+    <circle cx="60" cy="60" r="32" fill="#FB923C" stroke="#7C2D12" stroke-width="3.5"/>
+    <path d="M46 32v10M60 28v12M74 32v10M30 56h10M80 56h10" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="60" cy="70" rx="14" ry="10" fill="#FFF7ED"/>
+    <circle cx="49" cy="56" r="3.6" fill="#0F172A"/><circle cx="71" cy="56" r="3.6" fill="#0F172A"/>
+    <polygon points="55,64 65,64 60,70" fill="#EC4899"/>
+  </svg>`,
+
+  cheetah: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <circle cx="38" cy="36" r="9" fill="#FBBF24" stroke="#92400E" stroke-width="3"/>
+    <circle cx="82" cy="36" r="9" fill="#FBBF24" stroke="#92400E" stroke-width="3"/>
+    <circle cx="60" cy="60" r="29" fill="#FCD34D" stroke="#92400E" stroke-width="3.5"/>
+    <circle cx="44" cy="44" r="2.6" fill="#1E293B"/><circle cx="76" cy="44" r="2.6" fill="#1E293B"/>
+    <circle cx="60" cy="38" r="2.6" fill="#1E293B"/>
+    <circle cx="50" cy="56" r="3.6" fill="#0F172A"/><circle cx="70" cy="56" r="3.6" fill="#0F172A"/>
+    <path d="M49 60c-2 6-3 10-4 14M71 60c2 6 3 10 4 14" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/>
+    <polygon points="55,65 65,65 60,71" fill="#1E293B"/>
+  </svg>`,
+
+  panda: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <circle cx="34" cy="32" r="13" fill="#1E293B"/>
+    <circle cx="86" cy="32" r="13" fill="#1E293B"/>
+    <circle cx="60" cy="60" r="32" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+    <ellipse cx="46" cy="56" rx="9" ry="11" fill="#1E293B" transform="rotate(-15 46 56)"/>
+    <ellipse cx="74" cy="56" rx="9" ry="11" fill="#1E293B" transform="rotate(15 74 56)"/>
+    <circle cx="47" cy="55" r="3" fill="#FFFFFF"/><circle cx="73" cy="55" r="3" fill="#FFFFFF"/>
+    <ellipse cx="60" cy="68" rx="6" ry="4" fill="#1E293B"/>
+    <path d="M54 75q6 5 12 0" fill="none" stroke="#1E293B" stroke-width="2.6" stroke-linecap="round"/>
+  </svg>`,
+
+  kangaroo: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <ellipse cx="46" cy="24" rx="7" ry="16" fill="#D97706" stroke="#78350F" stroke-width="3" transform="rotate(-14 46 24)"/>
+    <ellipse cx="66" cy="24" rx="7" ry="16" fill="#D97706" stroke="#78350F" stroke-width="3" transform="rotate(14 66 24)"/>
+    <path d="M34 92c-14 2-20-6-22-14 10 2 18 0 24-4" fill="none" stroke="#B45309" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="58" cy="72" rx="22" ry="26" fill="#D97706" stroke="#78350F" stroke-width="3.5"/>
+    <ellipse cx="58" cy="40" rx="16" ry="14" fill="#F59E0B" stroke="#78350F" stroke-width="3"/>
+    <path d="M46 72c6 6 18 6 24 0v14c-6 6-18 6-24 0z" fill="#FEF3C7" stroke="#92400E" stroke-width="2.5"/>
+    <circle cx="52" cy="38" r="3" fill="#0F172A"/><circle cx="64" cy="38" r="3" fill="#0F172A"/>
+  </svg>`,
+
+  koala: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <circle cx="28" cy="50" r="18" fill="#94A3B8" stroke="#334155" stroke-width="3.5"/>
+    <circle cx="28" cy="50" r="10" fill="#F1F5F9"/>
+    <circle cx="92" cy="50" r="18" fill="#94A3B8" stroke="#334155" stroke-width="3.5"/>
+    <circle cx="92" cy="50" r="10" fill="#F1F5F9"/>
+    <circle cx="60" cy="60" r="30" fill="#CBD5E1" stroke="#334155" stroke-width="3.5"/>
+    <circle cx="47" cy="56" r="3.6" fill="#0F172A"/><circle cx="73" cy="56" r="3.6" fill="#0F172A"/>
+    <ellipse cx="60" cy="64" rx="7" ry="11" fill="#1E293B"/>
+  </svg>`,
+
+  hippo: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <circle cx="38" cy="30" r="9" fill="#8B5CF6" stroke="#4C1D95" stroke-width="3"/>
+    <circle cx="82" cy="30" r="9" fill="#8B5CF6" stroke="#4C1D95" stroke-width="3"/>
+    <circle cx="60" cy="54" r="28" fill="#A78BFA" stroke="#4C1D95" stroke-width="3.5"/>
+    <rect x="28" y="58" width="64" height="36" rx="18" fill="#C4B5FD" stroke="#4C1D95" stroke-width="3.5"/>
+    <circle cx="48" cy="48" r="3.6" fill="#0F172A"/><circle cx="72" cy="48" r="3.6" fill="#0F172A"/>
+    <circle cx="46" cy="70" r="4" fill="#4C1D95"/><circle cx="74" cy="70" r="4" fill="#4C1D95"/>
+    <rect x="44" y="84" width="8" height="8" rx="2" fill="#FFFFFF"/><rect x="68" y="84" width="8" height="8" rx="2" fill="#FFFFFF"/>
+  </svg>`,
+
+  rhino: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M20 84V52c0-14 14-24 34-24h18l20 18v24H74v14H54V72H38v12z" fill="#94A3B8" stroke="#334155" stroke-width="3.5" stroke-linejoin="round"/>
+    <polygon points="90,50 106,24 80,40" fill="#FEF9C3" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="74" cy="48" r="3.6" fill="#0F172A"/>
+  </svg>`,
+
+  zebra: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <ellipse cx="42" cy="28" rx="7" ry="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+    <ellipse cx="78" cy="28" rx="7" ry="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+    <ellipse cx="60" cy="64" rx="28" ry="32" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+    <path d="M36 48l14 6M84 48l-14 6M34 64l14 4M86 64l-14 4M60 32v14" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="60" cy="84" rx="16" ry="11" fill="#334155"/>
+    <circle cx="49" cy="58" r="3.6" fill="#0F172A"/><circle cx="71" cy="58" r="3.6" fill="#0F172A"/>
+  </svg>`,
+
+  wolf: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <polygon points="28,48 34,18 52,38" fill="#64748B" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+    <polygon points="92,48 86,18 68,38" fill="#64748B" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+    <polygon points="60,96 28,60 36,38 84,38 92,60" fill="#94A3B8" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+    <polygon points="60,94 42,66 78,66" fill="#F1F5F9"/>
+    <circle cx="48" cy="56" r="3.8" fill="#FACC15" stroke="#0F172A" stroke-width="1.5"/>
+    <circle cx="72" cy="56" r="3.8" fill="#FACC15" stroke="#0F172A" stroke-width="1.5"/>
+    <polygon points="54,78 66,78 60,86" fill="#0F172A"/>
+  </svg>`,
+
+  // ---- PR 7 Farm & Pets (10 new) ----
+  dog: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <ellipse cx="26" cy="60" rx="13" ry="26" fill="#92400E" stroke="#451A03" stroke-width="3.5"/>
+    <ellipse cx="94" cy="60" rx="13" ry="26" fill="#92400E" stroke="#451A03" stroke-width="3.5"/>
+    <circle cx="60" cy="60" r="30" fill="#D97706" stroke="#451A03" stroke-width="3.5"/>
+    <ellipse cx="60" cy="72" rx="15" ry="11" fill="#FEF3C7"/>
+    <circle cx="48" cy="54" r="4" fill="#0F172A"/><circle cx="72" cy="54" r="4" fill="#0F172A"/>
+    <ellipse cx="60" cy="67" rx="7" ry="5" fill="#1E293B"/>
+    <path d="M53 76q7 6 14 0" fill="none" stroke="#451A03" stroke-width="3" stroke-linecap="round"/>
+  </svg>`,
+
+  cat: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <polygon points="28,50 32,20 52,38" fill="#F59E0B" stroke="#78350F" stroke-width="3.5" stroke-linejoin="round"/>
+    <polygon points="92,50 88,20 68,38" fill="#F59E0B" stroke="#78350F" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="60" cy="64" r="30" fill="#FBBF24" stroke="#78350F" stroke-width="3.5"/>
+    <circle cx="48" cy="58" r="4" fill="#0F172A"/><circle cx="72" cy="58" r="4" fill="#0F172A"/>
+    <polygon points="55,67 65,67 60,73" fill="#EC4899"/>
+    <path d="M22 64h16M22 72h16M82 64h16M82 72h16" stroke="#78350F" stroke-width="2.6" stroke-linecap="round"/>
+  </svg>`,
+
+  horse: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <polygon points="38,34 44,16 54,32" fill="#92400E" stroke="#451A03" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="82,34 76,16 66,32" fill="#92400E" stroke="#451A03" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="38" y="30" width="44" height="66" rx="20" fill="#B45309" stroke="#451A03" stroke-width="3.5"/>
+    <path d="M54 28h12v22H54z" fill="#FEF3C7"/>
+    <ellipse cx="60" cy="82" rx="20" ry="14" fill="#FDE68A" stroke="#451A03" stroke-width="2.5"/>
+    <circle cx="48" cy="54" r="3.8" fill="#0F172A"/><circle cx="72" cy="54" r="3.8" fill="#0F172A"/>
+    <circle cx="52" cy="80" r="3" fill="#451A03"/><circle cx="68" cy="80" r="3" fill="#451A03"/>
+  </svg>`,
+
+  cow: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M34 32c-6-8-4-16 4-16M86 32c6-8 4-16-4-16" fill="none" stroke="#FDE68A" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="26" cy="46" rx="12" ry="7" fill="#1E293B"/>
+    <ellipse cx="94" cy="46" rx="12" ry="7" fill="#1E293B"/>
+    <rect x="32" y="30" width="56" height="58" rx="22" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+    <circle cx="44" cy="44" r="10" fill="#1E293B"/>
+    <ellipse cx="60" cy="78" rx="26" ry="16" fill="#FBCFE8" stroke="#9D174D" stroke-width="3"/>
+    <circle cx="48" cy="54" r="3.8" fill="#0F172A"/><circle cx="72" cy="54" r="3.8" fill="#0F172A"/>
+    <circle cx="50" cy="78" r="3.5" fill="#9D174D"/><circle cx="70" cy="78" r="3.5" fill="#9D174D"/>
+  </svg>`,
+
+  sheep: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <circle cx="40" cy="42" r="18" fill="#F8FAFC" stroke="#94A3B8" stroke-width="3"/>
+    <circle cx="80" cy="42" r="18" fill="#F8FAFC" stroke="#94A3B8" stroke-width="3"/>
+    <circle cx="60" cy="34" r="20" fill="#F8FAFC" stroke="#94A3B8" stroke-width="3"/>
+    <circle cx="38" cy="74" r="18" fill="#F8FAFC" stroke="#94A3B8" stroke-width="3"/>
+    <circle cx="82" cy="74" r="18" fill="#F8FAFC" stroke="#94A3B8" stroke-width="3"/>
+    <ellipse cx="60" cy="66" rx="22" ry="26" fill="#334155" stroke="#0F172A" stroke-width="3"/>
+    <circle cx="52" cy="60" r="3.5" fill="#FFFFFF"/><circle cx="68" cy="60" r="3.5" fill="#FFFFFF"/>
+    <path d="M54 74q6 5 12 0" fill="none" stroke="#F8FAFC" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>`,
+
+  pig: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <polygon points="28,44 34,20 50,36" fill="#F472B6" stroke="#9D174D" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="92,44 86,20 70,36" fill="#F472B6" stroke="#9D174D" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="60" cy="62" r="32" fill="#FBCFE8" stroke="#9D174D" stroke-width="3.5"/>
+    <circle cx="48" cy="54" r="3.8" fill="#0F172A"/><circle cx="72" cy="54" r="3.8" fill="#0F172A"/>
+    <ellipse cx="60" cy="70" rx="15" ry="11" fill="#F472B6" stroke="#9D174D" stroke-width="2.8"/>
+    <circle cx="54" cy="70" r="3" fill="#831843"/><circle cx="66" cy="70" r="3" fill="#831843"/>
+  </svg>`,
+
+  rabbit: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <ellipse cx="44" cy="30" rx="10" ry="24" fill="#FFFFFF" stroke="#475569" stroke-width="3.5"/>
+    <ellipse cx="44" cy="31" rx="5" ry="16" fill="#FBCFE8"/>
+    <ellipse cx="76" cy="30" rx="10" ry="24" fill="#FFFFFF" stroke="#475569" stroke-width="3.5"/>
+    <ellipse cx="76" cy="31" rx="5" ry="16" fill="#FBCFE8"/>
+    <circle cx="60" cy="70" r="28" fill="#FFFFFF" stroke="#475569" stroke-width="3.5"/>
+    <circle cx="50" cy="65" r="3.8" fill="#0F172A"/><circle cx="70" cy="65" r="3.8" fill="#0F172A"/>
+    <polygon points="56,73 64,73 60,79" fill="#EC4899"/>
+  </svg>`,
+
+  goat: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M46 32c-4-14-12-18-16-14M74 32c4-14 12-18 16-14" fill="none" stroke="#92400E" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="60" cy="60" rx="24" ry="30" fill="#F8FAFC" stroke="#475569" stroke-width="3.5"/>
+    <polygon points="52,88 68,88 60,104" fill="#CBD5E1" stroke="#475569" stroke-width="2.5"/>
+    <circle cx="50" cy="54" r="3.6" fill="#0F172A"/><circle cx="70" cy="54" r="3.6" fill="#0F172A"/>
+    <path d="M54 74q6 4 12 0" fill="none" stroke="#475569" stroke-width="2.8" stroke-linecap="round"/>
+  </svg>`,
+
+  rooster: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M44 26c4-10 12-10 14 0 4-10 12-8 12 2 6-6 12-2 10 8H44z" fill="#EF4444" stroke="#991B1B" stroke-width="2.5"/>
+    <circle cx="60" cy="58" r="26" fill="#FEF3C7" stroke="#92400E" stroke-width="3.5"/>
+    <polygon points="82,56 102,62 82,68" fill="#F59E0B" stroke="#92400E" stroke-width="2.5" stroke-linejoin="round"/>
+    <ellipse cx="76" cy="76" rx="7" ry="10" fill="#EF4444" stroke="#991B1B" stroke-width="2.2"/>
+    <circle cx="68" cy="52" r="3.8" fill="#0F172A"/>
+  </svg>`,
+
+  duck: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <ellipse cx="52" cy="76" rx="34" ry="22" fill="#FACC15" stroke="#A16207" stroke-width="3.5"/>
+    <circle cx="74" cy="44" r="20" fill="#FDE047" stroke="#A16207" stroke-width="3.5"/>
+    <ellipse cx="96" cy="48" rx="14" ry="7" fill="#F97316" stroke="#9A3412" stroke-width="2.8"/>
+    <circle cx="78" cy="40" r="3.6" fill="#0F172A"/>
+    <path d="M16 98q14-6 28 0t28 0 28 0" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+  </svg>`,
+
+  // ---- PR 7 Birds (6 new) ----
+  flamingo: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M56 76v32M66 76l10 14-14 4" fill="none" stroke="#EC4899" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="56" cy="68" rx="26" ry="16" fill="#F472B6" stroke="#9D174D" stroke-width="3"/>
+    <path d="M74 62c8-16 2-36-8-38s-12 6-6 12" fill="none" stroke="#F472B6" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="64" cy="24" r="9" fill="#F472B6" stroke="#9D174D" stroke-width="2.5"/>
+    <path d="M56 26c-8 0-12 6-10 12" fill="none" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round"/>
+  </svg>`,
+
+  peacock: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <circle cx="60" cy="60" r="44" fill="#10B981" stroke="#065F46" stroke-width="3"/>
+    <circle cx="34" cy="40" r="7" fill="#3B82F6" stroke="#FACC15" stroke-width="3"/>
+    <circle cx="60" cy="26" r="7" fill="#3B82F6" stroke="#FACC15" stroke-width="3"/>
+    <circle cx="86" cy="40" r="7" fill="#3B82F6" stroke="#FACC15" stroke-width="3"/>
+    <circle cx="28" cy="66" r="7" fill="#3B82F6" stroke="#FACC15" stroke-width="3"/>
+    <circle cx="92" cy="66" r="7" fill="#3B82F6" stroke="#FACC15" stroke-width="3"/>
+    <ellipse cx="60" cy="80" rx="16" ry="22" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="3"/>
+    <circle cx="60" cy="54" r="12" fill="#2563EB" stroke="#1E3A8A" stroke-width="3"/>
+    <polygon points="56,56 64,56 60,64" fill="#FACC15"/>
+  </svg>`,
+
+  toucan: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <ellipse cx="44" cy="68" rx="22" ry="30" fill="#1E293B" stroke="#0F172A" stroke-width="3"/>
+    <ellipse cx="52" cy="58" rx="12" ry="16" fill="#FDE047"/>
+    <path d="M58 38h44c6 8 4 18-8 20H58z" fill="#F97316" stroke="#7C2D12" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M88 38h14c4 6 4 12-4 16H88z" fill="#EF4444"/>
+    <circle cx="52" cy="46" r="3.5" fill="#0F172A"/>
+  </svg>`,
+
+  stork: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M52 72v34M64 72v34" stroke="#F97316" stroke-width="4.5" stroke-linecap="round"/>
+    <ellipse cx="56" cy="64" rx="26" ry="16" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+    <path d="M32 62h22l-16 14z" fill="#1E293B"/>
+    <circle cx="76" cy="36" r="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+    <polygon points="86,32 112,38 86,42" fill="#EF4444" stroke="#991B1B" stroke-width="2"/>
+    <circle cx="79" cy="34" r="3" fill="#0F172A"/>
+  </svg>`,
+
+  swan: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M22 76c0-18 18-24 38-20 14 2 24 12 28 24H22z" fill="#FFFFFF" stroke="#475569" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M74 70c8-18 14-42 2-46s-14 8-8 14" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+    <path d="M74 70c8-18 14-42 2-46s-14 8-8 14" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+    <polygon points="62,34 50,39 62,42" fill="#F97316"/>
+    <path d="M12 88q14-6 28 0t28 0 28 0 12 0" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+  </svg>`,
+
+  woodpecker: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <rect x="82" y="14" width="22" height="92" rx="6" fill="#92400E" stroke="#451A03" stroke-width="3"/>
+    <ellipse cx="52" cy="68" rx="18" ry="26" fill="#1E293B" stroke="#0F172A" stroke-width="3"/>
+    <ellipse cx="58" cy="70" rx="10" ry="16" fill="#FFFFFF"/>
+    <circle cx="56" cy="38" r="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+    <path d="M44 26c6-8 18-8 22 0z" fill="#EF4444"/>
+    <polygon points="68,36 86,40 68,44" fill="#64748B" stroke="#1E293B" stroke-width="2"/>
+    <circle cx="60" cy="36" r="3" fill="#0F172A"/>
+  </svg>`,
+
+  // ---- PR 7 Reptiles & Amphibians (4 new) ----
+  iguana: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M14 78c14-18 32-24 58-20l24-8 8 18-16 14H28z" fill="#22C55E" stroke="#14532D" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M36 58l6-10 6 10 6-10 6 10 6-10 6 10" fill="none" stroke="#15803D" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="88" cy="58" r="3.6" fill="#0F172A"/>
+    <path d="M12 92h94" stroke="#92400E" stroke-width="6" stroke-linecap="round"/>
+  </svg>`,
+
+  cobra: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <ellipse cx="60" cy="92" rx="36" ry="14" fill="#D97706" stroke="#78350F" stroke-width="3.5"/>
+    <path d="M60 88V44" stroke="#F59E0B" stroke-width="14" stroke-linecap="round"/>
+    <ellipse cx="60" cy="44" rx="24" ry="22" fill="#D97706" stroke="#78350F" stroke-width="3.5"/>
+    <ellipse cx="60" cy="48" rx="12" ry="14" fill="#FEF3C7"/>
+    <circle cx="52" cy="36" r="3.4" fill="#0F172A"/><circle cx="68" cy="36" r="3.4" fill="#0F172A"/>
+    <path d="M60 46v10l-4 4M60 56l4 4" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round"/>
+  </svg>`,
+
+  salamander: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M16 74c12-14 34-20 62-16 14 2 24 8 24 14s-12 12-26 12H36c-12 0-20-4-20-10z" fill="#1E293B" stroke="#0F172A" stroke-width="3.5"/>
+    <circle cx="46" cy="68" r="6" fill="#FACC15"/><circle cx="66" cy="66" r="6.5" fill="#FACC15"/>
+    <circle cx="84" cy="68" r="5" fill="#FACC15"/>
+    <circle cx="94" cy="66" r="3" fill="#FFFFFF"/>
+  </svg>`,
+
+  gecko: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M22 86c8-18 24-28 44-32 14-2 26-10 30-16 6 6 2 20-12 28-18 10-32 18-48 24z" fill="#4ADE80" stroke="#15803D" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="86" cy="46" r="4.5" fill="#FACC15" stroke="#0F172A" stroke-width="2"/>
+    <circle cx="56" cy="66" r="4" fill="#EF4444"/><circle cx="68" cy="58" r="4" fill="#EF4444"/>
+  </svg>`,
+
+  // ---- PR 7 Marine Life (6 new) ----
+  orca: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <polygon points="56,42 68,16 74,44" fill="#0F172A"/>
+    <path d="M16 72c12-24 42-34 72-24 12 4 18 14 18 22-12 10-32 18-56 18-16 0-28-6-34-16z" fill="#0F172A" stroke="#1E293B" stroke-width="3"/>
+    <ellipse cx="82" cy="56" rx="9" ry="5" fill="#FFFFFF"/>
+    <path d="M36 78c18 8 42 8 62-4" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+  </svg>`,
+
+  seahorse: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M62 24c14 0 18 12 10 22-10 12-6 26 2 38 6 10-4 22-14 18-8-4-6-14 2-14" fill="none" stroke="#F59E0B" stroke-width="14" stroke-linecap="round"/>
+    <path d="M62 24c14 0 18 12 10 22-10 12-6 26 2 38 6 10-4 22-14 18-8-4-6-14 2-14" fill="none" stroke="#92400E" stroke-width="3" stroke-linecap="round"/>
+    <path d="M74 30h16" stroke="#F59E0B" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="66" cy="28" r="3.4" fill="#0F172A"/>
+  </svg>`,
+
+  manta_ray: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M60 88v22" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+    <path d="M10 56L60 22l50 34-50 34z" fill="#3B82F6" stroke="#1E3A8A" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M36 56l24-16 24 16-24 18z" fill="#93C5FD" opacity="0.65"/>
+    <circle cx="50" cy="40" r="3" fill="#0F172A"/><circle cx="70" cy="40" r="3" fill="#0F172A"/>
+  </svg>`,
+
+  jellyfish: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M24 56a36 32 0 0 1 72 0z" fill="#E879F9" stroke="#86198F" stroke-width="3.5"/>
+    <path d="M36 56q-6 20 4 38M52 56q6 22-4 42M68 56q-6 22 4 42M84 56q6 20-4 38" fill="none" stroke="#C026D3" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="48" cy="42" r="4" fill="#FAE8FF"/><circle cx="72" cy="42" r="4" fill="#FAE8FF"/>
+  </svg>`,
+
+  crab: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M30 48c-12-12-12-26 0-28 8 4 8 16 2 22M90 48c12-12 12-26 0-28-8 4-8 16-2 22" fill="#EF4444" stroke="#991B1B" stroke-width="3"/>
+    <ellipse cx="60" cy="70" rx="34" ry="22" fill="#EF4444" stroke="#991B1B" stroke-width="3.5"/>
+    <circle cx="48" cy="48" r="5" fill="#FFFFFF" stroke="#991B1B" stroke-width="2"/><circle cx="48" cy="48" r="2.5" fill="#0F172A"/>
+    <circle cx="72" cy="48" r="5" fill="#FFFFFF" stroke="#991B1B" stroke-width="2"/><circle cx="72" cy="48" r="2.5" fill="#0F172A"/>
+    <path d="M28 74l-14 10M30 84l-12 12M92 74l14 10M90 84l12 12" stroke="#991B1B" stroke-width="4" stroke-linecap="round"/>
+  </svg>`,
+
+  seal: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <ellipse cx="60" cy="76" rx="34" ry="24" fill="#94A3B8" stroke="#334155" stroke-width="3.5"/>
+    <circle cx="60" cy="44" r="22" fill="#CBD5E1" stroke="#334155" stroke-width="3.5"/>
+    <circle cx="51" cy="40" r="3.8" fill="#0F172A"/><circle cx="69" cy="40" r="3.8" fill="#0F172A"/>
+    <ellipse cx="60" cy="49" rx="6" ry="4" fill="#1E293B"/>
+    <path d="M36 50h12M36 55h12M72 50h12M72 55h12" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/>
+  </svg>`,
+
+  // ---- PR 7 Insects (4 new) ----
+  dragonfly: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <ellipse cx="34" cy="44" rx="24" ry="8" fill="#BAE6FD" stroke="#0284C7" stroke-width="2.5" transform="rotate(-14 34 44)"/>
+    <ellipse cx="86" cy="44" rx="24" ry="8" fill="#BAE6FD" stroke="#0284C7" stroke-width="2.5" transform="rotate(14 86 44)"/>
+    <ellipse cx="34" cy="60" rx="22" ry="7" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5" transform="rotate(10 34 60)"/>
+    <ellipse cx="86" cy="60" rx="22" ry="7" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5" transform="rotate(-10 86 60)"/>
+    <rect x="56" y="28" width="8" height="72" rx="4" fill="#0284C7" stroke="#0C4A6E" stroke-width="2.5"/>
+    <circle cx="56" cy="28" r="6" fill="#38BDF8" stroke="#0C4A6E" stroke-width="2"/><circle cx="64" cy="28" r="6" fill="#38BDF8" stroke="#0C4A6E" stroke-width="2"/>
+  </svg>`,
+
+  grasshopper: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M44 68l-14-26-14 36" fill="none" stroke="#15803D" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="62" cy="66" rx="34" ry="15" fill="#22C55E" stroke="#14532D" stroke-width="3.5"/>
+    <circle cx="92" cy="58" r="12" fill="#4ADE80" stroke="#14532D" stroke-width="3"/>
+    <circle cx="96" cy="54" r="3.4" fill="#0F172A"/>
+    <path d="M96 46q8-14 16-14" fill="none" stroke="#14532D" stroke-width="2.8" stroke-linecap="round"/>
+  </svg>`,
+
+  firefly: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <circle cx="34" cy="76" r="22" fill="#FDE047" opacity="0.45"/>
+    <ellipse cx="56" cy="40" rx="22" ry="11" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2.5" transform="rotate(-22 56 40)"/>
+    <ellipse cx="74" cy="42" rx="22" ry="11" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2.5" transform="rotate(20 74 42)"/>
+    <ellipse cx="60" cy="68" rx="30" ry="16" fill="#334155" stroke="#0F172A" stroke-width="3"/>
+    <ellipse cx="38" cy="72" rx="12" ry="11" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/>
+    <circle cx="84" cy="64" r="3.4" fill="#FFFFFF"/>
+  </svg>`,
+
+  stag_beetle: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <path d="M48 34c-8-14-4-24 6-24M72 34c8-14 4-24-6-24" fill="none" stroke="#78350F" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="60" cy="44" r="16" fill="#451A03" stroke="#1E293B" stroke-width="3"/>
+    <ellipse cx="60" cy="78" rx="26" ry="28" fill="#78350F" stroke="#1E293B" stroke-width="3.5"/>
+    <path d="M60 52v54" stroke="#1E293B" stroke-width="3"/>
+    <path d="M34 66l-14-8M34 82l-14 4M86 66l14-8M86 82l14 4" stroke="#451A03" stroke-width="4" stroke-linecap="round"/>
+  </svg>`,
+};
+
+/** 8 crisp custom SVG illustrations for the Nature Wonders Discovery tab (Drawing mode fallback). */
+export const NATURE_WONDER_SVGS = {
+  volcano: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <circle cx="60" cy="60" r="54" fill="#FEE2E2"/>
+    <path d="M52 24c4-10 12-10 16 0 8-4 14 4 8 12H44c-6-8 0-16 8-12z" fill="#94A3B8"/>
+    <polygon points="16,96 48,38 72,38 104,96" fill="#78350F" stroke="#451A03" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M48 38h24l-4 16-8-6-8 8z" fill="#EF4444"/>
+    <path d="M56 38l4 24 4-24z" fill="#FACC15"/>
+  </svg>`,
+  waterfall: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <circle cx="60" cy="60" r="54" fill="#E0F2FE"/>
+    <path d="M14 42h92v54H14z" fill="#64748B"/>
+    <rect x="40" y="34" width="40" height="58" rx="6" fill="#38BDF8"/>
+    <path d="M48 38v48M60 36v52M72 38v48" stroke="#E0F2FE" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="60" cy="94" rx="44" ry="12" fill="#0284C7"/>
+  </svg>`,
+  rainbow: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <circle cx="60" cy="60" r="54" fill="#E0F2FE"/>
+    <path d="M18 82a42 42 0 0 1 84 0" fill="none" stroke="#EF4444" stroke-width="7"/>
+    <path d="M25 82a35 35 0 0 1 70 0" fill="none" stroke="#F59E0B" stroke-width="7"/>
+    <path d="M32 82a28 28 0 0 1 56 0" fill="none" stroke="#22C55E" stroke-width="7"/>
+    <path d="M39 82a21 21 0 0 1 42 0" fill="none" stroke="#3B82F6" stroke-width="7"/>
+    <circle cx="24" cy="84" r="12" fill="#FFFFFF"/><circle cx="96" cy="84" r="12" fill="#FFFFFF"/>
+  </svg>`,
+  desert: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <circle cx="60" cy="60" r="54" fill="#FEF3C7"/>
+    <circle cx="84" cy="34" r="14" fill="#FACC15"/>
+    <path d="M10 86q28-26 58-6t42-4v24H10z" fill="#F59E0B"/>
+    <path d="M10 94q36-18 68-4t32 0v14H10z" fill="#D97706"/>
+    <path d="M34 80V54M34 66h-8v-8M34 62h8v-8" fill="none" stroke="#16A34A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`,
+  coral_reef: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <circle cx="60" cy="60" r="54" fill="#DBEAFE"/>
+    <path d="M36 96V64m0 14l-12-12m12 4l12-12" fill="none" stroke="#F43F5E" stroke-width="7" stroke-linecap="round"/>
+    <path d="M82 96V60m0 16l-10-12m10 2l12-10" fill="none" stroke="#FB923C" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="56" cy="42" rx="14" ry="8" fill="#FACC15" stroke="#A16207" stroke-width="2"/>
+    <polygon points="70,42 80,34 80,50" fill="#FACC15" stroke="#A16207" stroke-width="2"/>
+  </svg>`,
+  rainforest: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <circle cx="60" cy="60" r="54" fill="#DCFCE7"/>
+    <rect x="34" y="60" width="10" height="36" fill="#78350F"/>
+    <rect x="74" y="54" width="12" height="42" fill="#78350F"/>
+    <circle cx="38" cy="48" r="22" fill="#16A34A"/>
+    <circle cx="80" cy="44" r="24" fill="#15803D"/>
+    <circle cx="58" cy="34" r="20" fill="#22C55E"/>
+  </svg>`,
+  glacier: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <circle cx="60" cy="60" r="54" fill="#E0F2FE"/>
+    <polygon points="18,84 44,32 64,54 82,26 104,84" fill="#BAE6FD" stroke="#0284C7" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="44,32 54,84 18,84" fill="#FFFFFF" opacity="0.65"/>
+    <rect x="10" y="82" width="100" height="22" rx="8" fill="#0284C7"/>
+  </svg>`,
+  mountain: `<svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+    <circle cx="60" cy="60" r="54" fill="#E0E7FF"/>
+    <polygon points="12,96 52,28 92,96" fill="#64748B" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="48,96 80,44 110,96" fill="#475569" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="52,28 40,48 52,44 64,48" fill="#FFFFFF"/>
+    <polygon points="80,44 71,59 80,56 89,59" fill="#FFFFFF"/>
   </svg>`,
 };

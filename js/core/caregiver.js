@@ -133,45 +133,49 @@ export function renderOfflineReadiness() {
 
   const cachedAudio = Number(status.cachedAudio) || 0;
   const totalAudio = Number(status.totalAudio) || 0;
+  const cachedPhotos = Number(status.cachedPhotos) || 0;
+  const totalPhotos = Number(status.totalPhotos) || 0;
   const cachedCore = Number(status.cachedCore) || 0;
   const totalCore = Number(status.totalCore) || 0;
   const isBusy = Boolean(status.inProgress || offlineSyncRequested);
 
-  const totalItems = totalCore + totalAudio;
-  const cachedItems = cachedCore + cachedAudio;
+  const totalItems = totalCore + totalAudio + totalPhotos;
+  const cachedItems = cachedCore + cachedAudio + cachedPhotos;
   const pct = totalItems > 0 ? Math.min(100, Math.round((cachedItems / totalItems) * 100)) : 0;
 
   barEl.style.width = `${pct}%`;
-  badgeEl.textContent = totalAudio > 0 ? `${cachedAudio} / ${totalAudio}` : `${pct}%`;
+  badgeEl.textContent =
+    totalAudio > 0 || totalPhotos > 0
+      ? `${cachedAudio}/${totalAudio} • ${cachedPhotos}/${totalPhotos}`
+      : `${pct}%`;
+
+  const counts = {
+    cachedAudio,
+    totalAudio,
+    cachedPhotos,
+    totalPhotos,
+    cachedCore,
+    totalCore,
+  };
 
   if (status.ready) {
     badgeEl.className = 'offline-badge offline-badge-ready';
-    textEl.textContent = t('caregiver.offlineReady', { cachedAudio, totalAudio });
+    textEl.textContent = t('caregiver.offlineReady', counts);
   } else if (isBusy) {
     badgeEl.className = 'offline-badge offline-badge-syncing';
-    textEl.textContent = t('caregiver.offlineSyncing', { cachedAudio, totalAudio });
-  } else if (status.error && cachedAudio < totalAudio) {
+    textEl.textContent = t('caregiver.offlineSyncing', counts);
+  } else if (status.error && (cachedAudio < totalAudio || cachedPhotos < totalPhotos)) {
     badgeEl.className = 'offline-badge offline-badge-pending';
-    textEl.textContent = `${t('caregiver.offlinePartial', {
-      cachedAudio,
-      totalAudio,
-      cachedCore,
-      totalCore,
-    })} — ${t('caregiver.offlineError')}`;
+    textEl.textContent = `${t('caregiver.offlinePartial', counts)} — ${t('caregiver.offlineError')}`;
   } else {
     badgeEl.className = 'offline-badge offline-badge-pending';
-    textEl.textContent = t('caregiver.offlinePartial', {
-      cachedAudio,
-      totalAudio,
-      cachedCore,
-      totalCore,
-    });
+    textEl.textContent = t('caregiver.offlinePartial', counts);
   }
 
   metaEl.textContent = t('caregiver.offlineMeta', {
     cachedCore,
     totalCore,
-    version: status.cacheVersion || 'kidnet-offline-v6',
+    version: status.cacheVersion || 'kidnet-offline-v8',
   });
 
   syncBtn.disabled = isBusy;

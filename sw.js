@@ -15,7 +15,7 @@
 
 importScripts('./js/core/sw_range.js');
 
-const CACHE_NAME = 'kidnet-offline-v7';
+const CACHE_NAME = 'kidnet-offline-v8';
 const AUDIO_PRECACHE_CONCURRENCY = 5;
 const PROGRESS_BROADCAST_INTERVAL = 8;
 
@@ -28,9 +28,11 @@ const PRECACHE_ASSETS = [
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/audio/manifest.json',
+  './assets/photos/manifest.json',
   './css/styles.css',
   './js/app.js',
   './js/core/audio.js',
+  './js/core/media.js',
   './js/core/i18n.js',
   './js/core/sha256.js',
   './js/core/state.js',
@@ -161,7 +163,64 @@ async function loadAudioClipUrls(cache) {
 }
 
 /**
- * Compute live offline cache readiness counters for core assets and audio clips.
+ * Load `assets/photos/manifest.json` (preferring Cache Storage, falling back to
+ * network) and extract the sorted list of validated scope-resolved WebP URLs.
+ * @param {Cache} cache
+ * @returns {Promise<string[]>}
+ */
+async function loadPhotoAssetUrls(cache) {
+  const manifestUrl = resolveScopeUrl('./assets/photos/manifest.json');
+  const manifestReq = makeCanonicalRequest(manifestUrl);
+
+  let response = await cache.match(manifestReq, { ignoreSearch: true });
+  if (!response || response.status !== 200) {
+    try {
+      const fetched = await fetch(manifestReq);
+      if (fetched && fetched.status === 200 && fetched.type === 'basic') {
+        await cache.put(manifestReq, fetched.clone());
+        response = fetched;
+      }
+    } catch (error) {
+      console.warn('[KidNet SW] Could not fetch photo manifest:', error);
+      return [];
+    }
+  }
+
+  if (!response) {
+    return [];
+  }
+
+  let data;
+  try {
+    data = await response.clone().json();
+  } catch (error) {
+    console.error('[KidNet SW] Failed to parse photo manifest JSON:', error);
+    return [];
+  }
+
+  if (!data || typeof data.photos !== 'object' || data.photos === null) {
+    return [];
+  }
+
+  const uniqueUrls = new Set();
+  for (const entry of Object.values(data.photos)) {
+    const relPath = entry && typeof entry === 'object' ? entry.path : null;
+    if (
+      typeof relPath === 'string' &&
+      relPath.startsWith('assets/photos/') &&
+      relPath.endsWith('.webp') &&
+      !relPath.includes('..') &&
+      !relPath.includes('://')
+    ) {
+      uniqueUrls.add(resolveScopeUrl(`./${relPath}`));
+    }
+  }
+
+  return Array.from(uniqueUrls).sort();
+}
+
+/**
+ * Compute live offline cache readiness counters for core assets, audio clips, and photos.
  * @returns {Promise<{
  *   type: string,
  *   ready: boolean,
@@ -169,6 +228,8 @@ async function loadAudioClipUrls(cache) {
  *   totalCore: number,
  *   cachedAudio: number,
  *   totalAudio: number,
+ *   cachedPhotos: number,
+ *   totalPhotos: number,
  *   cacheVersion: string,
  *   inProgress: boolean,
  *   error: string | null
@@ -178,6 +239,7 @@ async function getOfflineStatus() {
   const cache = await caches.open(CACHE_NAME);
   const coreUrls = getCorePrecacheUrls();
   const audioUrls = await loadAudioClipUrls(cache);
+  const photoUrls = await loadPhotoAssetUrls(cache);
 
   let cachedCore = 0;
   for (const url of coreUrls) {
@@ -193,13 +255,23 @@ async function getOfflineStatus() {
     }
   }
 
+  let cachedPhotos = 0;
+  for (const url of photoUrls) {
+    if (await hasValidCachedEntry(cache, url)) {
+      cachedPhotos += 1;
+    }
+  }
+
   const totalCore = coreUrls.length;
   const totalAudio = audioUrls.length;
+  const totalPhotos = photoUrls.length;
   const ready =
     totalCore > 0 &&
     cachedCore === totalCore &&
     totalAudio > 0 &&
-    cachedAudio === totalAudio;
+    cachedAudio === totalAudio &&
+    totalPhotos > 0 &&
+    cachedPhotos === totalPhotos;
 
   return {
     type: 'KIDNET_OFFLINE_STATUS',
@@ -208,6 +280,8 @@ async function getOfflineStatus() {
     totalCore,
     cachedAudio,
     totalAudio,
+    cachedPhotos,
+    totalPhotos,
     cacheVersion: CACHE_NAME,
     inProgress: Boolean(activePrecachePromise),
     error: lastPrecacheError,
@@ -295,17 +369,28 @@ function precacheAllAssets({ broadcast = true } = {}) {
     }
 
     const audioUrls = await loadAudioClipUrls(cache);
+    const photoUrls = await loadPhotoAssetUrls(cache);
     const totalCore = coreUrls.length;
     const totalAudio = audioUrls.length;
+    const totalPhotos = photoUrls.length;
 
-    // Partition into already-cached vs pending clips so repeat syncs are instant.
-    const pendingAudioUrls = [];
+    // Partition into already-cached vs pending media so repeat syncs are instant.
+    const pendingItems = [];
     let cachedAudio = 0;
     for (const url of audioUrls) {
       if (await hasValidCachedEntry(cache, url)) {
         cachedAudio += 1;
       } else {
-        pendingAudioUrls.push(url);
+        pendingItems.push({ kind: 'audio', url });
+      }
+    }
+
+    let cachedPhotos = 0;
+    for (const url of photoUrls) {
+      if (await hasValidCachedEntry(cache, url)) {
+        cachedPhotos += 1;
+      } else {
+        pendingItems.push({ kind: 'photo', url });
       }
     }
 
@@ -319,43 +404,51 @@ function precacheAllAssets({ broadcast = true } = {}) {
           totalCore > 0 &&
           cachedCore === totalCore &&
           totalAudio > 0 &&
-          cachedAudio === totalAudio,
+          cachedAudio === totalAudio &&
+          totalPhotos > 0 &&
+          cachedPhotos === totalPhotos,
         cachedCore,
         totalCore,
         cachedAudio,
         totalAudio,
+        cachedPhotos,
+        totalPhotos,
         cacheVersion: CACHE_NAME,
         inProgress,
         error: lastPrecacheError,
       });
     };
 
-    await emitProgress(pendingAudioUrls.length > 0);
+    await emitProgress(pendingItems.length > 0);
 
     // Bounded worker pool (4-6 concurrent fetches) avoids overwhelming mobile Chrome.
     let nextIndex = 0;
     let newlyCachedCount = 0;
 
     async function worker() {
-      while (nextIndex < pendingAudioUrls.length) {
+      while (nextIndex < pendingItems.length) {
         const currentIdx = nextIndex;
         nextIndex += 1;
-        const clipUrl = pendingAudioUrls[currentIdx];
+        const item = pendingItems[currentIdx];
         try {
-          await ensureAssetCached(cache, clipUrl);
-          cachedAudio += 1;
+          await ensureAssetCached(cache, item.url);
+          if (item.kind === 'photo') {
+            cachedPhotos += 1;
+          } else {
+            cachedAudio += 1;
+          }
           newlyCachedCount += 1;
           if (newlyCachedCount % PROGRESS_BROADCAST_INTERVAL === 0) {
             await emitProgress(true);
           }
         } catch (error) {
-          console.warn('[KidNet SW] Audio clip precache failed:', clipUrl, error);
+          console.warn(`[KidNet SW] ${item.kind} precache failed:`, item.url, error);
           lastPrecacheError = error instanceof Error ? error.message : String(error);
         }
       }
     }
 
-    const workerCount = Math.min(AUDIO_PRECACHE_CONCURRENCY, pendingAudioUrls.length);
+    const workerCount = Math.min(AUDIO_PRECACHE_CONCURRENCY, pendingItems.length);
     if (workerCount > 0) {
       const workers = [];
       for (let i = 0; i < workerCount; i += 1) {
@@ -370,11 +463,15 @@ function precacheAllAssets({ broadcast = true } = {}) {
         totalCore > 0 &&
         cachedCore === totalCore &&
         totalAudio > 0 &&
-        cachedAudio === totalAudio,
+        cachedAudio === totalAudio &&
+        totalPhotos > 0 &&
+        cachedPhotos === totalPhotos,
       cachedCore,
       totalCore,
       cachedAudio,
       totalAudio,
+      cachedPhotos,
+      totalPhotos,
       cacheVersion: CACHE_NAME,
       inProgress: false,
       error: lastPrecacheError,
@@ -452,6 +549,8 @@ self.addEventListener('message', (event) => {
             totalCore: PRECACHE_ASSETS.length,
             cachedAudio: 0,
             totalAudio: 0,
+            cachedPhotos: 0,
+            totalPhotos: 0,
             cacheVersion: CACHE_NAME,
             inProgress: false,
             error: error instanceof Error ? error.message : String(error),
@@ -474,6 +573,8 @@ self.addEventListener('message', (event) => {
             totalCore: PRECACHE_ASSETS.length,
             cachedAudio: 0,
             totalAudio: 0,
+            cachedPhotos: 0,
+            totalPhotos: 0,
             cacheVersion: CACHE_NAME,
             inProgress: false,
             error: error instanceof Error ? error.message : String(error),

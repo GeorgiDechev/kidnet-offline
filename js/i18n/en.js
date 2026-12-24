@@ -94,9 +94,9 @@ export default {
     "pinSaveError": "Could not save the new PIN.",
     "offlineTitle": "Offline Readiness (Airplane Mode)",
     "offlineChecking": "Checking offline cache...",
-    "offlineReady": "Offline Ready: {cachedAudio} / {totalAudio} audio clips — Ready for Airplane Mode",
-    "offlineSyncing": "Downloading offline pack: {cachedAudio} / {totalAudio} audio clips...",
-    "offlinePartial": "Offline cache: {cachedAudio} / {totalAudio} audio clips ({cachedCore} / {totalCore} app files)",
+    "offlineReady": "Offline Ready: Audio: {cachedAudio}/{totalAudio} • Photos: {cachedPhotos}/{totalPhotos} — Ready for Airplane Mode",
+    "offlineSyncing": "Downloading offline pack: Audio {cachedAudio}/{totalAudio} • Photos {cachedPhotos}/{totalPhotos}...",
+    "offlinePartial": "Offline cache: Audio {cachedAudio}/{totalAudio} • Photos {cachedPhotos}/{totalPhotos} ({cachedCore}/{totalCore} app files)",
     "offlineUnavailable": "Offline caching requires HTTPS (GitHub Pages) or localhost.",
     "offlineError": "Some files are not cached yet. Connect to the internet and try again.",
     "offlineSyncBtn": "Verify & Preload Offline Pack",
@@ -289,7 +289,12 @@ export default {
         "nebula": "Star Cloud",
         "supernova": "Supernova",
         "robot": "Space Robot",
-        "station": "Space Home"
+        "station": "Space Home",
+        "aurora": "Northern Lights",
+        "eclipse": "Eclipse",
+        "telescope": "Space Telescope",
+        "astronaut": "Astronaut",
+        "meteors": "Shooting Stars"
       },
       "tempTitle": "Temperature",
       "temp": {
@@ -424,6 +429,54 @@ export default {
             "The Space Station spreads huge blue solar wings to catch sunlight.",
             "Inside, astronauts float in the air and do cool science experiments!"
           ]
+        },
+        "aurora": {
+          "name": "Aurora Borealis",
+          "spoken": "Aurora Borealis. Magical green and purple ribbons of light dancing across the night sky!",
+          "facts": [
+            "Gentle solar winds paint glowing curtains of light high above the snowy poles.",
+            "Auroras shimmer in bright green, blue, and pink across cold starry nights!"
+          ]
+        },
+        "solar_eclipse": {
+          "name": "Solar Eclipse",
+          "spoken": "Solar Eclipse. When the Moon glides right in front of the Sun and reveals a glowing crown!",
+          "facts": [
+            "For a few magical minutes, the Moon covers the Sun and daytime feels like twilight.",
+            "A glowing white halo called the corona shines brightly around the dark ring!"
+          ]
+        },
+        "andromeda": {
+          "name": "Andromeda Galaxy",
+          "spoken": "Andromeda Galaxy. The giant sparkling spiral neighbor next door to our Milky Way!",
+          "facts": [
+            "Andromeda is a huge spinning galaxy filled with about a trillion bright stars.",
+            "It is the farthest cosmic wonder you can spot in a dark sky with just your eyes!"
+          ]
+        },
+        "james_webb": {
+          "name": "James Webb Telescope",
+          "spoken": "James Webb Space Telescope. A giant space explorer with shiny golden honeycomb mirrors!",
+          "facts": [
+            "Its huge golden mirror looks like a honeycomb and peers deep into space.",
+            "It snaps dazzling photos of baby stars and ancient faraway galaxies!"
+          ]
+        },
+        "astronaut_spacewalk": {
+          "name": "Astronaut Spacewalk",
+          "spoken": "Astronaut Spacewalk. A brave astronaut in a white spacesuit floating high above Earth!",
+          "facts": [
+            "A spacesuit works like a mini spaceship, keeping the astronaut cozy with fresh air.",
+            "Astronauts float outside to fix and upgrade the Space Station in orbit!"
+          ]
+        },
+        "meteor_shower": {
+          "name": "Meteor Shower",
+          "spoken": "Meteor Shower. Dozens of bright shooting stars zipping across the starry night sky!",
+          "facts": [
+            "Shooting stars are tiny bits of space dust that sparkle brightly as they zoom past.",
+            "On clear summer nights you can watch them streak across the sky and make a wish!"
+          ]
         }
       }
     },
@@ -461,6 +514,46 @@ export default {
         "bicycle": {
           "name": "Bicycle",
           "fact": "Pedal with your feet and ring the bright little bell."
+        },
+        "ambulance": {
+          "name": "Ambulance",
+          "fact": "Rushes with flashing lights and helpful medics to care for people."
+        },
+        "tractor": {
+          "name": "Tractor",
+          "fact": "Rolls on giant knobby tires to help farmers grow healthy crops."
+        },
+        "dump_truck": {
+          "name": "Dump Truck",
+          "fact": "Carries big loads of sand and rocks and tips its back bed to unload."
+        },
+        "crane": {
+          "name": "Crane",
+          "fact": "Uses a tall boom and sturdy hook to lift heavy beams high in the sky."
+        },
+        "helicopter": {
+          "name": "Helicopter",
+          "fact": "Spins big overhead blades so it can lift straight up and hover in midair!"
+        },
+        "submarine": {
+          "name": "Submarine",
+          "fact": "Dives deep beneath ocean waves to explore underwater reefs and sea life."
+        },
+        "motorcycle": {
+          "name": "Motorcycle",
+          "fact": "A zippy two-wheeled ride where riders always wear a safe helmet."
+        },
+        "tram": {
+          "name": "Tram",
+          "fact": "Glides smoothly along city rails using electric power and rings a cheerful bell!"
+        },
+        "snowplow": {
+          "name": "Snowplow",
+          "fact": "Pushes deep winter snow aside with its wide front blade to clear roads."
+        },
+        "hot_air_balloon": {
+          "name": "Hot Air Balloon",
+          "fact": "Fills with warm air and floats gently above hills like a colorful cloud!"
         }
       }
     }
@@ -479,7 +572,7 @@ export default {
       "hint": "Pick a group and tap an animal to hear its sound and fun facts!",
       "modeEncyclopedia": "Encyclopedia",
       "modeQuiz": "Animal Quiz",
-      "allGroups": "All (21)",
+      "allGroups": "All (60)",
       "quizGroupMode": "Which Group?",
       "quizHabitatMode": "Where Does It Live?",
       "quizGroupPrompt": "Which group does this animal belong to?",
@@ -496,7 +589,8 @@ export default {
         "birds": "Birds",
         "reptiles_amphibians": "Reptiles & Amphibians",
         "marine": "Marine Life",
-        "insects": "Insects"
+        "insects": "Insects",
+        "farm_pets": "Farm & Pets"
       },
       "habitats": {
         "land": "Land",
@@ -676,13 +770,327 @@ export default {
             "An ant can carry crumbs many times heavier than its own body!",
             "Thousands of ants build cozy underground tunnels together."
           ]
+        },
+        "tiger": {
+          "name": "Tiger",
+          "spoken": "Tiger. A big striped wild cat that loves swimming and leaping quietly!",
+          "facts": [
+            "Every tiger has its own one-of-a-kind pattern of dark stripes.",
+            "Unlike house cats, tigers love splashing and swimming in cool rivers!"
+          ]
+        },
+        "cheetah": {
+          "name": "Cheetah",
+          "spoken": "Cheetah. The fastest land animal on Earth with sleek spotted fur!",
+          "facts": [
+            "A cheetah can sprint faster than a car driving on the highway.",
+            "Dark tear stripes under its eyes help shield it from the bright savanna sun!"
+          ]
+        },
+        "panda": {
+          "name": "Giant Panda",
+          "spoken": "Giant Panda. A cuddly black-and-white bear that munches crunchy bamboo all day!",
+          "facts": [
+            "Giant pandas live in misty mountain bamboo forests in China.",
+            "They spend most of their day happily snacking on fresh bamboo shoots!"
+          ]
+        },
+        "kangaroo": {
+          "name": "Kangaroo",
+          "spoken": "Kangaroo. A bouncy Australian mammal that carries its baby in a cozy pouch!",
+          "facts": [
+            "Kangaroos make huge leaps and balance using their strong long tails.",
+            "A baby joey grows safe and snug inside its mother's warm pouch!"
+          ]
+        },
+        "koala": {
+          "name": "Koala",
+          "spoken": "Koala. A sleepy fluffy tree-hugger living high in Australian eucalyptus trees!",
+          "facts": [
+            "Koalas nap up to twenty hours a day tucked safely among tree branches.",
+            "They eat almost nothing except fresh eucalyptus leaves!"
+          ]
+        },
+        "hippo": {
+          "name": "Hippopotamus",
+          "spoken": "Hippopotamus. A giant river lover that stays cool in the water all day long!",
+          "facts": [
+            "Hippos have wide mouths and spend sunny afternoons relaxing in rivers.",
+            "At sunset, they wander onto land to munch fresh green grass!"
+          ]
+        },
+        "rhino": {
+          "name": "Rhinoceros",
+          "spoken": "Rhinoceros. A mighty mammal with thick armor-like skin and a curved horn!",
+          "facts": [
+            "Rhinos love rolling in cool mud to protect their skin from the hot sun.",
+            "Even though they are huge, they are gentle plant eaters!"
+          ]
+        },
+        "zebra": {
+          "name": "Zebra",
+          "spoken": "Zebra. A speedy wild horse wearing dazzling black-and-white stripes on the savanna!",
+          "facts": [
+            "No two zebras share the exact same stripe pattern.",
+            "Zebras travel together in big herds to look out for one another!"
+          ]
+        },
+        "wolf": {
+          "name": "Wolf",
+          "spoken": "Wolf. A clever forest mammal that lives in a close family pack and howls at the moon!",
+          "facts": [
+            "Wolves are wild cousins of the friendly pet dogs we know today.",
+            "They sing long howls across the forest to keep in touch with their pack!"
+          ]
+        },
+        "dog": {
+          "name": "Dog",
+          "spoken": "Dog. A loyal and cheerful pet friend that loves games and sunny walks!",
+          "facts": [
+            "Dogs have super noses and can hear soft sounds from far away.",
+            "They wag their tails when happy and love playing fetch!"
+          ]
+        },
+        "cat": {
+          "name": "Cat",
+          "spoken": "Cat. A soft graceful pet that purrs softly whenever it feels cozy and happy!",
+          "facts": [
+            "Cats see wonderfully in dim light and leap silently on padded paws.",
+            "Their long whiskers help them sense tiny spaces around them!"
+          ]
+        },
+        "horse": {
+          "name": "Horse",
+          "spoken": "Horse. A strong friendly animal with a flowing mane that gallops like the wind!",
+          "facts": [
+            "Horses love munching green grass, crunchy apples, and sweet carrots.",
+            "They can even take short naps while standing right up!"
+          ]
+        },
+        "cow": {
+          "name": "Cow",
+          "spoken": "Cow. A gentle farm friend that grazes in green meadows and gives us fresh milk!",
+          "facts": [
+            "Cows peacefully munch meadow grass and say a friendly moo.",
+            "Their fresh milk helps make yummy cheese, butter, and yogurt!"
+          ]
+        },
+        "sheep": {
+          "name": "Sheep",
+          "spoken": "Sheep. A fluffy farm friend like a soft cloud whose wool makes cozy sweaters!",
+          "facts": [
+            "Sheep grow thick curly wool coats that keep them warm in winter.",
+            "They love grazing together in happy flocks on grassy hills!"
+          ]
+        },
+        "pig": {
+          "name": "Pig",
+          "spoken": "Pig. A clever pink farm friend with a wiggly snout that loves cool mud baths!",
+          "facts": [
+            "Pigs are very smart and use their sensitive noses to sniff out snacks.",
+            "A cool mud splash helps keep their skin comfortable on sunny days!"
+          ]
+        },
+        "rabbit": {
+          "name": "Rabbit",
+          "spoken": "Rabbit. A fluffy hopper with long ears that loves nibbling crunchy veggies!",
+          "facts": [
+            "A rabbit's tall ears help it hear even the tiniest rustle in the grass.",
+            "Rabbits love munching clover, leafy greens, and sweet carrots!"
+          ]
+        },
+        "goat": {
+          "name": "Goat",
+          "spoken": "Goat. A curious farm friend with a cute beard that climbs rocky hills with ease!",
+          "facts": [
+            "Goats are amazing climbers and love balancing on rocks and steep slopes.",
+            "They are super playful and curious about everything around the farm!"
+          ]
+        },
+        "rooster": {
+          "name": "Rooster",
+          "spoken": "Rooster. A colorful farm bird that wakes up the morning with a loud cock-a-doodle-doo!",
+          "facts": [
+            "Roosters wear a bright red comb and shiny curved tail feathers.",
+            "They greet every sunrise with a cheerful morning crow!"
+          ]
+        },
+        "duck": {
+          "name": "Duck",
+          "spoken": "Duck. A cheerful pond bird that says quack-quack and paddles smoothly across water!",
+          "facts": [
+            "Waterproof feathers keep ducks warm and dry while swimming.",
+            "Their webbed feet work just like little paddles underwater!"
+          ]
+        },
+        "flamingo": {
+          "name": "Flamingo",
+          "spoken": "Flamingo. A tall pink wading bird that loves balancing on just one leg!",
+          "facts": [
+            "Flamingos get their bright pink feathers from tiny shrimp and algae they eat.",
+            "Standing on one leg helps them rest comfortably in shallow water!"
+          ]
+        },
+        "peacock": {
+          "name": "Peacock",
+          "spoken": "Peacock. A dazzling bird that fans out its giant tail like a sparkling rainbow!",
+          "facts": [
+            "A peacock's tail shimmers with bright blue, green, and golden eye spots.",
+            "When showing off, it spreads its feathers wide like a royal crown!"
+          ]
+        },
+        "toucan": {
+          "name": "Toucan",
+          "spoken": "Toucan. A rainforest bird with a huge colorful beak that is light as a feather!",
+          "facts": [
+            "Its long beak helps it reach juicy fruit growing on skinny branches.",
+            "Even though its beak looks big, it is hollow and super lightweight!"
+          ]
+        },
+        "stork": {
+          "name": "Stork",
+          "spoken": "Stork. A tall white bird with a long red beak that flies back every spring!",
+          "facts": [
+            "White storks travel far across continents and return to their cozy nests.",
+            "Instead of singing, storks say hello by clattering their beaks together!"
+          ]
+        },
+        "swan": {
+          "name": "Swan",
+          "spoken": "Swan. A graceful white bird with a long curved neck gliding calmly on lakes!",
+          "facts": [
+            "Swans are among the biggest flying water birds on Earth.",
+            "They glide peacefully across ponds and take loving care of their cygnets!"
+          ]
+        },
+        "woodpecker": {
+          "name": "Woodpecker",
+          "spoken": "Woodpecker. The forest helper that taps on tree trunks with its sturdy beak!",
+          "facts": [
+            "Woodpeckers peek under tree bark for bugs, helping keep forests healthy.",
+            "You can hear their cheerful rat-a-tat drumming echoing through the woods!"
+          ]
+        },
+        "iguana": {
+          "name": "Iguana",
+          "spoken": "Iguana. A leafy-green lizard with a spiky crest that loves sunbathing in trees!",
+          "facts": [
+            "Green iguanas climb high into rainforest branches to munch tasty leaves.",
+            "Their long whippy tail helps them balance high off the ground!"
+          ]
+        },
+        "cobra": {
+          "name": "Cobra",
+          "spoken": "Cobra. A famous snake that spreads a wide hood to look extra tall and grand!",
+          "facts": [
+            "When warning others to stay back, a cobra lifts up and opens its wide hood.",
+            "Snakes smell the air around them using their flicking forked tongue!"
+          ]
+        },
+        "salamander": {
+          "name": "Salamander",
+          "spoken": "Salamander. A forest amphibian with bright yellow spots that loves cool mossy streams!",
+          "facts": [
+            "Fire salamanders love coming out to explore right after a gentle rain.",
+            "Their bright yellow spots warn other animals to leave them in peace!"
+          ]
+        },
+        "gecko": {
+          "name": "Gecko",
+          "spoken": "Gecko. A nimble little lizard that can climb right up smooth glass windows!",
+          "facts": [
+            "Tiny gripping pads on a gecko's toes let it walk upside down with ease.",
+            "Many geckos chirp cute little clicking sounds at dusk!"
+          ]
+        },
+        "orca": {
+          "name": "Orca",
+          "spoken": "Orca. A sleek black-and-white ocean swimmer that travels in a loving family pod!",
+          "facts": [
+            "Orcas are actually the largest members of the dolphin family.",
+            "Each orca family pod shares its own special songs underwater!"
+          ]
+        },
+        "seahorse": {
+          "name": "Seahorse",
+          "spoken": "Seahorse. A gentle curly-tailed fish that swims upright among swaying seaweeds!",
+          "facts": [
+            "A seahorse wraps its curly tail around seagrass so waves don't sweep it away.",
+            "Seahorse dads carry the tiny baby eggs safe inside a front pouch!"
+          ]
+        },
+        "manta_ray": {
+          "name": "Manta Ray",
+          "spoken": "Manta Ray. A gentle ocean giant that flaps its wide fins like underwater wings!",
+          "facts": [
+            "Manta rays look like they are flying peacefully through the deep blue sea.",
+            "Even though they are huge, they snack only on tiny floating plankton!"
+          ]
+        },
+        "jellyfish": {
+          "name": "Jellyfish",
+          "spoken": "Jellyfish. A glowing sea umbrella drifting gracefully along gentle ocean currents!",
+          "facts": [
+            "Jellyfish have no bones and glide by gently pulsing their soft bell.",
+            "Some deep-sea jellyfish glow like tiny lanterns in the dark ocean!"
+          ]
+        },
+        "crab": {
+          "name": "Crab",
+          "spoken": "Crab. A busy beach friend with a hard shell and two pincers that scuttles sideways!",
+          "facts": [
+            "Most crabs zip fastest across sandy beaches by walking sideways.",
+            "Their sturdy shell protects them like a cozy suit of armor!"
+          ]
+        },
+        "seal": {
+          "name": "Seal",
+          "spoken": "Seal. A playful whiskered swimmer that zooms underwater and naps on sunny shores!",
+          "facts": [
+            "Seals twirl like ocean acrobats and can hold their breath for a long time.",
+            "A cozy layer of blubber keeps them warm even in chilly northern seas!"
+          ]
+        },
+        "dragonfly": {
+          "name": "Dragonfly",
+          "spoken": "Dragonfly. A speedy pond acrobat with four shimmering wings that hovers like a helicopter!",
+          "facts": [
+            "Dragonflies can fly forward, backward, and hover right in one spot.",
+            "Their giant wraparound eyes let them spot movement in almost every direction!"
+          ]
+        },
+        "grasshopper": {
+          "name": "Grasshopper",
+          "spoken": "Grasshopper. A bouncy green meadow jumper that plays summer music with its legs!",
+          "facts": [
+            "A grasshopper can leap twenty times farther than the length of its body.",
+            "Its leafy green color helps it hide right inside tall grass!"
+          ]
+        },
+        "firefly": {
+          "name": "Firefly",
+          "spoken": "Firefly. A magical summer beetle that blinks a warm golden lantern in the dusk!",
+          "facts": [
+            "Fireflies flash cozy yellow lights to say hello to friends on summer nights.",
+            "Their glowing tail light stays cool and never gets hot!"
+          ]
+        },
+        "stag_beetle": {
+          "name": "Stag Beetle",
+          "spoken": "Stag Beetle. A mighty woodland beetle wearing giant jaws shaped like deer antlers!",
+          "facts": [
+            "The stag beetle is one of the largest beetles living in oak forests.",
+            "It loves sipping sweet tree sap on warm summer evenings!"
+          ]
         }
-      }
+      },
+      "farmPetsPrompt": "Meet our friendly animals on the farm and at home!"
     },
     "tabs": {
       "dinosaurs": "Dinosaurs",
       "oceans": "Oceans",
-      "nature": "Nature"
+      "nature": "Nature",
+      "nature_wonders": "Nature Wonders"
     },
     "alphabet": {
       "modeExplore": "Explore Letters",
@@ -1145,6 +1553,72 @@ export default {
             "answer": "hedgehog"
           }
         ]
+      },
+      "nature_wonders": {
+        "prompt": "Tap a wonder of nature to see a real photo and hear a fun fact!",
+        "items": {
+          "volcano": {
+            "name": "Volcano",
+            "fact": "A mountain with a warm heart that sometimes glows with bright melted lava."
+          },
+          "waterfall": {
+            "name": "Waterfall",
+            "fact": "A rushing river leaping joyfully off a tall cliff in a cloud of mist!"
+          },
+          "rainbow": {
+            "name": "Rainbow",
+            "fact": "Seven bright colors painted across the sky when sunlight shines through raindrops."
+          },
+          "desert": {
+            "name": "Desert",
+            "fact": "A sunny sea of golden sand dunes where camels walk far across the sand."
+          },
+          "coral_reef": {
+            "name": "Coral Reef",
+            "fact": "A colorful underwater garden teeming with bright tropical fish and sea turtles!"
+          },
+          "rainforest": {
+            "name": "Rainforest",
+            "fact": "A lush emerald jungle filled with towering trees, toucans, and playful monkeys."
+          },
+          "glacier": {
+            "name": "Glacier",
+            "fact": "A giant sparkling blue river of ancient ice slowly gliding down mountains."
+          },
+          "mountain": {
+            "name": "Mountain",
+            "fact": "A mighty rocky peak wearing a snowy cap that reaches right up into the clouds!"
+          }
+        },
+        "quiz": [
+          {
+            "prompt": "Which wonder paints seven bright colors in the sky after rain?",
+            "choices": [
+              "rainbow",
+              "volcano",
+              "glacier"
+            ],
+            "answer": "rainbow"
+          },
+          {
+            "prompt": "Where do colorful tropical fish live in an underwater garden?",
+            "choices": [
+              "desert",
+              "coral_reef",
+              "mountain"
+            ],
+            "answer": "coral_reef"
+          },
+          {
+            "prompt": "Which wonder is a giant blue river made of ice?",
+            "choices": [
+              "rainforest",
+              "waterfall",
+              "glacier"
+            ],
+            "answer": "glacier"
+          }
+        ]
       }
     }
   },
@@ -1272,5 +1746,11 @@ export default {
     "galleryLoad": "Open",
     "galleryDelete": "Delete",
     "xyloHint": "Tap the rainbow bars or slide your finger to play music!"
+  },
+  "media": {
+    "toggleLabel": "View mode",
+    "photo": "Photo",
+    "drawing": "Drawing",
+    "tapToZoom": "Zoom photo: {name}"
   }
 };

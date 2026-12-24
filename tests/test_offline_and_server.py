@@ -67,8 +67,12 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 ("/", "text/html"),
                 ("/js/app.js", "text/javascript"),
                 ("/js/core/sha256.js", "text/javascript"),
+                ("/js/core/media.js", "text/javascript"),
                 ("/js/i18n/bg.json", "application/json"),
                 ("/assets/audio/manifest.json", "application/json"),
+                ("/assets/photos/manifest.json", "application/json"),
+                ("/assets/photos/animals/lion.webp", "image/webp"),
+                ("/assets/photos/space/saturn.webp", "image/webp"),
                 ("/assets/icons/icon.svg", "image/svg+xml"),
                 ("/manifest.webmanifest", "application/manifest+json"),
                 (f"/{sample_bg_mp3}", "audio/mpeg"),
@@ -163,6 +167,7 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 ("manifest.webmanifest", "application/manifest+json"),
                 ("sw.js", "text/javascript"),
                 ("js/app.js", "text/javascript"),
+                ("js/core/media.js", "text/javascript"),
                 ("js/core/sw_range.js", "text/javascript"),
                 ("js/modules/maze.js", "text/javascript"),
                 ("js/modules/number_match.js", "text/javascript"),
@@ -171,6 +176,7 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 ("js/modules/animal_kingdom.js", "text/javascript"),
                 ("js/data/space_animal_svgs.js", "text/javascript"),
                 ("assets/audio/manifest.json", "application/json"),
+                ("assets/photos/manifest.json", "application/json"),
                 ("assets/icons/icon-192.png", "image/png"),
                 ("assets/icons/icon-512.png", "image/png"),
             ]
@@ -234,6 +240,24 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                     with urllib.request.urlopen(resolved_clip, timeout=5) as resp:
                         self.assertEqual(resp.status, 200)
                         self.assertTrue(resp.headers.get("Content-Type", "").startswith("audio/mpeg"))
+
+            # Verify photo manifest and sample WebP photos across all 4 categories resolve under subpath.
+            photo_manifest = json.loads(bodies["assets/photos/manifest.json"].decode("utf-8"))
+            self.assertGreaterEqual(len(photo_manifest["photos"]), 111)
+            for sample_photo_key in (
+                "animals.lion",
+                "space.saturn",
+                "vehicles.helicopter",
+                "nature_wonders.volcano",
+            ):
+                photo_rel = photo_manifest["photos"][sample_photo_key]["path"]
+                resolved_photo = urllib.parse.urljoin(base_url, f"./{photo_rel}")
+                with urllib.request.urlopen(resolved_photo, timeout=5) as resp:
+                    self.assertEqual(resp.status, 200)
+                    self.assertTrue(resp.headers.get("Content-Type", "").startswith("image/webp"))
+                    webp_data = resp.read()
+                    self.assertEqual(webp_data[:4], b"RIFF")
+                    self.assertEqual(webp_data[8:12], b"WEBP")
         finally:
             server.shutdown()
             server.server_close()

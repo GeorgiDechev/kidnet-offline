@@ -1,0 +1,896 @@
+{
+  "version": 1,
+  "width": 640,
+  "height": 480,
+  "count": 111,
+  "photos": {
+    "animals.ant": {
+      "path": "assets/photos/animals/ant.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 13416,
+      "sha256": "29760b6bbaa9a261c43bd7ed7d9d239ec9cbe562509adce36c76446bfb2b3600",
+      "credit": "Samantha Henneke from Seagrove, North Carolina, USA (CC BY 2.0)"
+    },
+    "animals.bear": {
+      "path": "assets/photos/animals/bear.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 44424,
+      "sha256": "40cafc82024edf20b9dda511441be94d699e626977c11543455dd0ecc073f6cc",
+      "credit": "Yathin S Krishnappa (CC BY-SA 3.0)"
+    },
+    "animals.bee": {
+      "path": "assets/photos/animals/bee.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 12282,
+      "sha256": "599d7894886b3d99de03ab6af1f0f24e983216906ca49213952bbd33d1a8d73e",
+      "credit": "Tanner Smida (CC BY 4.0)"
+    },
+    "animals.butterfly": {
+      "path": "assets/photos/animals/butterfly.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 46012,
+      "sha256": "285830d2bd28481d7e11fb218868b10c51e5cef8ae3fcfdf7dd339063fdfb9c9",
+      "credit": "Entomolo (CC BY-SA 4.0)"
+    },
+    "animals.cat": {
+      "path": "assets/photos/animals/cat.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 28738,
+      "sha256": "aae853807ce0d7898639749bb9d3800e9d2db067ed6e87400f643934ad1f5206",
+      "credit": "Karin Langner-Bahmann , upload von Martin Bahmann (CC BY-SA 3.0)"
+    },
+    "animals.chameleon": {
+      "path": "assets/photos/animals/chameleon.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 59008,
+      "sha256": "3975357f4090ce4da55da73ecc2a94452ddd9680fbb46db55c1ad08bf37da61f",
+      "credit": "Rod Waddington (CC BY-SA 2.0)"
+    },
+    "animals.cheetah": {
+      "path": "assets/photos/animals/cheetah.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 52766,
+      "sha256": "c61e25b6c65d08afa1c93df5bc683b2c738c81223135c2f5ba502c54c5cb7e43",
+      "credit": "AfricanConservation (CC BY-SA 4.0)"
+    },
+    "animals.clownfish": {
+      "path": "assets/photos/animals/clownfish.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 28448,
+      "sha256": "2d8e6aa3ee05a5bfe03b9820bf0968fb6021180801949bbb1cd1e2f14880e981",
+      "credit": "Nick Hobgood (CC BY-SA 3.0)"
+    },
+    "animals.cobra": {
+      "path": "assets/photos/animals/cobra.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 94550,
+      "sha256": "e7de217f6f7ff0327126f7dd944964f3bda0568d463f85e8de1f1e6717e57b56",
+      "credit": "Michael Allen Smith from Seattle, USA (CC BY-SA 2.0)"
+    },
+    "animals.cow": {
+      "path": "assets/photos/animals/cow.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 91694,
+      "sha256": "4bb51f64d09e7f8e892a0488d8f89f43dcec21ab171d32663130289107cd6072",
+      "credit": "Kim Hansen (CC BY-SA 3.0)"
+    },
+    "animals.crab": {
+      "path": "assets/photos/animals/crab.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 72700,
+      "sha256": "c39e391498cda15e9a037828807bd3fdcd0774566e0d171512cffb623bfdcb19",
+      "credit": "DIAC images (CC BY 2.0)"
+    },
+    "animals.crocodile": {
+      "path": "assets/photos/animals/crocodile.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 71048,
+      "sha256": "7c8833456e7ede330dfac1b497d8e09427e727c1fc01d9bab09f23b3e96d422b",
+      "credit": "Dewet (CC BY-SA 2.0)"
+    },
+    "animals.dog": {
+      "path": "assets/photos/animals/dog.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 49800,
+      "sha256": "919f0fbb15584d113ce8e0c48b7da50b23f9b53e51fcb215ea5c09fdbc3d2b81",
+      "credit": "Crkuberan (CC BY-SA 4.0)"
+    },
+    "animals.dolphin": {
+      "path": "assets/photos/animals/dolphin.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 74264,
+      "sha256": "40f12d87e720f6545a644e7385140e5a0ad569fd37f264b365a32c558fe953b7",
+      "credit": "NASA (Public domain)"
+    },
+    "animals.dragonfly": {
+      "path": "assets/photos/animals/dragonfly.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 23544,
+      "sha256": "69db9d3b6f15c14430d8d638a958d9252d8cc537248b3a93268b9bb3dd2034a1",
+      "credit": "Charles J. Sharp (CC BY-SA 4.0)"
+    },
+    "animals.duck": {
+      "path": "assets/photos/animals/duck.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 32696,
+      "sha256": "fd567a378d704b08d4b89bf5c1911894245d030e89277bb431673749bcd786b7",
+      "credit": "MiNe (sfmine79) from Taipei, Taiwan (CC BY 2.0)"
+    },
+    "animals.eagle": {
+      "path": "assets/photos/animals/eagle.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 28034,
+      "sha256": "e307d339c55283c45021e2bad889d7942a1dd382169471a1f4210bb5effdf89b",
+      "credit": "Andy Morffew from Itchen Abbas, Hampshire, UK (CC BY 2.0)"
+    },
+    "animals.elephant": {
+      "path": "assets/photos/animals/elephant.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 51408,
+      "sha256": "b725349c4397ce14f5c5dd6da6e90b183b342fd58c3961e3bdd7080abe572e10",
+      "credit": "Giles Laurent (CC BY-SA 4.0)"
+    },
+    "animals.firefly": {
+      "path": "assets/photos/animals/firefly.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 41266,
+      "sha256": "18f4f5548687801ac3556fa04aaeab80e54851e1cdb36fea9a39fc9452219899",
+      "credit": "Bruce Marlin (CC BY-SA 2.5)"
+    },
+    "animals.flamingo": {
+      "path": "assets/photos/animals/flamingo.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 25456,
+      "sha256": "711b056956fc6c29a4dd8f5b633a835b392897ba24ccdc342b17b99333d6f9a0",
+      "credit": "JeffreyGammon (CC BY 4.0)"
+    },
+    "animals.frog": {
+      "path": "assets/photos/animals/frog.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 32194,
+      "sha256": "0874743e7a2370ba1d44249875749e4a145301b9b942fab373a3edf9fd95a3f9",
+      "credit": "Stijn99 (CC BY-SA 4.0)"
+    },
+    "animals.gecko": {
+      "path": "assets/photos/animals/gecko.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 96574,
+      "sha256": "a01a82733df5b10b4c6b0a8dabc210db2cf68da9f18911603d7dad281b971175",
+      "credit": "George Chernilevsky (Public domain)"
+    },
+    "animals.giraffe": {
+      "path": "assets/photos/animals/giraffe.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 104628,
+      "sha256": "34f95d6375fa6d06f1483c7fe28b0416f170b131c318b3fcda15a7e6c7b732a6",
+      "credit": "Charles J. Sharp (CC BY-SA 4.0)"
+    },
+    "animals.goat": {
+      "path": "assets/photos/animals/goat.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 28614,
+      "sha256": "6ac7289820ff91b6cec03badeb487bbd43f3eab5f55ec7a5281b3fafc4ec6ede",
+      "credit": "Kuebi = Armin Kübelbeck (CC BY-SA 3.0)"
+    },
+    "animals.grasshopper": {
+      "path": "assets/photos/animals/grasshopper.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 38350,
+      "sha256": "6f319cec7c6a491cbc5920b81241b09a84b01bc1df800cf92185ffe424bf77b6",
+      "credit": "Own work (CC BY 3.0)"
+    },
+    "animals.hippo": {
+      "path": "assets/photos/animals/hippo.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 48890,
+      "sha256": "f3012dfe73a355a5f4fdc3591448957ba10df6a7feaadf42b7ecfae92dfb52e1",
+      "credit": "Muhammad Mahdi Karim (CC BY-SA 4.0)"
+    },
+    "animals.horse": {
+      "path": "assets/photos/animals/horse.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 81560,
+      "sha256": "a36c7f3d231b6baf574749d19081a40e3988a848c37d5eff0c6986a1fed4743f",
+      "credit": "Ealdgyth (CC BY-SA 3.0)"
+    },
+    "animals.iguana": {
+      "path": "assets/photos/animals/iguana.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 85948,
+      "sha256": "943342c4e8487d6106e3d2498d254f21a9d7ac690616c183a20b6a2e9e19aa30",
+      "credit": "Hans Hillewaert (CC BY-SA 4.0)"
+    },
+    "animals.jellyfish": {
+      "path": "assets/photos/animals/jellyfish.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 15642,
+      "sha256": "2078c92198e2cc492cbbe35a92a5e6a2d0c8c4609a4bda9fa4ec1afd32b5ef23",
+      "credit": "Dan90266 (CC BY-SA 2.0)"
+    },
+    "animals.kangaroo": {
+      "path": "assets/photos/animals/kangaroo.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 32656,
+      "sha256": "f2cd4f567885a327dff8bf473faa14cf8917e92502ee6424dbb8f006922ae8de",
+      "credit": "JJ Harrison ( ) (CC BY-SA 4.0)"
+    },
+    "animals.koala": {
+      "path": "assets/photos/animals/koala.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 69540,
+      "sha256": "fdbd695da038694677c72d0c8dd58a499a3d185d587be8a34d5e0030c9c79cef",
+      "credit": "Diliff (CC BY-SA 3.0)"
+    },
+    "animals.ladybug": {
+      "path": "assets/photos/animals/ladybug.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 18602,
+      "sha256": "8240fa880561ceea734ef65d24c7bc4ef20ca3f17a36e10d1f8a2599fe95556c",
+      "credit": "Francisco Welter-Schultes (CC0)"
+    },
+    "animals.lion": {
+      "path": "assets/photos/animals/lion.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 49758,
+      "sha256": "1e3e4c353d0989fc8abdf15e1a1c2a5c651de142d4ac4eff7eaea593ddd3d3ef",
+      "credit": "Giles Laurent (CC BY-SA 4.0)"
+    },
+    "animals.manta_ray": {
+      "path": "assets/photos/animals/manta_ray.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 15566,
+      "sha256": "9dc5dba570cdba076800ea6dd1f941f75cfa24bbb92f09cd2e54f84232f0289f",
+      "credit": "jon hanson from london, UK (CC BY-SA 2.0)"
+    },
+    "animals.octopus": {
+      "path": "assets/photos/animals/octopus.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 52598,
+      "sha256": "70124dd22dcba448df3652843c6ba6db0787a3667709bb6a4f76461e64b3e642",
+      "credit": "albert kok (CC BY-SA 3.0)"
+    },
+    "animals.orca": {
+      "path": "assets/photos/animals/orca.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 56016,
+      "sha256": "c9789d13394526dc1564fc25325cf64bc33d05d2d3462a71e98698b822a054a4",
+      "credit": "Robert Pittman (Public domain)"
+    },
+    "animals.owl": {
+      "path": "assets/photos/animals/owl.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 37414,
+      "sha256": "39a8a7d5fc5bc866209e3e61d97d9c165a77e42221e42caedafd845616ed0389",
+      "credit": "Martin Mecnarowski ( ) (CC BY-SA 3.0)"
+    },
+    "animals.panda": {
+      "path": "assets/photos/animals/panda.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 57114,
+      "sha256": "cd12e71ce89dfbfb6aafebb00f330464b83b36ada1fd4a11d36412bc538e0ce8",
+      "credit": "J. Patrick Fischer (CC BY-SA 3.0)"
+    },
+    "animals.parrot": {
+      "path": "assets/photos/animals/parrot.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 24478,
+      "sha256": "164a1711373e59b188cd069d6567c1bfcc1039315a1940a119f9592be1fdf24b",
+      "credit": "Luc Viatour (CC BY 2.0)"
+    },
+    "animals.peacock": {
+      "path": "assets/photos/animals/peacock.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 97520,
+      "sha256": "fe0c2ce5488e2180147790931247c488d6fddba68af3f1d7add3b0e370021779",
+      "credit": "Jatin Sindhu (CC BY-SA 4.0)"
+    },
+    "animals.penguin": {
+      "path": "assets/photos/animals/penguin.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 17052,
+      "sha256": "6ef59d4284c4650ef94b630554ed8f778f8aa3e622972a239b2feaa61602a850",
+      "credit": "Ian Duffy from UK (CC BY 2.0)"
+    },
+    "animals.pig": {
+      "path": "assets/photos/animals/pig.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 60874,
+      "sha256": "29c211a251720018796f1b0d76f38ef2cd727233a1b022c19f906adfb46139c3",
+      "credit": "kallerna (CC BY-SA 4.0)"
+    },
+    "animals.rabbit": {
+      "path": "assets/photos/animals/rabbit.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 86362,
+      "sha256": "aeec772dbdcd087d5ff8ac6bffe3df370ddadbd39cef63bae824d4863855e649",
+      "credit": "Friedrich Haag (CC BY-SA 4.0)"
+    },
+    "animals.rhino": {
+      "path": "assets/photos/animals/rhino.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 73210,
+      "sha256": "459c77016471c3affd22d5f94dfa646295863e0149b7d77c61cb2d9601ff283c",
+      "credit": "AfricanConservation (CC BY-SA 4.0)"
+    },
+    "animals.rooster": {
+      "path": "assets/photos/animals/rooster.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 35398,
+      "sha256": "f7a35d3eb020fcf2e5f749b1281bf25f13141a76f6cc457282ef57e5abecde2b",
+      "credit": "Andrei Niemimäki from Turku, Finland (CC BY-SA 2.0)"
+    },
+    "animals.salamander": {
+      "path": "assets/photos/animals/salamander.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 20386,
+      "sha256": "1ac340cf9057d73b2545848103191dcca7aa4ce96ded3b037e063ae1adc74a7f",
+      "credit": "Didier Descouens (CC BY-SA 4.0)"
+    },
+    "animals.seahorse": {
+      "path": "assets/photos/animals/seahorse.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 22520,
+      "sha256": "4562b27402b9b65452e371ff85f070c332ed3261b25d69bb5b3c385c655ec995",
+      "credit": "Hans Hillewaert (CC BY-SA 4.0)"
+    },
+    "animals.seal": {
+      "path": "assets/photos/animals/seal.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 48828,
+      "sha256": "a14c3c7bd9b879ef2010314a961c20213dac0dd26d417e08c68200a23ee2a4a0",
+      "credit": "Charles J. Sharp (CC BY-SA 4.0)"
+    },
+    "animals.shark": {
+      "path": "assets/photos/animals/shark.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 33404,
+      "sha256": "7487a7fd658325c56762b9358fbe548963402760030f74451955042659319f46",
+      "credit": "Pterantula (Terry Goss) at en.wikipedia (CC BY 2.5)"
+    },
+    "animals.sheep": {
+      "path": "assets/photos/animals/sheep.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 111136,
+      "sha256": "07882a6937feb1fa9dcf8ff2f11087d9c1ee1bbf349149abac181b69ae6dc16b",
+      "credit": "663highland (CC BY-SA 4.0)"
+    },
+    "animals.stag_beetle": {
+      "path": "assets/photos/animals/stag_beetle.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 29262,
+      "sha256": "cae1a75de5a3c119a071df8c6098c19ff91df9abae54dbec9367d563ad5c4e57",
+      "credit": "Didier Descouens (CC BY-SA 3.0)"
+    },
+    "animals.stork": {
+      "path": "assets/photos/animals/stork.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 58334,
+      "sha256": "3bb875a7c5f3db974e9173651f4db83ad56e15667c7c6a1638c49f9b11f1f190",
+      "credit": "BACbKA (CC BY-SA 4.0)"
+    },
+    "animals.swan": {
+      "path": "assets/photos/animals/swan.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 29288,
+      "sha256": "c84ba2ea8e974da5755859d996a971e5cbb22fff78d9d9f18e754901dfb8bcab",
+      "credit": "Sanchezn (CC BY-SA 3.0)"
+    },
+    "animals.tiger": {
+      "path": "assets/photos/animals/tiger.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 73920,
+      "sha256": "eab0358dbe3238e913279fa0d0f584b3bcf067a3da988ebc6411dead297499e1",
+      "credit": "Tisha Mukherjee (CC BY-SA 4.0)"
+    },
+    "animals.toucan": {
+      "path": "assets/photos/animals/toucan.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 94924,
+      "sha256": "ec86d1605548c3127e4387355c86e4745e60dc81b165569dd1cfb78f8748ef7a",
+      "credit": "Charles J. Sharp (CC BY-SA 4.0)"
+    },
+    "animals.turtle": {
+      "path": "assets/photos/animals/turtle.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 56574,
+      "sha256": "c7eb6e6fe897299d138a8b6ca34f3e514c044af102b4933ad7b6d531e251e2b5",
+      "credit": "Charles J. Sharp (CC BY-SA 4.0)"
+    },
+    "animals.whale": {
+      "path": "assets/photos/animals/whale.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 25008,
+      "sha256": "2f9a185afa77ffccc75ba77a384edb12fa381ca3c549dc9446a5c63cc2fce556",
+      "credit": "NOAA Photo Library (Public domain)"
+    },
+    "animals.wolf": {
+      "path": "assets/photos/animals/wolf.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 39210,
+      "sha256": "5466de4f0d4b8d539455db2a9dbbb7d3db4081a1032bce69023ba79d536daa39",
+      "credit": "Wolf_Kolmården.jpg : Daniel Mott from Stockholm, Sweden derivative wo (CC BY-SA 2.0)"
+    },
+    "animals.woodpecker": {
+      "path": "assets/photos/animals/woodpecker.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 33120,
+      "sha256": "9689f5247066f4308fc2e26afd90120238e774dce007bc0105f522e54ab68a6c",
+      "credit": "Charles J. Sharp (CC BY-SA 4.0)"
+    },
+    "animals.zebra": {
+      "path": "assets/photos/animals/zebra.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 92718,
+      "sha256": "d3ce28af6464f99b856923a43fdd0f7bf9a7d556bb30d476621d1bda65c42007",
+      "credit": "Rainbirder (CC BY-SA 2.0)"
+    },
+    "nature_wonders.coral_reef": {
+      "path": "assets/photos/nature_wonders/coral_reef.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 70768,
+      "sha256": "191da06bf48d0e5ceec78be10c0680ee1b36bcb013e7745a371f2bda1b5931cc",
+      "credit": "Toby Hudson (CC BY-SA 3.0)"
+    },
+    "nature_wonders.desert": {
+      "path": "assets/photos/nature_wonders/desert.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 11734,
+      "sha256": "1e3affa59bcbcb145fe02f2c664af67b65164e8c639659c2803d3fda47d94674",
+      "credit": "Nepenthes (CC BY-SA 3.0)"
+    },
+    "nature_wonders.glacier": {
+      "path": "assets/photos/nature_wonders/glacier.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 32282,
+      "sha256": "5a064a5aa18f211715662eb3d0a32feacfdc129ff3478a05c14b5d5ac6874c87",
+      "credit": "NASA / Christy Hansen (Public domain)"
+    },
+    "nature_wonders.mountain": {
+      "path": "assets/photos/nature_wonders/mountain.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 42864,
+      "sha256": "90243fb74a3dfa1d39c0626c3a1b0bc569e92cf66f371ed5f08de2d6c339abed",
+      "credit": "Photo: chil, on Camptocamp.org Derivative work: Zacharie Grossen (CC BY-SA 3.0)"
+    },
+    "nature_wonders.rainbow": {
+      "path": "assets/photos/nature_wonders/rainbow.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 65710,
+      "sha256": "4c1945ff0e4e36335adbc1885ea8257486f03a41c981ad349ac80c12298307be",
+      "credit": "Eric Rolph at English Wikipedia (CC BY-SA 2.5)"
+    },
+    "nature_wonders.rainforest": {
+      "path": "assets/photos/nature_wonders/rainforest.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 46470,
+      "sha256": "7f0bea77c0ad2bc3fff21ea5ed8859cc04ca1d33599f0c98d2001eae8acb2ec7",
+      "credit": "CIAT (CC BY-SA 2.0)"
+    },
+    "nature_wonders.volcano": {
+      "path": "assets/photos/nature_wonders/volcano.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 66684,
+      "sha256": "766f2e97b9e7a972331b6c5b120251a87c636c8eba474b5f9c1ad3c7810539c6",
+      "credit": "USGS/K. Lynn (Public domain)"
+    },
+    "nature_wonders.waterfall": {
+      "path": "assets/photos/nature_wonders/waterfall.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 90082,
+      "sha256": "c91dfa36e8231ac55111886761abbc39d602f7177fb45ee4cce223d5d0b9c52c",
+      "credit": "Mariordo (Mario Roberto Durán Ortiz) (CC BY-SA 4.0)"
+    },
+    "space.andromeda": {
+      "path": "assets/photos/space/andromeda.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 52934,
+      "sha256": "8fc89304b7f5bea9b2c3f6391671d8d6d75929ae7804323c9ef6ccb2d81296dc",
+      "credit": "Lviatour (CC BY-SA 2.5)"
+    },
+    "space.asteroid": {
+      "path": "assets/photos/space/asteroid.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 32286,
+      "sha256": "e7c1092ee72278ae715aea3d20796c7c91880897ab56c7261170ab40b91d54cb",
+      "credit": "NASA / JPL / MPS / DLR / IDA / Björn Jónsson (Public domain)"
+    },
+    "space.astronaut_spacewalk": {
+      "path": "assets/photos/space/astronaut_spacewalk.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 87168,
+      "sha256": "ee3da26e9cd6087d5e6cc21d501ade709609a6337a016f0a484f155ef6af462c",
+      "credit": "NASA (Public domain)"
+    },
+    "space.aurora": {
+      "path": "assets/photos/space/aurora.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 12474,
+      "sha256": "4f670164d603a9733639fa0b3f951b0f513970eb45cad91e0a65243ec70f6810",
+      "credit": "NASA/JSC (Public domain (NASA))"
+    },
+    "space.black_hole": {
+      "path": "assets/photos/space/black_hole.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 3598,
+      "sha256": "6621e9b4f9ddc6ef81260daaae896fadb96c92e06afb4edd03115323027f2c25",
+      "credit": "Event Horizon Telescope , uploader cropped and converted TIF to JPG (CC BY 4.0)"
+    },
+    "space.comet": {
+      "path": "assets/photos/space/comet.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 1540,
+      "sha256": "8b30972b19c55412d4342759fe79684db84bafc6477e4dab8a504fbcab9cb2cc",
+      "credit": "NASA/HQ (Public domain (NASA))"
+    },
+    "space.earth": {
+      "path": "assets/photos/space/earth.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 65982,
+      "sha256": "c9740612c53ac9a40ca978104a6569311437ec1c90ea0974fab879e4f81cc6c5",
+      "credit": "Harrison Schmitt / Apollo 17 (Public domain)"
+    },
+    "space.james_webb": {
+      "path": "assets/photos/space/james_webb.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 21408,
+      "sha256": "23e919a99995b0848b929b8b59bfc84215eb848458a780d1b40acb45ca0468fe",
+      "credit": "NASA (Public domain)"
+    },
+    "space.jupiter": {
+      "path": "assets/photos/space/jupiter.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 28254,
+      "sha256": "6d569d3d494bff8140fa40520ea6ed88dd91c97401ee9724718d6c58c405bb84",
+      "credit": "NASA/GSFC (Public domain (NASA))"
+    },
+    "space.mars": {
+      "path": "assets/photos/space/mars.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 18434,
+      "sha256": "7e43883d51dd13f6bc9e31a4bd3da0e2966ba76778071ecc334c1d670dce7d7d",
+      "credit": "NASA/GSFC (Public domain (NASA))"
+    },
+    "space.mars_rover": {
+      "path": "assets/photos/space/mars_rover.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 33610,
+      "sha256": "367cf47bc0530d5397d5b1920b495ab5ed057b8d5512cc35da9ca5fbfbe50e57",
+      "credit": "NASA/JPL (Public domain (NASA))"
+    },
+    "space.mercury": {
+      "path": "assets/photos/space/mercury.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 25458,
+      "sha256": "c0d634476fa73f6baf241d3448397777bbfebd267147b38ec3b74817d859c6bc",
+      "credit": "NASA/Johns Hopkins University Applied Physics Laboratory/Arizona Stat (Public domain)"
+    },
+    "space.meteor_shower": {
+      "path": "assets/photos/space/meteor_shower.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 52112,
+      "sha256": "c9471f257fdf201f1c79271621548817d9c63e8e24721abd9c52a394f81ec6b6",
+      "credit": "NASA/HQ (Public domain (NASA))"
+    },
+    "space.milky_way": {
+      "path": "assets/photos/space/milky_way.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 30810,
+      "sha256": "6165da61eed01628fd590e8871d817f13332209689a25a0be85cdc8350d1e3fd",
+      "credit": "NASA/JSC (Public domain (NASA))"
+    },
+    "space.moon": {
+      "path": "assets/photos/space/moon.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 27412,
+      "sha256": "1ddc35a6c5ac29a138ca6d0482a50a3f895f3338fd5142007a4efbf6194bedb6",
+      "credit": "NASA/KSC (Public domain (NASA))"
+    },
+    "space.nebula": {
+      "path": "assets/photos/space/nebula.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 59770,
+      "sha256": "e207adc958d12a4904b7303c96c45abc4332597181b4ccc89b608df8a467ad25",
+      "credit": "NASA/STScI (Webb) (Public domain (NASA))"
+    },
+    "space.neptune": {
+      "path": "assets/photos/space/neptune.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 9714,
+      "sha256": "eeffaee66c5fd567a46f9b0658c0bcaef6d71df4cf431167e648795b2e4a15ad",
+      "credit": "NASA/ARC (Public domain (NASA))"
+    },
+    "space.pluto": {
+      "path": "assets/photos/space/pluto.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 33100,
+      "sha256": "66d932ae3d09b3f0db90110074741e55ba95994f5e129de6d1eb2d2f065d292e",
+      "credit": "NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Re (Public domain)"
+    },
+    "space.saturn": {
+      "path": "assets/photos/space/saturn.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 7030,
+      "sha256": "ff2b30f4269b28760ef30003ba9a5b35817d1311ae459a54706efb4509fbe123",
+      "credit": "NASA / JPL-Caltech / SSI / color composite by Gordan Ugarkovic (Public domain)"
+    },
+    "space.solar_eclipse": {
+      "path": "assets/photos/space/solar_eclipse.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 2348,
+      "sha256": "6c848bbbeb4117ce61769f9630d9e75eb761da4bf4d48ed9acb43f59546a0e64",
+      "credit": "NASA/AFRC (Public domain (NASA))"
+    },
+    "space.space_station": {
+      "path": "assets/photos/space/space_station.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 31350,
+      "sha256": "12dd63303f4dadbbdbe2fed1b5c1f4fa0016d67fe7882855b020d4e71ab9fe3b",
+      "credit": "NASA (Public domain)"
+    },
+    "space.sun": {
+      "path": "assets/photos/space/sun.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 48850,
+      "sha256": "60730e3bb0973c8319235b5a64420c09f8d618d891c9ced08f77cb45b9e0330c",
+      "credit": "NASA/GSFC (Public domain (NASA))"
+    },
+    "space.supernova": {
+      "path": "assets/photos/space/supernova.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 58134,
+      "sha256": "56e7c2d5af0dfff8444cae8173fd6442d1a0198263bc27fec701c2a24cffa521",
+      "credit": "NASA/JPL (Public domain (NASA))"
+    },
+    "space.uranus": {
+      "path": "assets/photos/space/uranus.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 3540,
+      "sha256": "5c916e6912b2a705e6f631788e6d2455a723ed3c90fb03c2273c0b940d840dc1",
+      "credit": "NASA/JPL (Public domain (NASA))"
+    },
+    "space.venus": {
+      "path": "assets/photos/space/venus.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 3566,
+      "sha256": "e5525e5d92223b17ba319507e2b83b6043aa7d33a7ada518be9e52ae31167fde",
+      "credit": "Geobica (Public domain)"
+    },
+    "vehicles.airplane": {
+      "path": "assets/photos/vehicles/airplane.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 12834,
+      "sha256": "23f1717534434fade7e89a205e33056aed63ff6a9b01d21cb10dbd1ab2eefb90",
+      "credit": "Steve Lynes (CC BY 2.0)"
+    },
+    "vehicles.ambulance": {
+      "path": "assets/photos/vehicles/ambulance.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 48558,
+      "sha256": "fe6f29bd9d069d336f3fbe30cd968a98899b9247bc27565a934c0e54e28aa43d",
+      "credit": "AleWi (CC BY-SA 4.0)"
+    },
+    "vehicles.bicycle": {
+      "path": "assets/photos/vehicles/bicycle.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 34558,
+      "sha256": "ea6741e7c292e8bc39dccb5e860154cc4b74cbba119ba7e0cd3c8df0f909c05d",
+      "credit": "齐健 from Peking, People's Republic of China (CC BY 2.0)"
+    },
+    "vehicles.boat": {
+      "path": "assets/photos/vehicles/boat.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 27272,
+      "sha256": "95187531a5422fe5939665725e581ba6f4ac909ab01abf5d569aacf9a1772c6f",
+      "credit": "Kondicherry (CC BY-SA 3.0)"
+    },
+    "vehicles.crane": {
+      "path": "assets/photos/vehicles/crane.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 57334,
+      "sha256": "5bb3330c997ae9b7001665587bfbba6b865cf8cc1c557428fbc4159a245ed829",
+      "credit": "© 2010 K. Krallis, SV1XV (CC BY-SA 3.0)"
+    },
+    "vehicles.dump_truck": {
+      "path": "assets/photos/vehicles/dump_truck.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 42498,
+      "sha256": "7a85f6854e4f0ef1a12bb8b3debca84a4f55abe597c73bd70e9c984c1e16d479",
+      "credit": "order_242 from Chile (CC BY-SA 2.0)"
+    },
+    "vehicles.excavator": {
+      "path": "assets/photos/vehicles/excavator.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 54598,
+      "sha256": "984b3b66453166df5e0c6160c58a22733217b32b91cb405bbea76db5ebbcf945",
+      "credit": "Jean Housen (CC BY-SA 4.0)"
+    },
+    "vehicles.fire_truck": {
+      "path": "assets/photos/vehicles/fire_truck.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 72466,
+      "sha256": "9572b9d1a29953a5f5b3a84a43cbd9578b1882ecf0288ac0321eeda6a0928157",
+      "credit": "William Murphy (CC BY-SA 2.0)"
+    },
+    "vehicles.helicopter": {
+      "path": "assets/photos/vehicles/helicopter.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 16422,
+      "sha256": "c8199d1a0220426a4f1b6d1b600735f6f1237ff4324ed81440022d37c8a4e3b7",
+      "credit": "Greg Kramer (CC BY-SA 2.0)"
+    },
+    "vehicles.hot_air_balloon": {
+      "path": "assets/photos/vehicles/hot_air_balloon.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 20550,
+      "sha256": "392f3ae3cd7739311ce6faef20bcaca98b1ccd52a352d000cc5e12110f8f14f8",
+      "credit": "Kropsoq (CC BY-SA 3.0)"
+    },
+    "vehicles.motorcycle": {
+      "path": "assets/photos/vehicles/motorcycle.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 71102,
+      "sha256": "af78c03568021f8bae59f60f64fec24af4a01d8c94e94e4e54b20e0e79b39757",
+      "credit": "Diego Delso (CC BY-SA 4.0)"
+    },
+    "vehicles.police_car": {
+      "path": "assets/photos/vehicles/police_car.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 70604,
+      "sha256": "21533974166810f7b99437fd71474dbd653c0fe0dd2e7822d3fe6f68e748e491",
+      "credit": "Raymond Wambsgans (CC BY 2.0)"
+    },
+    "vehicles.rocket": {
+      "path": "assets/photos/vehicles/rocket.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 30474,
+      "sha256": "7f476d781e880704ea9a2e56074b0ebe3c9209aff19c61e714b050914a4f0871",
+      "credit": "NASA (Public domain)"
+    },
+    "vehicles.snowplow": {
+      "path": "assets/photos/vehicles/snowplow.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 45258,
+      "sha256": "cb03ab91d7886ef7c7942d3186bd8be322944332bae104a24dfb838db43ca75d",
+      "credit": "SnowKing1 (CC BY-SA 3.0)"
+    },
+    "vehicles.submarine": {
+      "path": "assets/photos/vehicles/submarine.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 51898,
+      "sha256": "287cb6c373ced3e72271f5ad4cfdf69f886a1ff72c9f5d94f5210846b0c49227",
+      "credit": "U.S. Navy photo by General Dynamics Electric Boat (Public domain)"
+    },
+    "vehicles.tractor": {
+      "path": "assets/photos/vehicles/tractor.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 92076,
+      "sha256": "ebb7709d5e09e4dceae950d1dcd8141c01e253c78ca7c4efc4c92e574d714f93",
+      "credit": "Bob Nichols (Public domain)"
+    },
+    "vehicles.train": {
+      "path": "assets/photos/vehicles/train.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 33910,
+      "sha256": "56dcde597a916a7deb2a036443e29e8b6f73cc1e6ace4424dd85f8dc18cdb38c",
+      "credit": "MaedaAkihiko (CC BY-SA 4.0)"
+    },
+    "vehicles.tram": {
+      "path": "assets/photos/vehicles/tram.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 58096,
+      "sha256": "6e9d6d92d7ffc87ab3867b9234a88df25c6c88597b1ccac43768a2a65ddf6a96",
+      "credit": "ŠJů ( cs:ŠJů ) (CC BY-SA 3.0)"
+    }
+  }
+}
