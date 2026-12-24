@@ -120,6 +120,14 @@ export function syncAudioPreferences(prefs) {
   }
 }
 
+/**
+ * Return whether sound effects are currently enabled in caregiver preferences.
+ * @returns {boolean}
+ */
+export function isSoundEnabled() {
+  return soundEnabled;
+}
+
 /** Soft rounded button pop. */
 export function playPop() {
   playTone({ freq: 420, endFreq: 610, duration: 0.09, type: 'sine', gain: 0.1 });
@@ -822,5 +830,107 @@ export async function speakKey(i18nKey, fallbackText, lang) {
       error,
     );
     runNarrationFallback(fallbackText, normalizedLang, seq);
+  }
+}
+
+/**
+ * Play a sequence of pre-generated local neural MP3 clips one after another
+ * without overlap (used e.g. to speak Visual Math equations reusing existing
+ * number clips 1–10 plus zero/plus/minus/equals). Cancels cleanly if another
+ * narration or `stopSpeech()` is triggered mid-sequence.
+ *
+ * @param {Array<{ key: string, fallbackText: string }>} items
+ * @param {'bg' | 'en'} lang
+ * @returns {Promise<void>}
+ */
+export async function speakKeySequence(items, lang) {
+  if (!soundEnabled || !ttsEnabled || !Array.isArray(items) || items.length === 0) {
+    return;
+  }
+  const normalizedLang = lang === 'en' ? 'en' : 'bg';
+  stopSpeech();
+  const seq = speechSequenceId;
+  const combinedFallback = items
+    .map((item) => (item && typeof item.fallbackText === 'string' ? item.fallbackText.trim() : ''))
+    .filter(Boolean)
+    .join(' ');
+
+  const manifest = await preloadAudioManifest();
+  if (seq !== speechSequenceId || !soundEnabled || !ttsEnabled) {
+    return;
+  }
+
+  if (!manifest || !manifest.clips || !manifest.clips[normalizedLang] || typeof globalThis.Audio !== 'function') {
+    runNarrationFallback(combinedFallback, normalizedLang, seq);
+    return;
+  }
+
+  const clipMap = manifest.clips[normalizedLang];
+  const resolvedPaths = [];
+  for (const item of items) {
+    const relPath = item && typeof item.key === 'string' ? clipMap[item.key] : null;
+    const isSafe =
+      typeof relPath === 'string' &&
+      relPath.startsWith('assets/audio/') &&
+      relPath.endsWith('.mp3') &&
+      !relPath.includes('..') &&
+      !relPath.includes('://');
+    if (!isSafe) {
+      console.warn(
+        `[KidNet Audio] Missing clip in sequence for "${normalizedLang}/${item ? item.key : 'unknown'}"; using fallback.`,
+      );
+      runNarrationFallback(combinedFallback, normalizedLang, seq);
+      return;
+    }
+    resolvedPaths.push(relPath);
+  }
+
+  for (const clipRelPath of resolvedPaths) {
+    if (seq !== speechSequenceId || !soundEnabled || !ttsEnabled) {
+      return;
+    }
+    const ok = await new Promise((resolve) => {
+      try {
+        const audioEl = new globalThis.Audio(resolveAssetUrl(`./${clipRelPath}`));
+        audioEl.preload = 'auto';
+        activeAudioEl = audioEl;
+        let settled = false;
+        const finish = (success) => {
+          if (settled) return;
+          settled = true;
+          audioEl.onended = null;
+          audioEl.onerror = null;
+          if (activeAudioEl === audioEl) {
+            activeAudioEl = null;
+          }
+          resolve(success);
+        };
+        audioEl.onended = () => finish(true);
+        audioEl.onerror = (event) => {
+          console.warn(`[KidNet Audio] Sequence clip error for "${clipRelPath}":`, event);
+          finish(false);
+        };
+        const playPromise = audioEl.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise.catch((error) => {
+            if (error && error.name === 'AbortError') {
+              finish(false);
+              return;
+            }
+            console.warn(`[KidNet Audio] Sequence clip play() rejected for "${clipRelPath}":`, error);
+            finish(false);
+          });
+        }
+      } catch (error) {
+        console.warn(`[KidNet Audio] Sequence clip creation failed for "${clipRelPath}":`, error);
+        resolve(false);
+      }
+    });
+    if (!ok) {
+      if (seq === speechSequenceId && soundEnabled && ttsEnabled) {
+        runNarrationFallback(combinedFallback, normalizedLang, seq);
+      }
+      return;
+    }
   }
 }

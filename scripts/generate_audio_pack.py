@@ -326,6 +326,25 @@ def extract_spoken_strings(i18n_data: dict[str, Any], lang: str) -> dict[str, st
             cd_figures, fig_key, f"{lang}.create.connectDots.figures"
         )
 
+    # 17. PR 10 — Wave 2: Music Studio, Visual Math up to 10 & Word Builder (minimal incremental clips)
+    music_studio = _require_dict(create, "musicStudio", f"{lang}.create")
+    for ms_key in ("prompt", "rhythmPrompt", "win"):
+        clips[f"create.musicStudio.{ms_key}"] = _require_str(
+            music_studio, ms_key, f"{lang}.create.musicStudio"
+        )
+
+    visual_math = _require_dict(learn, "visualMath", f"{lang}.learn")
+    for vm_key in ("prompt", "zero", "plus", "minus", "equals", "roundWin"):
+        clips[f"learn.visualMath.{vm_key}"] = _require_str(
+            visual_math, vm_key, f"{lang}.learn.visualMath"
+        )
+
+    word_builder = _require_dict(learn, "wordBuilder", f"{lang}.learn")
+    for wb_key in ("prompt", "roundWin"):
+        clips[f"learn.wordBuilder.{wb_key}"] = _require_str(
+            word_builder, wb_key, f"{lang}.learn.wordBuilder"
+        )
+
     return dict(sorted(clips.items()))
 
 

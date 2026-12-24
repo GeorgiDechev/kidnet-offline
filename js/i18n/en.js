@@ -571,7 +571,9 @@ export default {
       "alphabet": "ABC",
       "counting": "Counting 1–10",
       "numberMatch": "Number Match",
-      "sizeOrder": "Size Order"
+      "sizeOrder": "Size Order",
+      "wordBuilder": "Word Builder",
+      "visualMath": "Visual Math"
     },
     "animalKingdom": {
       "title": "Animal Kingdom",
@@ -1636,6 +1638,42 @@ export default {
           }
         ]
       }
+    },
+    "visualMath": {
+      "prompt": "Count the pictures and find the right answer!",
+      "zero": "Zero",
+      "plus": "plus",
+      "minus": "minus",
+      "equals": "equals",
+      "roundWin": "Hooray! You solved all the math problems!",
+      "roundWinSub": "You earned a new star for your Sticker Album!",
+      "chooseMode": "Choose operation",
+      "modes": {
+        "add": "Addition (+)",
+        "sub": "Subtraction (−)"
+      },
+      "hearBtn": "Hear the Problem",
+      "chooseAnswer": "Choose an answer",
+      "taskCounter": "Problem {current} of {total}"
+    },
+    "wordBuilder": {
+      "prompt": "Build the word from the letters!",
+      "roundWin": "Awesome! You built all the words!",
+      "roundWinSub": "You earned a new star for your Sticker Album!",
+      "chooseLevel": "Choose difficulty",
+      "levels": {
+        "easy": "Easy (1 letter)",
+        "medium": "Medium (whole word)"
+      },
+      "hearWord": "Hear Word",
+      "hintBtn": "Hint",
+      "hintShown": "Look at the glowing letter!",
+      "tapSlotToRemove": "Tap the glowing letter above to move it back!",
+      "tryMoveLetter": "Almost! Tap a letter above to move it back!",
+      "emptySlot": "Empty slot",
+      "slotsLabel": "Word slots",
+      "lettersLabel": "Letter tiles",
+      "wordCounter": "Word {current} of {total}"
     }
   },
   "play": {
@@ -1819,7 +1857,8 @@ export default {
       "tracing": "Tracing Studio",
       "connectDots": "Connect the Dots",
       "xylophone": "Xylophone",
-      "coloring": "Coloring Book"
+      "coloring": "Coloring Book",
+      "musicStudio": "Music Studio"
     },
     "connectDots": {
       "prompt": "Connect the dots in order starting from one!",
@@ -1934,7 +1973,54 @@ export default {
     "galleryEmpty": "No saved drawings yet.",
     "galleryLoad": "Open",
     "galleryDelete": "Delete",
-    "xyloHint": "Tap the rainbow bars or slide your finger to play music!"
+    "xyloHint": "Tap the rainbow bars or slide your finger to play music!",
+    "musicStudio": {
+      "prompt": "Play the xylophone or piano, or repeat the melody!",
+      "rhythmPrompt": "Listen carefully and repeat the melody!",
+      "win": "Bravo! You played a wonderful melody!",
+      "chooseMode": "Choose mode",
+      "chooseInstrument": "Choose instrument",
+      "modes": {
+        "free": "Free Play & Melodies",
+        "rhythm": "Rhythm Memory"
+      },
+      "instruments": {
+        "xylophone": "Xylophone",
+        "piano": "Piano"
+      },
+      "notes": {
+        "do": "Do",
+        "re": "Re",
+        "mi": "Mi",
+        "fa": "Fa",
+        "sol": "Sol",
+        "la": "La",
+        "si": "Si",
+        "doHigh": "Do"
+      },
+      "melodiesTitle": "Kids Melodies",
+      "guideMeLabel": "Guide Me",
+      "melodies": {
+        "twinkle": "Twinkle Star",
+        "bunny": "Little Bunny",
+        "rainbow": "Rainbow Walk",
+        "ladder": "Happy Ladder"
+      },
+      "playDemo": "Play Demo",
+      "restartMelody": "Restart",
+      "freePlayBtn": "Free Play",
+      "listenDemo": "Listen to the melody...",
+      "guideHint": "Tap the glowing key!",
+      "watchListen": "Listen and watch the glowing keys...",
+      "yourTurn": "Your turn! Repeat the melody!",
+      "rhythmLevel": "Level {level}/{total} • {notes} notes",
+      "replaySeq": "Replay",
+      "newRhythm": "New Game",
+      "rhythmRetry": "Almost! Listen again and try once more!",
+      "rhythmLevelClear": "Awesome! Moving to the next level!",
+      "rhythmStarEarned": "Hooray! You earned a star! Ready for 5 notes?",
+      "rhythmAllClear": "Super musician! You mastered all 4 levels!"
+    }
   },
   "media": {
     "toggleLabel": "View mode",
