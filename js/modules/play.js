@@ -22,7 +22,13 @@ import { mountMaze } from './maze.js';
 import { mountPuzzles } from './puzzles.js';
 import { mountMemoryMatch } from './memory_match.js';
 import { mountLogicPatterns } from './logic_patterns.js';
-import { awardActivityStar } from '../core/state.js';
+import { awardActivityStar, getState } from '../core/state.js';
+import {
+  getAllowedSubtabs,
+  isSubtabRecommendedForAge,
+  resolveSafeSubtab,
+} from '../core/age_filter.js';
+import { playTap } from '../core/sfx.js';
 
 /** 8 distinct space & animal SVG tokens used in Memory Match (up to 4x4 = 8 pairs). */
 const MEMORY_TOKENS = [
@@ -127,11 +133,20 @@ function generateOddPuzzle(roundIndex) {
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountPlay(container, options = {}) {
-  const validPlayGames = ['memory', 'patterns', 'puzzles', 'odd', 'shadow', 'sorting', 'maze'];
+  const playTabIds = ['memory', 'patterns', 'puzzles', 'shadow', 'sorting', 'maze'];
+  const validPlayGames = [...playTabIds, 'odd'];
+  const getAgeProfile = () => {
+    try {
+      return getState().ageProfile || 'all';
+    } catch (error) {
+      console.warn('[KidNet Play] State unavailable while reading ageProfile; using "all":', error);
+      return 'all';
+    }
+  };
   let activeGame =
-    typeof options.initialSubtab === 'string' && validPlayGames.includes(options.initialSubtab)
-      ? options.initialSubtab
-      : 'memory'; // 'memory' | 'patterns' | 'puzzles' | 'odd' | 'shadow' | 'sorting' | 'maze'
+    options.initialSubtab === 'odd'
+      ? 'odd'
+      : resolveSafeSubtab('play', options.initialSubtab, playTabIds, getAgeProfile()); // 'memory' | 'patterns' | 'puzzles' | 'odd' | 'shadow' | 'sorting' | 'maze'
   let unmountSub = null;
 
   // Memory Match state
@@ -260,14 +275,20 @@ export function mountPlay(container, options = {}) {
 
   const render = () => {
     cleanupSub();
-    const tabsHtml = `
-      <button type="button" class="subtab-btn ${activeGame === 'memory' ? 'active' : ''}" data-game="memory">${t('play.tabs.memory')}</button>
-      <button type="button" class="subtab-btn ${activeGame === 'patterns' ? 'active' : ''}" data-game="patterns">${t('play.tabs.patterns')}</button>
-      <button type="button" class="subtab-btn ${activeGame === 'puzzles' ? 'active' : ''}" data-game="puzzles">${t('play.tabs.puzzles')}</button>
-      <button type="button" class="subtab-btn ${activeGame === 'shadow' ? 'active' : ''}" data-game="shadow">${t('play.tabs.shadow')}</button>
-      <button type="button" class="subtab-btn ${activeGame === 'sorting' ? 'active' : ''}" data-game="sorting">${t('play.tabs.sorting')}</button>
-      <button type="button" class="subtab-btn ${activeGame === 'maze' ? 'active' : ''}" data-game="maze">${t('play.tabs.maze')}</button>
-    `;
+    const ageProfile = getAgeProfile();
+    const visibleTabs = getAllowedSubtabs('play', playTabIds, ageProfile);
+    if (activeGame !== 'odd') {
+      activeGame = resolveSafeSubtab('play', activeGame, playTabIds, ageProfile);
+    }
+
+    const tabsHtml = visibleTabs
+      .map((gameId) => {
+        const recBadge = isSubtabRecommendedForAge('play', gameId, ageProfile)
+          ? '<span class="age-rec-badge" aria-hidden="true">5–6 ★</span>'
+          : '';
+        return `<button type="button" class="subtab-btn ${activeGame === gameId ? 'active' : ''}" data-game="${gameId}">${t(`play.tabs.${gameId}`)}${recBadge}</button>`;
+      })
+      .join('');
 
     const isInlineGame = activeGame === 'odd';
     container.innerHTML = `
@@ -278,7 +299,7 @@ export function mountPlay(container, options = {}) {
     container.querySelectorAll('.subtab-btn[data-game]').forEach((btn) => {
       btn.addEventListener('click', () => {
         clearTimers();
-        playPop();
+        playTap();
         const nextGame = btn.getAttribute('data-game');
         if (!nextGame || nextGame === activeGame) {
           return;

@@ -15,17 +15,22 @@ import {
   setOnDailyMissionCompleted,
 } from './core/state.js';
 import { getDailyMissionSummary } from './core/daily_mission.js';
-import { attachScreenTimer, computeTimerPhase, TIMER_PHASES } from './core/screen_timer.js';
+import {
+  attachScreenTimer,
+  attachBreakBreathingController,
+  computeTimerPhase,
+  TIMER_PHASES,
+} from './core/screen_timer.js';
 import { initI18n, setLang, t, applyTranslations } from './core/i18n.js';
 import {
   syncAudioPreferences,
   preloadAudioManifest,
   playPop,
-  playCelebrate,
   speakKey,
   stopSpeech,
   stopAllAudio,
 } from './core/audio.js';
+import { setSfxEnabled, playTap, playCelebration } from './core/sfx.js';
 import { preloadPhotoManifest } from './core/media.js';
 import {
   initCaregiver,
@@ -92,7 +97,9 @@ const MODULE_REGISTRY = {
 let activeRoute = 'home';
 let unmountCurrentModule = null;
 let screenTimerHandle = null;
+let breakBreathingHandle = null;
 let lastBreakLockedState = null;
+let lastAgeProfile = null;
 let warningBannerDismissed = false;
 let missionToastEl = null;
 let missionToastTimer = null;
@@ -121,7 +128,7 @@ function renderHomeCards(state) {
 
   grid.querySelectorAll('.module-card[data-module]').forEach((card) => {
     card.addEventListener('click', () => {
-      playPop();
+      playTap();
       navigateTo(card.getAttribute('data-module'));
     });
   });
@@ -196,7 +203,7 @@ function renderDailyMissionCard(state) {
   card.querySelectorAll('.daily-mission-chip[data-mission-route]').forEach((chip) => {
     chip.addEventListener('click', () => {
       if (chip.disabled) return;
-      playPop();
+      playTap();
       const route = chip.getAttribute('data-mission-route');
       const subtab = chip.getAttribute('data-mission-subtab');
       if (route) {
@@ -261,7 +268,7 @@ function showDailyMissionCompleteToast(info) {
   missionToastEl = toast;
 
   window.setTimeout(() => {
-    playCelebrate();
+    playCelebration();
     void speakKey(
       'dailyMission.completeSpoken',
       t('dailyMission.completeSpoken'),
@@ -328,6 +335,8 @@ function renderBreakOverlay(state) {
     void speakKey('timer.breakTime', t('timer.breakTime'), state.lang);
   } else if (shouldLock) {
     stopAllAudio();
+  } else if (breakBreathingHandle) {
+    breakBreathingHandle.stop();
   }
   syncBodyModalClass();
 }
@@ -424,12 +433,15 @@ async function registerServiceWorker() {
 /** React to every persisted state update (language, lock, module switches, timer). */
 function handleStateUpdate(state) {
   const prevLang = document.documentElement.lang;
-  if (prevLang !== state.lang) {
+  const langChanged = prevLang !== state.lang;
+  const ageChanged = lastAgeProfile !== null && lastAgeProfile !== state.ageProfile;
+  lastAgeProfile = state.ageProfile || 'all';
+
+  if (langChanged) {
     setLang(state.lang);
     applyTranslations(document);
-    // Re-render active module so in-module labels & facts switch language immediately.
-    if (activeRoute !== 'home') {
-      navigateTo(activeRoute);
+    if (breakBreathingHandle) {
+      breakBreathingHandle.refreshText();
     }
   }
 
@@ -437,6 +449,7 @@ function handleStateUpdate(state) {
     soundEnabled: state.soundEnabled,
     ttsEnabled: state.ttsEnabled,
   });
+  setSfxEnabled(Boolean(state.soundEnabled && state.sfxEnabled !== false));
 
   renderTimerChip(state);
   renderTimerWarningBanner(state);
@@ -449,6 +462,9 @@ function handleStateUpdate(state) {
     navigateTo('home');
   } else if (activeRoute === 'home') {
     renderHomeCards(state);
+  } else if (langChanged || ageChanged) {
+    // Re-render active module so language and age-filtered subtabs stay 100% consistent.
+    navigateTo(activeRoute);
   }
 }
 
@@ -490,9 +506,18 @@ async function bootstrap() {
       soundEnabled: initialState.soundEnabled,
       ttsEnabled: initialState.ttsEnabled,
     });
+    setSfxEnabled(Boolean(initialState.soundEnabled && initialState.sfxEnabled !== false));
     void preloadAudioManifest();
     void preloadPhotoManifest();
     applyTranslations(document);
+
+    breakBreathingHandle = attachBreakBreathingController({
+      translate: (key, params) => t(key, params),
+      onStart: () => {
+        const latest = getState();
+        void speakKey('break.breathePrompt', t('break.breathePrompt'), latest.lang);
+      },
+    });
 
     document.getElementById('btn-home')?.addEventListener('click', () => {
       playPop();

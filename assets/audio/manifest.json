@@ -1,6 +1,7 @@
 {
   "clips": {
     "bg": {
+      "break.breathePrompt": "assets/audio/bg/break.breathePrompt.mp3",
       "break.message": "assets/audio/bg/break.message.mp3",
       "create.coloring.prompt": "assets/audio/bg/create.coloring.prompt.mp3",
       "create.connectDots.figures.boat": "assets/audio/bg/create.connectDots.figures.boat.mp3",
@@ -21,6 +22,8 @@
       "create.musicStudio.rhythmPrompt": "assets/audio/bg/create.musicStudio.rhythmPrompt.mp3",
       "create.musicStudio.win": "assets/audio/bg/create.musicStudio.win.mp3",
       "create.savedNotice": "assets/audio/bg/create.savedNotice.mp3",
+      "create.stickerSandbox.prompt": "assets/audio/bg/create.stickerSandbox.prompt.mp3",
+      "create.stickerSandbox.reward": "assets/audio/bg/create.stickerSandbox.reward.mp3",
       "create.tracing.prompt": "assets/audio/bg/create.tracing.prompt.mp3",
       "create.tracing.win": "assets/audio/bg/create.tracing.win.mp3",
       "create.tracing.winLines": "assets/audio/bg/create.tracing.winLines.mp3",
@@ -290,6 +293,7 @@
       "welcome.play": "assets/audio/bg/welcome.play.mp3"
     },
     "en": {
+      "break.breathePrompt": "assets/audio/en/break.breathePrompt.mp3",
       "break.message": "assets/audio/en/break.message.mp3",
       "create.coloring.prompt": "assets/audio/en/create.coloring.prompt.mp3",
       "create.connectDots.figures.boat": "assets/audio/en/create.connectDots.figures.boat.mp3",
@@ -310,6 +314,8 @@
       "create.musicStudio.rhythmPrompt": "assets/audio/en/create.musicStudio.rhythmPrompt.mp3",
       "create.musicStudio.win": "assets/audio/en/create.musicStudio.win.mp3",
       "create.savedNotice": "assets/audio/en/create.savedNotice.mp3",
+      "create.stickerSandbox.prompt": "assets/audio/en/create.stickerSandbox.prompt.mp3",
+      "create.stickerSandbox.reward": "assets/audio/en/create.stickerSandbox.reward.mp3",
       "create.tracing.prompt": "assets/audio/en/create.tracing.prompt.mp3",
       "create.tracing.win": "assets/audio/en/create.tracing.win.mp3",
       "create.tracing.winLines": "assets/audio/en/create.tracing.winLines.mp3",
@@ -577,6 +583,7 @@
   },
   "hashes": {
     "bg": {
+      "break.breathePrompt": "3ef5add33b24eb26",
       "break.message": "24be4a21ea14437a",
       "create.coloring.prompt": "8a52f986b3257a44",
       "create.connectDots.figures.boat": "414ec72bf18d96ab",
@@ -597,6 +604,8 @@
       "create.musicStudio.rhythmPrompt": "760eb5a72d109155",
       "create.musicStudio.win": "c0773e841db3c4d4",
       "create.savedNotice": "d1e1f168ec2db9e7",
+      "create.stickerSandbox.prompt": "8c350386c994de8f",
+      "create.stickerSandbox.reward": "983eb350af1a2a34",
       "create.tracing.prompt": "d9293b77265e5531",
       "create.tracing.win": "f0ead73a78ba7afa",
       "create.tracing.winLines": "49388d44e545369d",
@@ -866,6 +875,7 @@
       "welcome.play": "584673ee1480d163"
     },
     "en": {
+      "break.breathePrompt": "763427e2aba8e591",
       "break.message": "8f64c9b8e4f8d646",
       "create.coloring.prompt": "d5640dc810600294",
       "create.connectDots.figures.boat": "b8ddad9439aad735",
@@ -886,6 +896,8 @@
       "create.musicStudio.rhythmPrompt": "08a5ec43a37c32e0",
       "create.musicStudio.win": "7dede3bdf7d1b814",
       "create.savedNotice": "b7a93bc208089829",
+      "create.stickerSandbox.prompt": "2402fd0bff5f879d",
+      "create.stickerSandbox.reward": "6976f335917c691d",
       "create.tracing.prompt": "d300780cb4324970",
       "create.tracing.win": "a5ef69b9cc78a884",
       "create.tracing.winLines": "86579ffe3e9deeb8",

@@ -173,6 +173,50 @@
         Днес игра много и научи страхотни неща. Нека очите ти си починат малко!
       </p>
 
+      <!-- Optional gentle "Breathe with the Balloon" calming mode (never unlocks timer) -->
+      <div class="break-breathe-wrap">
+        <button
+          id="btn-break-breathe-start"
+          type="button"
+          class="pill-btn break-breathe-trigger"
+          data-i18n="break.breatheBtn"
+        >
+          🎈 Подишай с балона
+        </button>
+
+        <div id="break-breathe-panel" class="break-breathe-panel" hidden>
+          <div id="break-breathe-balloon" class="break-breathe-balloon" data-phase="idle" aria-hidden="true">
+            <svg viewBox="0 0 180 190" width="150" height="158">
+              <defs>
+                <radialGradient id="breathe-balloon-grad" cx="38%" cy="32%" r="65%">
+                  <stop offset="0%" stop-color="#BAE6FD" />
+                  <stop offset="55%" stop-color="#60A5FA" />
+                  <stop offset="100%" stop-color="#6366F1" />
+                </radialGradient>
+              </defs>
+              <circle class="breathe-halo" cx="90" cy="82" r="72" fill="#93C5FD" opacity="0.24" />
+              <ellipse class="breathe-body" cx="90" cy="82" rx="54" ry="60" fill="url(#breathe-balloon-grad)" stroke="#E0F2FE" stroke-width="3.5" />
+              <ellipse cx="70" cy="56" rx="14" ry="20" fill="#FFFFFF" opacity="0.35" transform="rotate(-22 70 56)" />
+              <circle cx="76" cy="80" r="4" fill="#1E1B4B" />
+              <circle cx="104" cy="80" r="4" fill="#1E1B4B" />
+              <path d="M80 94 Q90 103 100 94" fill="none" stroke="#1E1B4B" stroke-width="3.5" stroke-linecap="round" />
+              <polygon points="84,142 96,142 90,150" fill="#818CF8" />
+              <path d="M90 150 Q84 166 94 176 Q88 184 90 188" fill="none" stroke="#E0E7FF" stroke-width="3" stroke-linecap="round" />
+            </svg>
+          </div>
+          <p id="break-breathe-cue" class="break-breathe-cue" aria-live="polite"></p>
+          <p id="break-breathe-cycle" class="break-breathe-cycle"></p>
+          <button
+            id="btn-break-breathe-close"
+            type="button"
+            class="pill-btn secondary-btn break-breathe-close"
+            data-i18n="break.breatheStopBtn"
+          >
+            Затвори дишането
+          </button>
+        </div>
+      </div>
+
       <div class="break-unlock-wrap">
         <p class="break-hint" data-i18n="break.hint">Родител: задръж бутона за 3 секунди</p>
         <button
@@ -342,10 +386,30 @@
           </label>
 
           <label class="toggle-row">
+            <span class="setting-label" data-i18n="caregiver.sfx">Микро-ефекти (Web Audio)</span>
+            <input id="toggle-sfx" type="checkbox" class="toggle-input" />
+            <span class="toggle-track" aria-hidden="true"></span>
+          </label>
+
+          <label class="toggle-row">
             <span class="setting-label" data-i18n="caregiver.tts">Гласово четене</span>
             <input id="toggle-tts" type="checkbox" class="toggle-input" />
             <span class="toggle-track" aria-hidden="true"></span>
           </label>
+        </section>
+
+        <!-- Parental Age Profile filter (all / 3-4 / 5-6) -->
+        <section class="dash-section dash-section-wide age-filter-section">
+          <div class="offline-status-header">
+            <h3 class="dash-section-title" data-i18n="caregiver.ageTitle">Възрастов режим</h3>
+            <span id="dash-age-badge" class="stats-last-badge"></span>
+          </div>
+          <div class="age-profile-row" role="group" aria-label="Възрастов режим">
+            <button type="button" class="preset-btn age-profile-btn" data-age-profile="all" data-i18n="caregiver.ageAll">Всички (3–6 г.)</button>
+            <button type="button" class="preset-btn age-profile-btn" data-age-profile="3-4" data-i18n="caregiver.age34">3–4 г. (Малки изследователи)</button>
+            <button type="button" class="preset-btn age-profile-btn" data-age-profile="5-6" data-i18n="caregiver.age56">5–6 г. (Предучилищни)</button>
+          </div>
+          <p id="dash-age-desc" class="backup-hint"></p>
         </section>
 
         <!-- Enabled Modules switches -->

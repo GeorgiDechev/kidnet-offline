@@ -24,6 +24,7 @@ import {
   isValidActivityId,
   isValidDateKey,
 } from './daily_mission.js';
+import { DEFAULT_AGE_PROFILE, isValidAgeProfile, normalizeAgeProfile } from './age_filter.js';
 
 export const BACKUP_APP_ID = 'kidnet-offline';
 export const BACKUP_SCHEMA_VERSION = 1;
@@ -194,6 +195,8 @@ export function extractBackupPayload(state) {
       lang: VALID_LANGS.includes(state?.lang) ? state.lang : 'bg',
       soundEnabled: Boolean(state?.soundEnabled),
       ttsEnabled: Boolean(state?.ttsEnabled),
+      sfxEnabled: typeof state?.sfxEnabled === 'boolean' ? state.sfxEnabled : true,
+      ageProfile: normalizeAgeProfile(state?.ageProfile),
       dailyLimitSec: isBoundedInt(state?.dailyLimitSec, MAX_DAILY_LIMIT_SEC)
         ? state.dailyLimitSec
         : 1800,
@@ -283,6 +286,22 @@ function validateBackupPayload(payload) {
   }
   if (typeof settings.soundEnabled !== 'boolean' || typeof settings.ttsEnabled !== 'boolean') {
     return { ok: false, reason: 'invalid settings audio booleans' };
+  }
+  // Backward-compatible optional PR #12 fields: fail closed to defaults when absent,
+  // reject strictly if present with an invalid type or value.
+  let normalizedSfxEnabled = true;
+  if (settings.sfxEnabled !== undefined) {
+    if (typeof settings.sfxEnabled !== 'boolean') {
+      return { ok: false, reason: 'invalid settings.sfxEnabled' };
+    }
+    normalizedSfxEnabled = settings.sfxEnabled;
+  }
+  let normalizedAgeProfile = DEFAULT_AGE_PROFILE;
+  if (settings.ageProfile !== undefined) {
+    if (!isValidAgeProfile(settings.ageProfile)) {
+      return { ok: false, reason: 'invalid settings.ageProfile' };
+    }
+    normalizedAgeProfile = settings.ageProfile;
   }
   if (!isBoundedInt(settings.dailyLimitSec, MAX_DAILY_LIMIT_SEC)) {
     return { ok: false, reason: 'invalid settings.dailyLimitSec' };
@@ -430,6 +449,8 @@ function validateBackupPayload(payload) {
         lang: settings.lang,
         soundEnabled: settings.soundEnabled,
         ttsEnabled: settings.ttsEnabled,
+        sfxEnabled: normalizedSfxEnabled,
+        ageProfile: normalizedAgeProfile,
         dailyLimitSec: settings.dailyLimitSec,
         enabledModules,
       },

@@ -33,6 +33,8 @@ import {
   STICKER_IDS,
   STICKER_PAGE_SCENES,
 } from '../data/sticker_svgs.js';
+import { playTap } from '../core/sfx.js';
+import { mountStickerSandbox } from './sticker_sandbox.js';
 
 export { STICKER_PAGES, STICKER_CATALOG, STICKER_IDS, awardActivityStar };
 
@@ -155,14 +157,20 @@ export function showStickerUnlockedToast(newlyUnlockedIds, options = {}) {
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountStickers(container, options = {}) {
+  let activeView = options.initialSubtab === 'sandbox' ? 'sandbox' : 'album'; // 'album' | 'sandbox'
   let activePageId = STICKER_PAGES[0].id;
   let selectedPlacedIndex = null;
   let stampJitterIndex = 0;
   let activeCleanupFns = [];
+  let unmountSandbox = null;
 
   const cleanupListeners = () => {
     activeCleanupFns.forEach((fn) => fn());
     activeCleanupFns = [];
+    if (unmountSandbox) {
+      unmountSandbox();
+      unmountSandbox = null;
+    }
   };
 
   /** Pick a pleasant non-overlapping default stamp position inside the scene. */
@@ -264,6 +272,48 @@ export function mountStickers(container, options = {}) {
         ? t('stickers.allUnlocked')
         : t('stickers.nextUnlockHint', { stars: starsToNext });
 
+    const modeSwitchHtml = `
+      <div class="stickers-mode-switch" role="tablist">
+        <button type="button" class="tier-btn ${activeView === 'album' ? 'active' : ''}" data-stickers-mode="album">
+          ⭐ ${t('stickers.modeAlbum')}
+        </button>
+        <button type="button" class="tier-btn ${activeView === 'sandbox' ? 'active' : ''}" data-stickers-mode="sandbox">
+          🎨 ${t('stickers.modeSandbox')}
+        </button>
+      </div>
+    `;
+
+    if (activeView === 'sandbox') {
+      container.innerHTML = `
+        <div class="stickers-module">
+          <div class="stickers-header-bar">
+            <div class="stickers-stats-group">
+              <span class="stars-pill">⭐ ${t('stickers.starsTotal', { count: rewards.totalStars })}</span>
+              <span class="timer-chip">${t('stickers.collectedCount', { count: unlockedSet.size, total: STICKER_CATALOG.length })}</span>
+            </div>
+            ${modeSwitchHtml}
+          </div>
+          <div class="module-panel" id="stickers-sandbox-host"></div>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-stickers-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextMode = btn.getAttribute('data-stickers-mode');
+          if (!nextMode || nextMode === activeView) return;
+          playTap();
+          activeView = nextMode;
+          render();
+        });
+      });
+
+      const sandboxHost = container.querySelector('#stickers-sandbox-host');
+      if (sandboxHost) {
+        unmountSandbox = mountStickerSandbox(sandboxHost);
+      }
+      return;
+    }
+
     container.innerHTML = `
       <div class="stickers-module">
         <div class="stickers-header-bar">
@@ -271,6 +321,7 @@ export function mountStickers(container, options = {}) {
             <span class="stars-pill">⭐ ${t('stickers.starsTotal', { count: rewards.totalStars })}</span>
             <span class="timer-chip">${t('stickers.collectedCount', { count: unlockedSet.size, total: STICKER_CATALOG.length })}</span>
           </div>
+          ${modeSwitchHtml}
           <p class="stickers-progress-hint">${progressMsg}</p>
         </div>
 
@@ -313,6 +364,17 @@ export function mountStickers(container, options = {}) {
         </div>
       </div>
     `;
+
+    // Wire Album / Sandbox mode toggle
+    container.querySelectorAll('[data-stickers-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextMode = btn.getAttribute('data-stickers-mode');
+        if (!nextMode || nextMode === activeView) return;
+        playTap();
+        activeView = nextMode;
+        render();
+      });
+    });
 
     // Wire page tabs
     container.querySelectorAll('.sticker-page-tab[data-sticker-page]').forEach((btn) => {

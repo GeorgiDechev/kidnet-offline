@@ -355,6 +355,14 @@ def extract_spoken_strings(i18n_data: dict[str, Any], lang: str) -> dict[str, st
     for t_key in ("warning2m", "breakTime"):
         clips[f"timer.{t_key}"] = _require_str(timer, t_key, f"{lang}.timer")
 
+    # 19. PR 12 — Wave 3: Sticker Sandbox & Break-Time Balloon Breathing (3 short clips/lang = 6 total)
+    sticker_sandbox = _require_dict(create, "stickerSandbox", f"{lang}.create")
+    for sb_key in ("prompt", "reward"):
+        clips[f"create.stickerSandbox.{sb_key}"] = _require_str(
+            sticker_sandbox, sb_key, f"{lang}.create.stickerSandbox"
+        )
+    clips["break.breathePrompt"] = _require_str(brk, "breathePrompt", f"{lang}.break")
+
     return dict(sorted(clips.items()))
 
 
