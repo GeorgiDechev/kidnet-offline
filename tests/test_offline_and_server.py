@@ -164,6 +164,9 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 ("sw.js", "text/javascript"),
                 ("js/app.js", "text/javascript"),
                 ("js/core/sw_range.js", "text/javascript"),
+                ("js/modules/maze.js", "text/javascript"),
+                ("js/modules/number_match.js", "text/javascript"),
+                ("js/modules/size_order.js", "text/javascript"),
                 ("assets/audio/manifest.json", "application/json"),
                 ("assets/icons/icon-192.png", "image/png"),
                 ("assets/icons/icon-512.png", "image/png"),
@@ -208,15 +211,17 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 with urllib.request.urlopen(resolved_icon, timeout=5) as resp:
                     self.assertEqual(resp.status, 200)
 
-            # Verify audio manifest lists 192 local clips and sample clips resolve under subpath.
+            # Verify audio manifest dynamically lists all local clips and sample clips resolve under subpath.
             audio_manifest = json.loads(bodies["assets/audio/manifest.json"].decode("utf-8"))
             total_clips = len(audio_manifest["clips"]["bg"]) + len(audio_manifest["clips"]["en"])
-            self.assertEqual(total_clips, 192)
-            sample_clip = audio_manifest["clips"]["bg"]["break.message"]
-            resolved_clip = urllib.parse.urljoin(base_url, f"./{sample_clip}")
-            with urllib.request.urlopen(resolved_clip, timeout=5) as resp:
-                self.assertEqual(resp.status, 200)
-                self.assertTrue(resp.headers.get("Content-Type", "").startswith("audio/mpeg"))
+            self.assertGreaterEqual(total_clips, 192)
+            for sample_key in ("break.message", "play.maze.prompt", "learn.numberMatch.prompt", "learn.sizeOrder.prompt"):
+                for lang in ("bg", "en"):
+                    sample_clip = audio_manifest["clips"][lang][sample_key]
+                    resolved_clip = urllib.parse.urljoin(base_url, f"./{sample_clip}")
+                    with urllib.request.urlopen(resolved_clip, timeout=5) as resp:
+                        self.assertEqual(resp.status, 200)
+                        self.assertTrue(resp.headers.get("Content-Type", "").startswith("audio/mpeg"))
         finally:
             server.shutdown()
             server.server_close()

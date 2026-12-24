@@ -18,6 +18,7 @@ import {
 } from '../core/audio.js';
 import { mountShadowMatch } from './shadow_match.js';
 import { mountSorting } from './sorting.js';
+import { mountMaze } from './maze.js';
 
 /** 8 distinct space & animal SVG tokens used in Memory Match (up to 4x4 = 8 pairs). */
 const MEMORY_TOKENS = [
@@ -122,7 +123,7 @@ function generateOddPuzzle(roundIndex) {
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountPlay(container, options = {}) {
-  let activeGame = 'memory'; // 'memory' | 'odd' | 'shadow' | 'sorting'
+  let activeGame = 'memory'; // 'memory' | 'odd' | 'shadow' | 'sorting' | 'maze'
   let unmountSub = null;
 
   // Memory Match state
@@ -256,6 +257,7 @@ export function mountPlay(container, options = {}) {
       <button type="button" class="subtab-btn ${activeGame === 'odd' ? 'active' : ''}" data-game="odd">${t('play.tabs.odd')}</button>
       <button type="button" class="subtab-btn ${activeGame === 'shadow' ? 'active' : ''}" data-game="shadow">${t('play.tabs.shadow')}</button>
       <button type="button" class="subtab-btn ${activeGame === 'sorting' ? 'active' : ''}" data-game="sorting">${t('play.tabs.sorting')}</button>
+      <button type="button" class="subtab-btn ${activeGame === 'maze' ? 'active' : ''}" data-game="maze">${t('play.tabs.maze')}</button>
     `;
 
     const isInlineGame = activeGame === 'memory' || activeGame === 'odd';
@@ -290,6 +292,12 @@ export function mountPlay(container, options = {}) {
     if (activeGame === 'sorting') {
       const host = container.querySelector('#play-subview');
       if (host) unmountSub = mountSorting(host);
+      return;
+    }
+
+    if (activeGame === 'maze') {
+      const host = container.querySelector('#play-subview');
+      if (host) unmountSub = mountMaze(host);
       return;
     }
 

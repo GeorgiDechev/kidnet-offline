@@ -470,3 +470,318 @@ export function renderSortShapeSvg(shape, fillHex, size = 110) {
 export function renderBasketShapeIcon(shape, fillHex) {
   return renderSortShapeSvg(shape, fillHex, 52);
 }
+
+/**
+ * 6 crisp, transparent-background Hero -> Goal SVG pairs for Adventure Mazes.
+ * Each SVG uses a uniform `0 0 80 80` viewBox so it scales cleanly inside any
+ * 5x5, 7x7, or 9x9 maze cell and inside theme selector pills.
+ */
+export const MAZE_THEME_SVGS = {
+  bunny: {
+    hero: `<svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true">
+      <ellipse cx="29" cy="20" rx="7" ry="17" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+      <ellipse cx="29" cy="21" rx="3.2" ry="11" fill="#FBCFE8"/>
+      <ellipse cx="51" cy="20" rx="7" ry="17" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+      <ellipse cx="51" cy="21" rx="3.2" ry="11" fill="#FBCFE8"/>
+      <circle cx="40" cy="48" r="22" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.2"/>
+      <circle cx="32" cy="44" r="3.4" fill="#0F172A"/>
+      <circle cx="48" cy="44" r="3.4" fill="#0F172A"/>
+      <circle cx="26" cy="51" r="4" fill="#FBCFE8" opacity="0.85"/>
+      <circle cx="54" cy="51" r="4" fill="#FBCFE8" opacity="0.85"/>
+      <polygon points="36,51 44,51 40,56" fill="#F472B6"/>
+      <path d="M35 58q5 4 10 0" fill="none" stroke="#1E293B" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>`,
+    goal: `<svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true">
+      <path d="M40 24c-6-10-14-12-16-8 4 6 8 10 14 10M40 24c0-12 6-16 10-14-2 7-4 12-8 14M42 26c8-8 16-8 18-4-6 4-10 6-16 6" fill="#22C55E" stroke="#14532D" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M26 30c6-6 22-6 28 0L42 70c-1 3-3 3-4 0z" fill="#F97316" stroke="#9A3412" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M31 40h10M35 50h9M37 59h6" stroke="#FED7AA" stroke-width="2.8" stroke-linecap="round"/>
+    </svg>`,
+  },
+  astronaut: {
+    hero: `<svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true">
+      <rect x="24" y="48" width="32" height="22" rx="10" fill="#F8FAFC" stroke="#1E293B" stroke-width="3"/>
+      <rect x="33" y="54" width="14" height="9" rx="3" fill="#3B82F6" stroke="#1E3A8A" stroke-width="2"/>
+      <circle cx="40" cy="32" r="21" fill="#F8FAFC" stroke="#1E293B" stroke-width="3.2"/>
+      <rect x="25" y="21" width="30" height="20" rx="10" fill="#38BDF8" stroke="#0369A1" stroke-width="2.6"/>
+      <path d="M30 26c3-3 7-3 10-1" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+      <circle cx="19" cy="32" r="4" fill="#EF4444" stroke="#1E293B" stroke-width="2.2"/>
+      <circle cx="61" cy="32" r="4" fill="#EF4444" stroke="#1E293B" stroke-width="2.2"/>
+    </svg>`,
+    goal: `<svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true">
+      <path d="M31 58l9 16 9-16z" fill="#F97316" stroke="#C2410C" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M26 46L14 60l14-4zM54 46l12 14-14-4z" fill="#EF4444" stroke="#1E293B" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M40 8c14 14 16 32 13 50H27c-3-18-1-36 13-50z" fill="#3B82F6" stroke="#1E293B" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="40" cy="34" r="8.5" fill="#E0F2FE" stroke="#1E293B" stroke-width="2.6"/>
+      <circle cx="37" cy="31" r="2.5" fill="#FFFFFF"/>
+    </svg>`,
+  },
+  fire_truck: {
+    hero: `<svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true">
+      <rect x="12" y="24" width="38" height="7" rx="2.5" fill="#FDE047" stroke="#1E293B" stroke-width="2.4"/>
+      <rect x="10" y="34" width="42" height="26" rx="5" fill="#EF4444" stroke="#1E293B" stroke-width="3"/>
+      <path d="M52 36h12l8 12v12H52z" fill="#DC2626" stroke="#1E293B" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M55 40h7l5 7H55z" fill="#BAE6FD" stroke="#1E293B" stroke-width="2"/>
+      <rect x="55" y="29" width="8" height="7" rx="3" fill="#3B82F6" stroke="#1E293B" stroke-width="2"/>
+      <circle cx="24" cy="62" r="8" fill="#334155" stroke="#1E293B" stroke-width="2.8"/>
+      <circle cx="24" cy="62" r="3" fill="#E2E8F0"/>
+      <circle cx="60" cy="62" r="8" fill="#334155" stroke="#1E293B" stroke-width="2.8"/>
+      <circle cx="60" cy="62" r="3" fill="#E2E8F0"/>
+    </svg>`,
+    goal: `<svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true">
+      <path d="M40 10c14 14 22 28 22 40a22 22 0 0 1-44 0c0-10 6-20 12-28 1 6 4 8 6 6 2-5 2-12 4-18z" fill="#F97316" stroke="#9A3412" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M40 30c8 8 12 16 12 22a12 12 0 0 1-24 0c0-7 5-15 12-22z" fill="#FACC15"/>
+      <circle cx="35" cy="52" r="2.6" fill="#7C2D12"/>
+      <circle cx="45" cy="52" r="2.6" fill="#7C2D12"/>
+      <path d="M36 58q4 3 8 0" fill="none" stroke="#7C2D12" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>`,
+  },
+  kitten: {
+    hero: `<svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true">
+      <polygon points="18,36 22,12 38,26" fill="#F59E0B" stroke="#78350F" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="62,36 58,12 42,26" fill="#F59E0B" stroke="#78350F" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="40" cy="46" r="22" fill="#FBBF24" stroke="#78350F" stroke-width="3.2"/>
+      <circle cx="31" cy="43" r="3.4" fill="#0F172A"/>
+      <circle cx="49" cy="43" r="3.4" fill="#0F172A"/>
+      <polygon points="36,50 44,50 40,55" fill="#EC4899"/>
+      <path d="M16 48h10M16 54h10M54 48h10M54 54h10" stroke="#78350F" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>`,
+    goal: `<svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true">
+      <polygon points="52,40 70,22 70,58" fill="#0284C7" stroke="#0C4A6E" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M10 40c12-22 34-22 46 0-12 22-34 22-46 0z" fill="#38BDF8" stroke="#0C4A6E" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M34 26c6 8 6 20 0 28" fill="none" stroke="#E0F2FE" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="24" cy="36" r="3.5" fill="#0F172A"/>
+      <circle cx="23" cy="35" r="1.2" fill="#FFFFFF"/>
+    </svg>`,
+  },
+  dinosaur: {
+    hero: `<svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true">
+      <polygon points="24,36 30,22 36,34" fill="#F97316" stroke="#9A3412" stroke-width="2"/>
+      <polygon points="36,32 42,18 48,30" fill="#FB923C" stroke="#9A3412" stroke-width="2"/>
+      <path d="M12 60c10-10 16-20 18-32h22c11 0 18 7 18 15s-7 11-15 11H46l-4 14H30l2-12-16 8z" fill="#22C55E" stroke="#14532D" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="56" cy="36" r="3.4" fill="#0F172A"/>
+      <path d="M56 44q5 2 9 0" fill="none" stroke="#14532D" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>`,
+    goal: `<svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true">
+      <ellipse cx="40" cy="34" rx="14" ry="18" fill="#FEF9C3" stroke="#854D0E" stroke-width="3"/>
+      <circle cx="34" cy="28" r="3" fill="#4ADE80"/>
+      <circle cx="45" cy="36" r="3.5" fill="#4ADE80"/>
+      <circle cx="36" cy="40" r="2.2" fill="#4ADE80"/>
+      <path d="M12 44c4 22 52 22 56 0z" fill="#B45309" stroke="#451A03" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M18 50q22 8 44 0M22 56q18 6 36 0" fill="none" stroke="#FDE68A" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>`,
+  },
+  pirate_ship: {
+    hero: `<svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true">
+      <rect x="38" y="10" width="5" height="40" rx="2" fill="#78350F" stroke="#1E293B" stroke-width="2"/>
+      <path d="M43 12l22 28H43z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M38 18L18 40h20z" fill="#EF4444" stroke="#1E293B" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M12 46h56l-10 18H22z" fill="#92400E" stroke="#451A03" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="30" cy="54" r="3" fill="#FACC15"/>
+      <circle cx="40" cy="54" r="3" fill="#FACC15"/>
+      <circle cx="50" cy="54" r="3" fill="#FACC15"/>
+      <path d="M10 68q10-6 20 0t20 0 20 0" fill="none" stroke="#0284C7" stroke-width="4" stroke-linecap="round"/>
+    </svg>`,
+    goal: `<svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true">
+      <path d="M14 36c0-12 10-18 26-18s26 6 26 18z" fill="#B45309" stroke="#451A03" stroke-width="3"/>
+      <rect x="14" y="36" width="52" height="30" rx="6" fill="#D97706" stroke="#451A03" stroke-width="3"/>
+      <rect x="14" y="34" width="52" height="8" fill="#FACC15" stroke="#854D0E" stroke-width="2.4"/>
+      <rect x="34" y="34" width="12" height="14" rx="3" fill="#FDE047" stroke="#854D0E" stroke-width="2.6"/>
+      <circle cx="40" cy="41" r="2.2" fill="#451A03"/>
+    </svg>`,
+  },
+};
+
+/** 5 crisp SVG visual themes for Number-to-Count Matching (reusing Counting 1-10 + Cars). */
+export const NUMBER_MATCH_THEME_SVGS = {
+  ...COUNTING_THEME_SVGS,
+  cars: `<svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">
+    <path d="M18 42l10-16h24l10 16z" fill="#60A5FA" stroke="#1E293B" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M25 40l6-10h18l6 10z" fill="#E0F2FE" stroke="#1E293B" stroke-width="2.2" stroke-linejoin="round"/>
+    <rect x="10" y="40" width="60" height="18" rx="8" fill="#EF4444" stroke="#1E293B" stroke-width="3"/>
+    <circle cx="24" cy="59" r="8" fill="#334155" stroke="#1E293B" stroke-width="3"/>
+    <circle cx="24" cy="59" r="3" fill="#E2E8F0"/>
+    <circle cx="56" cy="59" r="8" fill="#334155" stroke="#1E293B" stroke-width="3"/>
+    <circle cx="56" cy="59" r="3" fill="#E2E8F0"/>
+  </svg>`,
+};
+
+/**
+ * 24 crisp, transparent-background custom SVGs covering all 8 curated Size Ordering sets
+ * (3 items per set: Smallest -> Medium -> Largest).
+ */
+export const SIZE_ORDER_SVGS = {
+  // Set 1: Mouse -> Dog -> Elephant
+  mouse: `<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+    <path d="M74 68c14 0 18-10 12-18" fill="none" stroke="#F472B6" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="34" cy="34" r="14" fill="#CBD5E1" stroke="#334155" stroke-width="3.5"/>
+    <circle cx="34" cy="34" r="7" fill="#FBCFE8"/>
+    <circle cx="54" cy="34" r="14" fill="#CBD5E1" stroke="#334155" stroke-width="3.5"/>
+    <circle cx="54" cy="34" r="7" fill="#FBCFE8"/>
+    <ellipse cx="48" cy="58" rx="28" ry="20" fill="#94A3B8" stroke="#334155" stroke-width="3.5"/>
+    <circle cx="34" cy="54" r="3.5" fill="#0F172A"/>
+    <circle cx="22" cy="58" r="4.5" fill="#EC4899"/>
+  </svg>`,
+  dog: `<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+    <ellipse cx="22" cy="52" rx="11" ry="22" fill="#78350F" stroke="#451A03" stroke-width="3"/>
+    <ellipse cx="78" cy="52" rx="11" ry="22" fill="#78350F" stroke="#451A03" stroke-width="3"/>
+    <circle cx="50" cy="52" r="28" fill="#D97706" stroke="#451A03" stroke-width="3.5"/>
+    <ellipse cx="50" cy="62" rx="14" ry="11" fill="#FEF3C7"/>
+    <circle cx="39" cy="45" r="4" fill="#0F172A"/>
+    <circle cx="61" cy="45" r="4" fill="#0F172A"/>
+    <ellipse cx="50" cy="58" rx="6.5" ry="4.5" fill="#1E293B"/>
+    <path d="M44 66q6 5 12 0" fill="none" stroke="#451A03" stroke-width="3" stroke-linecap="round"/>
+  </svg>`,
+  elephant: `<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+    <circle cx="22" cy="48" r="19" fill="#94A3B8" stroke="#334155" stroke-width="3.5"/>
+    <circle cx="22" cy="48" r="11" fill="#FBCFE8" opacity="0.5"/>
+    <circle cx="78" cy="48" r="19" fill="#94A3B8" stroke="#334155" stroke-width="3.5"/>
+    <circle cx="78" cy="48" r="11" fill="#FBCFE8" opacity="0.5"/>
+    <circle cx="50" cy="44" r="26" fill="#CBD5E1" stroke="#334155" stroke-width="3.5"/>
+    <path d="M45 54v24c0 8 14 8 14 0v-7" fill="none" stroke="#64748B" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="40" cy="40" r="3.8" fill="#0F172A"/>
+    <circle cx="60" cy="40" r="3.8" fill="#0F172A"/>
+  </svg>`,
+
+  // Set 2: Bicycle -> Car -> Rocket
+  bicycle: VEHICLE_SVGS.bicycle.replace('width="108" height="108"', 'width="96" height="96"'),
+  car: `<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+    <path d="M22 54l12-20h32l12 20z" fill="#3B82F6" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M31 51l7-12h24l7 12z" fill="#BAE6FD" stroke="#1E293B" stroke-width="2.6" stroke-linejoin="round"/>
+    <rect x="10" y="52" width="80" height="24" rx="10" fill="#2563EB" stroke="#1E293B" stroke-width="3.5"/>
+    <circle cx="28" cy="76" r="11" fill="#334155" stroke="#1E293B" stroke-width="3.5"/>
+    <circle cx="28" cy="76" r="4.5" fill="#E2E8F0"/>
+    <circle cx="72" cy="76" r="11" fill="#334155" stroke="#1E293B" stroke-width="3.5"/>
+    <circle cx="72" cy="76" r="4.5" fill="#E2E8F0"/>
+  </svg>`,
+  rocket: VEHICLE_SVGS.rocket.replace('width="108" height="108"', 'width="96" height="96"'),
+
+  // Set 3: Moon -> Earth -> Sun
+  moon: `<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+    <circle cx="50" cy="50" r="34" fill="#E2E8F0" stroke="#64748B" stroke-width="4"/>
+    <circle cx="38" cy="38" r="8" fill="#CBD5E1"/>
+    <circle cx="62" cy="56" r="10" fill="#CBD5E1"/>
+    <circle cx="42" cy="64" r="5" fill="#CBD5E1"/>
+  </svg>`,
+  earth: `<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+    <circle cx="50" cy="50" r="38" fill="#38BDF8" stroke="#0369A1" stroke-width="4"/>
+    <path d="M26 38c8-10 22-8 24 2s-8 14-6 22-14 8-18-2c-4-8-4-16 0-22z" fill="#22C55E"/>
+    <path d="M58 28c10-2 20 8 18 18-2 8-12 10-16 4s-8-20-2-22z" fill="#22C55E"/>
+    <path d="M56 64c8-2 16 2 14 10-4 6-14 8-18 2-2-4 0-10 4-12z" fill="#22C55E"/>
+  </svg>`,
+  sun: `<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+    <path d="M50 6v12M50 82v12M6 50h12M82 50h12M19 19l9 9M72 72l9 9M81 19l-9 9M28 72l-9 9" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="50" cy="50" r="28" fill="#FACC15" stroke="#CA8A04" stroke-width="4"/>
+    <circle cx="41" cy="46" r="3.5" fill="#78350F"/>
+    <circle cx="59" cy="46" r="3.5" fill="#78350F"/>
+    <path d="M40 58q10 8 20 0" fill="none" stroke="#78350F" stroke-width="3.2" stroke-linecap="round"/>
+  </svg>`,
+
+  // Set 4: Ant -> Frog -> Whale
+  ant: `<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+    <path d="M30 42L20 26M34 42L28 24" stroke="#451A03" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M42 62l-8 16M50 64v16M58 62l8 16M72 60l10 14" stroke="#451A03" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="30" cy="52" r="12" fill="#DC2626" stroke="#7F1D1D" stroke-width="3"/>
+    <circle cx="50" cy="56" r="11" fill="#EF4444" stroke="#7F1D1D" stroke-width="3"/>
+    <ellipse cx="72" cy="54" rx="15" ry="12" fill="#B91C1C" stroke="#7F1D1D" stroke-width="3"/>
+    <circle cx="25" cy="49" r="2.6" fill="#FFFFFF"/>
+  </svg>`,
+  frog: `<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+    <circle cx="32" cy="30" r="12" fill="#22C55E" stroke="#14532D" stroke-width="3.5"/>
+    <circle cx="68" cy="30" r="12" fill="#22C55E" stroke="#14532D" stroke-width="3.5"/>
+    <ellipse cx="50" cy="58" rx="34" ry="26" fill="#4ADE80" stroke="#14532D" stroke-width="3.5"/>
+    <ellipse cx="50" cy="66" rx="22" ry="13" fill="#DCFCE7"/>
+    <circle cx="32" cy="30" r="5" fill="#FFFFFF"/><circle cx="32" cy="30" r="2.5" fill="#0F172A"/>
+    <circle cx="68" cy="30" r="5" fill="#FFFFFF"/><circle cx="68" cy="30" r="2.5" fill="#0F172A"/>
+    <path d="M32 58q18 12 36 0" fill="none" stroke="#14532D" stroke-width="3.5" stroke-linecap="round"/>
+  </svg>`,
+  whale: SHADOW_CREATURE_SVGS.whale.replace('width="108" height="108"', 'width="96" height="96"'),
+
+  // Set 5: Sprout -> Flower -> Tree
+  sprout: `<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+    <ellipse cx="50" cy="82" rx="28" ry="10" fill="#A16207" stroke="#713F12" stroke-width="3"/>
+    <path d="M50 80V46" stroke="#16A34A" stroke-width="6" stroke-linecap="round"/>
+    <path d="M50 52c-16-2-24-12-22-22 14-2 22 6 22 22z" fill="#4ADE80" stroke="#14532D" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M50 48c16-2 24-12 22-22-14-2-22 6-22 22z" fill="#22C55E" stroke="#14532D" stroke-width="3" stroke-linejoin="round"/>
+  </svg>`,
+  flower: `<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+    <path d="M50 54v36" stroke="#16A34A" stroke-width="6" stroke-linecap="round"/>
+    <path d="M50 74c12-4 18-10 18-16-10 0-16 6-18 16z" fill="#22C55E" stroke="#14532D" stroke-width="2.5"/>
+    <circle cx="50" cy="22" r="13" fill="#F472B6" stroke="#9D174D" stroke-width="3"/>
+    <circle cx="50" cy="60" r="13" fill="#F472B6" stroke="#9D174D" stroke-width="3"/>
+    <circle cx="31" cy="41" r="13" fill="#F472B6" stroke="#9D174D" stroke-width="3"/>
+    <circle cx="69" cy="41" r="13" fill="#F472B6" stroke="#9D174D" stroke-width="3"/>
+    <circle cx="50" cy="41" r="14" fill="#FACC15" stroke="#854D0E" stroke-width="3"/>
+  </svg>`,
+  tree: `<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+    <rect x="40" y="54" width="20" height="36" rx="5" fill="#92400E" stroke="#451A03" stroke-width="3.5"/>
+    <circle cx="32" cy="44" r="20" fill="#16A34A" stroke="#14532D" stroke-width="3"/>
+    <circle cx="68" cy="44" r="20" fill="#16A34A" stroke="#14532D" stroke-width="3"/>
+    <circle cx="50" cy="30" r="24" fill="#22C55E" stroke="#14532D" stroke-width="3.5"/>
+    <circle cx="40" cy="36" r="4.5" fill="#EF4444"/>
+    <circle cx="60" cy="40" r="4.5" fill="#EF4444"/>
+    <circle cx="50" cy="22" r="4.5" fill="#EF4444"/>
+  </svg>`,
+
+  // Set 6: Chick -> Penguin -> Eagle
+  chick: `<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+    <path d="M40 78v10M60 78v10" stroke="#EA580C" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="50" cy="54" r="26" fill="#FDE047" stroke="#A16207" stroke-width="3.5"/>
+    <path d="M46 28q4-10 8 0" fill="none" stroke="#CA8A04" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="40" cy="48" r="3.6" fill="#0F172A"/>
+    <circle cx="60" cy="48" r="3.6" fill="#0F172A"/>
+    <polygon points="44,54 56,54 50,62" fill="#F97316" stroke="#9A3412" stroke-width="2"/>
+  </svg>`,
+  penguin: `<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+    <ellipse cx="38" cy="84" rx="10" ry="5" fill="#F97316" stroke="#9A3412" stroke-width="2.5"/>
+    <ellipse cx="62" cy="84" rx="10" ry="5" fill="#F97316" stroke="#9A3412" stroke-width="2.5"/>
+    <ellipse cx="50" cy="52" rx="28" ry="34" fill="#1E293B" stroke="#0F172A" stroke-width="3.5"/>
+    <ellipse cx="50" cy="58" rx="18" ry="24" fill="#FFFFFF"/>
+    <circle cx="40" cy="36" r="4" fill="#FFFFFF"/><circle cx="40" cy="36" r="2" fill="#0F172A"/>
+    <circle cx="60" cy="36" r="4" fill="#FFFFFF"/><circle cx="60" cy="36" r="2" fill="#0F172A"/>
+    <polygon points="44,42 56,42 50,51" fill="#F97316"/>
+  </svg>`,
+  eagle: `<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+    <path d="M8 44c14-14 28-14 42-4 14-10 28-10 42 4-10 12-22 16-32 14l-10 18-10-18c-10 2-22-2-32-14z" fill="#78350F" stroke="#451A03" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="50" cy="36" r="14" fill="#FFFFFF" stroke="#451A03" stroke-width="3"/>
+    <circle cx="45" cy="34" r="2.8" fill="#0F172A"/>
+    <circle cx="55" cy="34" r="2.8" fill="#0F172A"/>
+    <polygon points="46,40 54,40 50,49" fill="#FACC15" stroke="#854D0E" stroke-width="2"/>
+  </svg>`,
+
+  // Set 7: Toy Car -> Bus -> Train
+  toy_car: `<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+    <path d="M26 54l10-18h28l10 18z" fill="#FDE047" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+    <rect x="14" y="52" width="72" height="22" rx="10" fill="#EF4444" stroke="#1E293B" stroke-width="3.5"/>
+    <circle cx="30" cy="76" r="10" fill="#334155" stroke="#1E293B" stroke-width="3"/>
+    <circle cx="30" cy="76" r="4" fill="#FDE047"/>
+    <circle cx="70" cy="76" r="10" fill="#334155" stroke="#1E293B" stroke-width="3"/>
+    <circle cx="70" cy="76" r="4" fill="#FDE047"/>
+  </svg>`,
+  bus: `<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+    <rect x="10" y="28" width="80" height="46" rx="10" fill="#FACC15" stroke="#1E293B" stroke-width="3.5"/>
+    <rect x="18" y="36" width="16" height="16" rx="3" fill="#BAE6FD" stroke="#1E293B" stroke-width="2.5"/>
+    <rect x="40" y="36" width="16" height="16" rx="3" fill="#BAE6FD" stroke="#1E293B" stroke-width="2.5"/>
+    <rect x="62" y="36" width="20" height="16" rx="3" fill="#BAE6FD" stroke="#1E293B" stroke-width="2.5"/>
+    <rect x="10" y="58" width="80" height="6" fill="#F59E0B"/>
+    <circle cx="28" cy="76" r="10" fill="#334155" stroke="#1E293B" stroke-width="3.5"/>
+    <circle cx="28" cy="76" r="4" fill="#E2E8F0"/>
+    <circle cx="72" cy="76" r="10" fill="#334155" stroke="#1E293B" stroke-width="3.5"/>
+    <circle cx="72" cy="76" r="4" fill="#E2E8F0"/>
+  </svg>`,
+  train: VEHICLE_SVGS.train.replace('width="108" height="108"', 'width="96" height="96"'),
+
+  // Set 8: Pebble -> Hill -> Mountain
+  pebble: `<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+    <ellipse cx="50" cy="64" rx="32" ry="20" fill="#94A3B8" stroke="#334155" stroke-width="4"/>
+    <ellipse cx="40" cy="56" rx="10" ry="5" fill="#CBD5E1" opacity="0.8"/>
+  </svg>`,
+  hill: `<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+    <path d="M8 82c10-42 32-52 44-52s34 10 40 52z" fill="#4ADE80" stroke="#14532D" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M24 82c8-20 20-26 28-26s20 6 26 26z" fill="#22C55E"/>
+  </svg>`,
+  mountain: `<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+    <polygon points="8,86 42,16 76,86" fill="#64748B" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="44,86 68,36 92,86" fill="#94A3B8" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="31,39 42,16 53,39 46,35 42,41 37,35" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round"/>
+  </svg>`,
+};
