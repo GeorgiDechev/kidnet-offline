@@ -911,9 +911,10 @@ function unlockDueStickers() {
  *
  * @param {string} sourceModule
  * @param {number} [count=1]
+ * @param {{ quiet?: boolean }} [options]
  * @returns {{ totalStars: number, newlyUnlocked: string[], unlockedStickerIds: string[], dailyMissionCompleted: boolean, dailyMissionBonusStickers: string[] }}
  */
-export function awardActivityStar(sourceModule, count = 1) {
+export function awardActivityStar(sourceModule, count = 1, options = {}) {
   if (!currentState) {
     return {
       totalStars: 0,
@@ -923,6 +924,7 @@ export function awardActivityStar(sourceModule, count = 1) {
       dailyMissionBonusStickers: [],
     };
   }
+  const quiet = Boolean(options && options.quiet);
   const safeCount = Number.isFinite(count) ? Math.max(1, Math.min(20, Math.floor(count))) : 1;
   currentState.rewards.totalStars = Math.min(1_000_000, currentState.rewards.totalStars + safeCount);
 
@@ -969,7 +971,7 @@ export function awardActivityStar(sourceModule, count = 1) {
   persistState();
   notify();
 
-  if (missionStep.missionJustCompleted || newlyUnlocked.length > 0) {
+  if (!quiet && (missionStep.missionJustCompleted || newlyUnlocked.length > 0)) {
     playCelebration();
   }
 
@@ -980,13 +982,14 @@ export function awardActivityStar(sourceModule, count = 1) {
         totalMissionsCompleted: currentState.dailyMission.totalMissionsCompleted,
         bonusStars: DAILY_MISSION_BONUS_STARS,
         bonusStickers: bonusStickers.slice(),
+        quiet,
       });
     } catch (error) {
       console.error('[KidNet State] Daily Mission completion handler failed:', error);
     }
   } else if (newlyUnlocked.length > 0 && onStickerUnlockedCallback) {
     try {
-      onStickerUnlockedCallback(newlyUnlocked.slice(), String(sourceModule || 'activity'));
+      onStickerUnlockedCallback(newlyUnlocked.slice(), String(sourceModule || 'activity'), { quiet });
     } catch (error) {
       console.error('[KidNet State] Sticker unlock notification handler failed:', error);
     }

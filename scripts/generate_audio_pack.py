@@ -36,6 +36,12 @@ VOICE_CONFIG: dict[str, dict[str, str]] = {
     },
 }
 
+BEDTIME_AUDIO_PREFIX = "explore.bedtimeStories."
+BEDTIME_VOICE_RATES: dict[str, str] = {
+    "bg": "-10%",
+    "en": "-8%",
+}
+
 MAX_CONCURRENCY = 1
 MAX_RETRIES = 6
 REQUEST_PACING_SEC = 0.25
@@ -399,6 +405,29 @@ def extract_spoken_strings(i18n_data: dict[str, Any], lang: str) -> dict[str, st
         p_desc = _require_str(prof_obj, "desc", f"{lang}.learn.professions.items.{prof_key}")
         clips[f"learn.professions.items.{prof_key}"] = f"{p_name}. {p_desc}"
 
+    # 21. PR 14 — Wave 3 FINAL: Interactive Bedtime Stories BG/EN (25 clips/lang = 50 total)
+    bedtime = _require_dict(explore, "bedtimeStories", f"{lang}.explore")
+    clips["explore.bedtimeStories.prompt"] = _require_str(
+        bedtime, "prompt", f"{lang}.explore.bedtimeStories"
+    )
+    bedtime_stories = _require_dict(bedtime, "stories", f"{lang}.explore.bedtimeStories")
+    for story_key in sorted(bedtime_stories.keys()):
+        story_obj = _require_dict(
+            bedtime_stories, story_key, f"{lang}.explore.bedtimeStories.stories"
+        )
+        clips[f"explore.bedtimeStories.stories.{story_key}.title"] = _require_str(
+            story_obj, "title", f"{lang}.explore.bedtimeStories.stories.{story_key}"
+        )
+        story_scenes = _require_dict(
+            story_obj, "scenes", f"{lang}.explore.bedtimeStories.stories.{story_key}"
+        )
+        for scene_key in sorted(story_scenes.keys()):
+            clips[f"explore.bedtimeStories.stories.{story_key}.scenes.{scene_key}"] = _require_str(
+                story_scenes,
+                scene_key,
+                f"{lang}.explore.bedtimeStories.stories.{story_key}.scenes",
+            )
+
     return dict(sorted(clips.items()))
 
 
@@ -510,9 +539,14 @@ async def generate_all(force: bool) -> int:
 
     for lang in ("bg", "en"):
         voice = VOICE_CONFIG[lang]["voice"]
-        rate = VOICE_CONFIG[lang]["rate"]
+        default_rate = VOICE_CONFIG[lang]["rate"]
         for logical_key, text in spoken_by_lang[lang].items():
             rel_posix = f"assets/audio/{lang}/{logical_key}.mp3"
+            rate = (
+                BEDTIME_VOICE_RATES[lang]
+                if logical_key.startswith(BEDTIME_AUDIO_PREFIX)
+                else default_rate
+            )
             short_hash = compute_text_hash(voice, rate, text)
             prev_hash = existing_hashes[lang].get(logical_key)
             manifest_clips[lang][logical_key] = rel_posix

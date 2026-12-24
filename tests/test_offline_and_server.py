@@ -186,6 +186,7 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 ("js/modules/stickers.js", "text/javascript"),
                 ("js/modules/sticker_sandbox.js", "text/javascript"),
                 ("js/modules/dinosaurs.js", "text/javascript"),
+                ("js/modules/bedtime_stories.js", "text/javascript"),
                 ("js/modules/seasons_dressup.js", "text/javascript"),
                 ("js/modules/professions.js", "text/javascript"),
                 ("js/modules/number_match.js", "text/javascript"),
@@ -292,6 +293,11 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 "play.seasonsDressup.roundWin",
                 "learn.professions.prompt",
                 "learn.professions.items.firefighter",
+                "explore.bedtimeStories.prompt",
+                "explore.bedtimeStories.stories.little_fox.title",
+                "explore.bedtimeStories.stories.little_fox.scenes.intro",
+                "explore.bedtimeStories.stories.star_bear.scenes.ending_a",
+                "explore.bedtimeStories.stories.magic_dino.scenes.ending_b",
             ):
                 for lang in ("bg", "en"):
                     sample_clip = audio_manifest["clips"][lang][sample_key]
@@ -324,17 +330,17 @@ class TestOfflineAuditAndServer(unittest.TestCase):
             server.server_close()
             thread.join(timeout=5)
 
-    def test_sw_v14_precache_manifest_matches_disk(self) -> None:
-        """Verify SW v14 precache manifest lists every core asset on disk and keeps Range 206."""
+    def test_sw_v15_precache_manifest_matches_disk(self) -> None:
+        """Verify SW v15 precache manifest lists every core asset on disk and keeps Range 206."""
         sw_text = (REPO_ROOT / "sw.js").read_text(encoding="utf-8")
-        self.assertIn("const CACHE_NAME = 'kidnet-offline-v14';", sw_text)
+        self.assertIn("const CACHE_NAME = 'kidnet-offline-v15';", sw_text)
         self.assertIn("importScripts('./js/core/sw_range.js');", sw_text)
         self.assertIn("buildRangeResponse", sw_text)
 
         match = re.search(r"const PRECACHE_ASSETS = \[(.*?)\];", sw_text, re.DOTALL)
         self.assertIsNotNone(match, "Could not locate PRECACHE_ASSETS in sw.js")
         entries = re.findall(r"'([^']+)'", match.group(1))
-        self.assertGreaterEqual(len(entries), 54)
+        self.assertGreaterEqual(len(entries), 55)
 
         for rel in entries:
             self.assertTrue(rel.startswith("./"), f"SW asset must be subpath-safe: {rel}")

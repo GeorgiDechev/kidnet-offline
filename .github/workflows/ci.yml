@@ -33,6 +33,6 @@ jobs:
         shell: pwsh
         run: python -m unittest discover -s tests -p "test_*.py" -v
 
-      - name: Run JavaScript unit tests (SHA-256, state/timer, PR 3/5/6/7/8/9/10/11/12/13 modules, SW Range)
+      - name: Run JavaScript unit tests (SHA-256, state/timer, PR 3/5/6/7/8/9/10/11/12/13/14 modules, SW Range)
         shell: pwsh
         run: node --test (Get-ChildItem tests/test_*.mjs | Sort-Object Name | ForEach-Object { $_.FullName })
