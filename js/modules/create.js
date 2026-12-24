@@ -12,8 +12,15 @@
  *    Web Audio API supporting multi-touch taps, glissando slides, and keys 1-8.
  */
 
-import { t } from '../core/i18n.js';
-import { playPop, playSuccess, playGentleError, playXylophoneNote } from '../core/audio.js';
+import { getLang, t } from '../core/i18n.js';
+import {
+  playPop,
+  playSuccess,
+  playGentleError,
+  playXylophoneNote,
+  speakKey,
+  stopSpeech,
+} from '../core/audio.js';
 import { saveDrawing, listDrawings, deleteDrawing } from '../core/state.js';
 
 const CANVAS_W = 1200;
@@ -146,9 +153,10 @@ function drawStamp(ctx, stampId, x, y, color, scale) {
 /**
  * Mount the Art & Sound Studio module into `container`.
  * @param {HTMLElement} container
+ * @param {{ announceWelcome?: boolean }} [options]
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
-export function mountCreate(container) {
+export function mountCreate(container, options = {}) {
   let activeTab = 'sketch'; // 'sketch' | 'xylophone'
   let brushColor = PALETTE[5];
   let brushSizePx = BRUSH_SIZES[1].px;
@@ -490,6 +498,7 @@ export function mountCreate(container) {
           feedback.className = 'form-feedback ok';
           feedback.textContent = t('create.savedNotice');
         }
+        void speakKey('create.savedNotice', t('create.savedNotice'), getLang());
         await refreshGallery();
       } catch (error) {
         console.error('[KidNet Create] Failed to save drawing to IndexedDB:', error);
@@ -589,6 +598,9 @@ export function mountCreate(container) {
         playPop();
         activeTab = btn.getAttribute('data-tab');
         render();
+        if (activeTab === 'xylophone') {
+          void speakKey('create.xyloHint', t('create.xyloHint'), getLang());
+        }
       });
     });
 
@@ -600,8 +612,16 @@ export function mountCreate(container) {
   };
 
   render();
+  if (options.announceWelcome !== false) {
+    void speakKey(
+      'welcome.create',
+      `${t('modules.create.title')}. ${t('modules.create.desc')}.`,
+      getLang(),
+    );
+  }
 
   return () => {
     detachKeyListener();
+    stopSpeech();
   };
 }

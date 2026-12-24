@@ -8,7 +8,13 @@
 
 import { initState, getState, subscribe, tickActiveSecond } from './core/state.js';
 import { initI18n, setLang, t, applyTranslations } from './core/i18n.js';
-import { syncAudioPreferences, playPop, stopSpeech } from './core/audio.js';
+import {
+  syncAudioPreferences,
+  preloadAudioManifest,
+  playPop,
+  speakKey,
+  stopSpeech,
+} from './core/audio.js';
 import {
   initCaregiver,
   isCaregiverUiOpen,
@@ -71,6 +77,7 @@ const MODULE_REGISTRY = {
 let activeRoute = 'home';
 let unmountCurrentModule = null;
 let tickerIntervalId = null;
+let lastBreakLockedState = null;
 
 /** Render the 4 module launch cards respecting caregiver `enabledModules`. */
 function renderHomeCards(state) {
@@ -123,8 +130,13 @@ function renderBreakOverlay(state) {
   const overlay = document.getElementById('break-overlay');
   if (!overlay) return;
   const shouldLock = Boolean(state.isLocked);
+  const transitionedToLocked = lastBreakLockedState === false && shouldLock;
+  lastBreakLockedState = shouldLock;
+
   overlay.hidden = !shouldLock;
-  if (shouldLock) {
+  if (transitionedToLocked) {
+    void speakKey('break.message', `${t('break.title')} ${t('break.message')}`, state.lang);
+  } else if (shouldLock) {
     stopSpeech();
   }
   syncBodyModalClass();
@@ -174,7 +186,10 @@ function navigateTo(route) {
   if (headerTitle) headerTitle.textContent = t(`modules.${targetRoute}.title`);
 
   try {
-    unmountCurrentModule = MODULE_REGISTRY[targetRoute].mount(moduleView, { navigateTo });
+    unmountCurrentModule = MODULE_REGISTRY[targetRoute].mount(moduleView, {
+      navigateTo,
+      announceWelcome: !isCaregiverUiOpen(),
+    });
   } catch (error) {
     console.error(`[KidNet App] Failed to mount module "${targetRoute}":`, error);
     navigateTo('home');
@@ -240,7 +255,7 @@ function startScreenTimeTicker() {
     }
     const justLocked = tickActiveSecond();
     if (justLocked) {
-      stopSpeech();
+      // Break-time voice message is announced via renderBreakOverlay transition.
     }
   }, 1000);
 }
@@ -254,6 +269,7 @@ async function bootstrap() {
       soundEnabled: initialState.soundEnabled,
       ttsEnabled: initialState.ttsEnabled,
     });
+    void preloadAudioManifest();
     applyTranslations(document);
 
     document.getElementById('btn-home')?.addEventListener('click', () => {

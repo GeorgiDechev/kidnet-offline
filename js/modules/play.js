@@ -7,8 +7,15 @@
  *    through clear shape, color, and icon differences.
  */
 
-import { t } from '../core/i18n.js';
-import { playPop, playSuccess, playGentleError, playCelebrate } from '../core/audio.js';
+import { getLang, t } from '../core/i18n.js';
+import {
+  playPop,
+  playSuccess,
+  playGentleError,
+  playCelebrate,
+  speakKey,
+  stopSpeech,
+} from '../core/audio.js';
 
 /** 8 distinct space & animal SVG tokens used in Memory Match (up to 4x4 = 8 pairs). */
 const MEMORY_TOKENS = [
@@ -109,9 +116,10 @@ function generateOddPuzzle(roundIndex) {
 /**
  * Mount the Calm Offline Games module into `container`.
  * @param {HTMLElement} container
+ * @param {{ announceWelcome?: boolean }} [options]
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
-export function mountPlay(container) {
+export function mountPlay(container, options = {}) {
   let activeGame = 'memory'; // 'memory' | 'odd'
 
   // Memory Match state
@@ -248,6 +256,9 @@ export function mountPlay(container) {
         playPop();
         activeGame = btn.getAttribute('data-game');
         render();
+        if (activeGame === 'odd') {
+          void speakKey('play.oddPrompt', t('play.oddPrompt'), getLang());
+        }
       });
     });
 
@@ -291,6 +302,7 @@ export function mountPlay(container) {
               flippedIndices = [];
               if (matchedSet.size === deck.length) {
                 playCelebrate();
+                void speakKey('play.memoryWinTitle', t('play.memoryWinTitle'), getLang());
               } else {
                 playSuccess();
               }
@@ -325,6 +337,7 @@ export function mountPlay(container) {
               feedback.className = 'feedback-banner ok';
               feedback.textContent = t('play.oddCorrect');
             }
+            void speakKey('play.oddCorrect', t('play.oddCorrect'), getLang());
             const nextBtn = container.querySelector('#btn-odd-next');
             if (nextBtn) {
               nextBtn.hidden = false;
@@ -336,6 +349,7 @@ export function mountPlay(container) {
               feedback.className = 'feedback-banner try';
               feedback.textContent = t('play.oddTryAgain');
             }
+            void speakKey('play.oddTryAgain', t('play.oddTryAgain'), getLang());
           }
         });
       });
@@ -351,8 +365,16 @@ export function mountPlay(container) {
 
   buildMemoryDeck();
   render();
+  if (options.announceWelcome !== false) {
+    void speakKey(
+      'welcome.play',
+      `${t('modules.play.title')}. ${t('modules.play.desc')}.`,
+      getLang(),
+    );
+  }
 
   return () => {
     clearTimers();
+    stopSpeech();
   };
 }

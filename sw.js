@@ -8,7 +8,7 @@
  * changes so the activate handler removes stale caches cleanly.
  */
 
-const CACHE_NAME = 'kidnet-offline-v2';
+const CACHE_NAME = 'kidnet-offline-v3';
 
 /** Exact list of local static assets required for a 100% offline boot. */
 const PRECACHE_ASSETS = [
@@ -16,10 +16,12 @@ const PRECACHE_ASSETS = [
   './index.html',
   './manifest.webmanifest',
   './assets/icons/icon.svg',
+  './assets/audio/manifest.json',
   './css/styles.css',
   './js/app.js',
   './js/core/audio.js',
   './js/core/i18n.js',
+  './js/core/sha256.js',
   './js/core/state.js',
   './js/core/caregiver.js',
   './js/i18n/bg.json',
@@ -88,25 +90,33 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Normalize local audio clip requests without Range headers so full 200 OK
+  // MP3 responses cache cleanly in Cache Storage for offline playback.
+  const isLocalAudioClip =
+    requestUrl.pathname.includes('/assets/audio/') && requestUrl.pathname.endsWith('.mp3');
+  const cacheRequest = isLocalAudioClip
+    ? new Request(requestUrl.href, { method: 'GET', credentials: 'same-origin' })
+    : request;
+
   event.respondWith(
     caches
-      .match(request, { ignoreSearch: true })
+      .match(cacheRequest, { ignoreSearch: true })
       .then((cachedResponse) => {
         if (cachedResponse) {
           return cachedResponse;
         }
 
-        return fetch(request)
+        return fetch(cacheRequest)
           .then((networkResponse) => {
             if (
               networkResponse &&
-              networkResponse.ok &&
+              networkResponse.status === 200 &&
               networkResponse.type === 'basic'
             ) {
               const responseClone = networkResponse.clone();
               caches
                 .open(CACHE_NAME)
-                .then((cache) => cache.put(request, responseClone))
+                .then((cache) => cache.put(cacheRequest, responseClone))
                 .catch((cacheError) => {
                   console.error('[KidNet SW] Failed to cache response:', requestUrl.href, cacheError);
                 });

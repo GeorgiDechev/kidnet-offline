@@ -14,7 +14,7 @@ import {
   playSuccess,
   playGentleError,
   playCelebrate,
-  speak,
+  speakKey,
   stopSpeech,
 } from '../core/audio.js';
 
@@ -146,9 +146,10 @@ function renderStar(filled) {
 /**
  * Mount the Discovery Cards module into `container`.
  * @param {HTMLElement} container
+ * @param {{ announceWelcome?: boolean }} [options]
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
-export function mountLearn(container) {
+export function mountLearn(container, options = {}) {
   let activeCategory = 'dinosaurs';
   let selectedItemKey = CATEGORIES.dinosaurs[0];
   let mode = 'cards'; // 'cards' | 'quiz' | 'quizDone'
@@ -167,7 +168,11 @@ export function mountLearn(container) {
   const speakCurrentCard = () => {
     const data = getRaw(`learn.categories.${activeCategory}.items.${selectedItemKey}`);
     if (data && typeof data === 'object') {
-      speak(`${data.name}. ${data.fact}`, getLang());
+      void speakKey(
+        `learn.categories.${activeCategory}.items.${selectedItemKey}`,
+        `${data.name}. ${data.fact}`,
+        getLang(),
+      );
     }
   };
 
@@ -289,7 +294,7 @@ export function mountLearn(container) {
         render();
         const quizList = getRaw(`learn.categories.${activeCategory}.quiz`);
         if (Array.isArray(quizList) && quizList[0]) {
-          speak(quizList[0].prompt, getLang());
+          void speakKey(`learn.categories.${activeCategory}.quiz.0`, quizList[0].prompt, getLang());
         }
       });
     } else if (mode === 'quiz') {
@@ -298,7 +303,11 @@ export function mountLearn(container) {
       container.querySelector('#btn-quiz-listen')?.addEventListener('click', () => {
         playPop();
         if (currentQ) {
-          speak(currentQ.prompt, getLang());
+          void speakKey(
+            `learn.categories.${activeCategory}.quiz.${quizIndex}`,
+            currentQ.prompt,
+            getLang(),
+          );
         }
       });
       container.querySelector('#btn-back-cards')?.addEventListener('click', () => {
@@ -324,18 +333,23 @@ export function mountLearn(container) {
               feedback.className = 'feedback-banner ok';
               feedback.textContent = t('learn.quizCorrect');
             }
-            speak(t('learn.quizCorrect'), getLang());
+            void speakKey('learn.quizCorrect', t('learn.quizCorrect'), getLang());
             advanceTimeout = window.setTimeout(() => {
               advanceTimeout = null;
               if (quizIndex + 1 < quizList.length) {
                 quizIndex += 1;
                 hadWrongOnCurrent = false;
                 render();
-                speak(quizList[quizIndex].prompt, getLang());
+                void speakKey(
+                  `learn.categories.${activeCategory}.quiz.${quizIndex}`,
+                  quizList[quizIndex].prompt,
+                  getLang(),
+                );
               } else {
                 mode = 'quizDone';
                 playCelebrate();
                 render();
+                void speakKey('learn.quizCompleteTitle', t('learn.quizCompleteTitle'), getLang());
               }
             }, 950);
           } else {
@@ -346,7 +360,7 @@ export function mountLearn(container) {
               feedback.className = 'feedback-banner try';
               feedback.textContent = t('learn.quizTryAgain');
             }
-            speak(t('learn.quizTryAgain'), getLang());
+            void speakKey('learn.quizTryAgain', t('learn.quizTryAgain'), getLang());
           }
         });
       });
@@ -368,6 +382,13 @@ export function mountLearn(container) {
   };
 
   render();
+  if (options.announceWelcome !== false) {
+    void speakKey(
+      'welcome.learn',
+      `${t('modules.learn.title')}. ${t('modules.learn.desc')}.`,
+      getLang(),
+    );
+  }
 
   return () => {
     clearPendingAdvance();
