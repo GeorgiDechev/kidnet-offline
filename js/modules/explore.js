@@ -17,20 +17,27 @@ import {
   openRocketLaunchOverlay,
   renderPlanetBadgesHtml,
 } from './deep_space.js';
+import {
+  attachMediaBehaviors,
+  closePhotoLightbox,
+  getMediaMode,
+  renderMediaToggleHtml,
+  renderMediaVisualHtml,
+} from '../core/media.js';
 
 export { PLANET_BADGES };
 
 /** Solar system layout coordinates inside the 860x420 SVG viewport. */
 export const SOLAR_OBJECTS = [
-  { key: 'sun', x: 96, y: 210, r: 58, color: '#FACC15', orbitRx: 0 },
-  { key: 'mercury', x: 196, y: 245, r: 16, color: '#A8A29E', orbitRx: 108 },
-  { key: 'venus', x: 264, y: 158, r: 23, color: '#F59E0B', orbitRx: 184 },
-  { key: 'earth', x: 344, y: 262, r: 26, color: '#2563EB', orbitRx: 262 },
-  { key: 'mars', x: 426, y: 168, r: 20, color: '#EF4444', orbitRx: 340 },
-  { key: 'jupiter', x: 526, y: 240, r: 40, color: '#D97706', orbitRx: 432 },
-  { key: 'saturn', x: 638, y: 160, r: 32, color: '#EAB308', orbitRx: 540, hasRings: true },
-  { key: 'uranus', x: 728, y: 274, r: 24, color: '#22D3EE', orbitRx: 640, hasRings: true, tiltRings: true },
-  { key: 'neptune', x: 806, y: 196, r: 23, color: '#3B82F6', orbitRx: 716 },
+  { key: 'sun', photoKey: 'space.sun', x: 96, y: 210, r: 58, color: '#FACC15', orbitRx: 0 },
+  { key: 'mercury', photoKey: 'space.mercury', x: 196, y: 245, r: 16, color: '#A8A29E', orbitRx: 108 },
+  { key: 'venus', photoKey: 'space.venus', x: 264, y: 158, r: 23, color: '#F59E0B', orbitRx: 184 },
+  { key: 'earth', photoKey: 'space.earth', x: 344, y: 262, r: 26, color: '#2563EB', orbitRx: 262 },
+  { key: 'mars', photoKey: 'space.mars', x: 426, y: 168, r: 20, color: '#EF4444', orbitRx: 340 },
+  { key: 'jupiter', photoKey: 'space.jupiter', x: 526, y: 240, r: 40, color: '#D97706', orbitRx: 432 },
+  { key: 'saturn', photoKey: 'space.saturn', x: 638, y: 160, r: 32, color: '#EAB308', orbitRx: 540, hasRings: true },
+  { key: 'uranus', photoKey: 'space.uranus', x: 728, y: 274, r: 24, color: '#22D3EE', orbitRx: 640, hasRings: true, tiltRings: true },
+  { key: 'neptune', photoKey: 'space.neptune', x: 806, y: 196, r: 23, color: '#3B82F6', orbitRx: 716 },
 ];
 
 /** Small crisp inline SVG icons backing each planet fact card. */
@@ -190,12 +197,22 @@ export function mountExplore(container, options = {}) {
       const objData = getRaw(`explore.objects.${meta.key}`);
       const name = objData && typeof objData.name === 'string' ? objData.name : meta.key;
       const facts = objData && Array.isArray(objData.facts) ? objData.facts : [];
+      const mediaMode = getMediaMode();
+      const fallbackSvg = `<svg viewBox="0 0 140 120" width="110" height="94" class="planet-float" aria-hidden="true">${renderBodyArt(meta.key, 70, 60, meta.key === 'saturn' ? 28 : 38)}</svg>`;
 
       panel.innerHTML = `
         <div class="fact-portrait-wrap">
-          <svg viewBox="0 0 140 120" width="110" height="94" class="planet-float" aria-hidden="true">
-            ${renderBodyArt(meta.key, 70, 60, meta.key === 'saturn' ? 28 : 38)}
-          </svg>
+          <div class="space-hero-media">
+            ${renderMediaVisualHtml({
+              photoKey: meta.photoKey,
+              alt: name,
+              title: name,
+              fallbackSvg,
+              mode: mediaMode,
+              variant: 'hero',
+              zoomable: mediaMode === 'photo',
+            })}
+          </div>
           <div>
             <h2 class="fact-title" id="planet-fact-title"></h2>
             <button type="button" id="btn-planet-listen" class="pill-btn accent-btn" style="margin-top:8px;">
@@ -210,6 +227,16 @@ export function mountExplore(container, options = {}) {
         ${renderPlanetBadgesHtml(meta.key)}
         <ul class="fact-list" id="planet-fact-list"></ul>
       `;
+
+      attachMediaBehaviors(panel, {
+        onModeChange: () => renderSpaceView(host, { announceSelected: false }),
+        onSpeak: () => {
+          const idx = SOLAR_OBJECTS.findIndex((o) => o.key === selectedKey);
+          playPlanetTone(idx);
+          speakSelected();
+        },
+        getFallbackSvg: () => fallbackSvg,
+      });
 
       const titleEl = panel.querySelector('#planet-fact-title');
       if (titleEl) {
@@ -290,6 +317,7 @@ export function mountExplore(container, options = {}) {
       <div class="space-action-strip">
         <p style="margin:0; color:#475569; font-weight:700; font-size:1.1rem;" data-explore-hint></p>
         <div class="space-action-buttons">
+          ${renderMediaToggleHtml()}
           <button type="button" id="btn-space-rocket" class="pill-btn rocket-launch-btn">
             <span>🚀</span>
             <span>${t('explore.rocket.btn')}</span>
@@ -353,6 +381,10 @@ export function mountExplore(container, options = {}) {
     host.querySelector('#btn-space-rocket')?.addEventListener('click', () => {
       playPop();
       launchRocketFrom(selectedKey);
+    });
+
+    attachMediaBehaviors(host.querySelector('.space-action-strip'), {
+      onModeChange: () => renderSpaceView(host, { announceSelected: false }),
     });
 
     renderFactPanel();
@@ -428,6 +460,7 @@ export function mountExplore(container, options = {}) {
 
   return () => {
     cleanupSub();
+    closePhotoLightbox();
     stopSpeech();
   };
 }

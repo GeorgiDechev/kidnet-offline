@@ -22,11 +22,39 @@ import { mountAnimalKingdom } from './animal_kingdom.js';
 import { mountCounting } from './counting.js';
 import { mountNumberMatch } from './number_match.js';
 import { mountSizeOrder } from './size_order.js';
+import { NATURE_WONDER_SVGS } from '../data/space_animal_svgs.js';
+import {
+  attachMediaBehaviors,
+  closePhotoLightbox,
+  getMediaMode,
+  renderMediaToggleHtml,
+  renderMediaVisualHtml,
+} from '../core/media.js';
+
+export const NATURE_WONDER_KEYS = [
+  'volcano',
+  'waterfall',
+  'rainbow',
+  'desert',
+  'coral_reef',
+  'rainforest',
+  'glacier',
+  'mountain',
+];
+
+/** 8 real-photo Nature Wonders cards for the 4th Discovery tab. */
+export const NATURE_WONDERS = NATURE_WONDER_KEYS.map((id) => ({
+  id,
+  photoKey: `nature_wonders.${id}`,
+  svg: NATURE_WONDER_SVGS[id],
+  audioKey: `learn.categories.nature_wonders.items.${id}`,
+}));
 
 const CATEGORIES = {
   dinosaurs: ['trex', 'triceratops', 'stegosaurus', 'brachiosaurus'],
   oceans: ['whale', 'dolphin', 'turtle', 'octopus'],
   nature: ['owl', 'hedgehog', 'butterfly', 'bee'],
+  nature_wonders: NATURE_WONDER_KEYS,
 };
 
 /** Custom crisp SVG illustrations for all 12 discovery cards. */
@@ -136,6 +164,7 @@ const ITEM_SVGS = {
       <rect x="64" y="48" width="8" height="36" fill="#1E293B" rx="3"/>
       <circle cx="80" cy="62" r="3" fill="#1E293B"/>
     </svg>`,
+  ...NATURE_WONDER_SVGS,
 };
 
 /** Render a filled or outline golden reward star SVG. */
@@ -202,24 +231,50 @@ export function mountLearn(container, options = {}) {
       .join('');
 
     let bodyHtml = '';
+    const isPhotoTab = activeCategory === 'nature_wonders';
+    const mediaMode = getMediaMode();
     if (mode === 'cards') {
       const items = CATEGORIES[activeCategory];
       const gridHtml = items
-        .map(
-          (itemKey) => `
+        .map((itemKey) => {
+          const itemLabel = t(`learn.categories.${activeCategory}.items.${itemKey}.name`);
+          const visualHtml = isPhotoTab
+            ? renderMediaVisualHtml({
+                photoKey: `nature_wonders.${itemKey}`,
+                alt: itemLabel,
+                fallbackSvg: ITEM_SVGS[itemKey],
+                mode: mediaMode,
+                variant: 'thumb',
+              })
+            : ITEM_SVGS[itemKey];
+          return `
             <button type="button" class="discovery-card ${itemKey === selectedItemKey ? 'selected' : ''}" data-item="${itemKey}">
-              ${ITEM_SVGS[itemKey]}
-              <span class="discovery-card-label">${t(`learn.categories.${activeCategory}.items.${itemKey}.name`)}</span>
-            </button>`,
-        )
+              ${visualHtml}
+              <span class="discovery-card-label">${itemLabel}</span>
+            </button>`;
+        })
         .join('');
 
+      const selectedTitle = t(`learn.categories.${activeCategory}.items.${selectedItemKey}.name`);
+      const detailVisualHtml = isPhotoTab
+        ? renderMediaVisualHtml({
+            photoKey: `nature_wonders.${selectedItemKey}`,
+            alt: selectedTitle,
+            title: selectedTitle,
+            fallbackSvg: ITEM_SVGS[selectedItemKey],
+            mode: mediaMode,
+            variant: 'hero',
+            zoomable: mediaMode === 'photo',
+          })
+        : ITEM_SVGS[selectedItemKey];
+
       bodyHtml = `
+        ${isPhotoTab ? `<div class="encyclopedia-toolbar"><p class="activity-hint" style="margin:0;">${t('learn.categories.nature_wonders.prompt')}</p>${renderMediaToggleHtml(mediaMode)}</div>` : ''}
         <div class="learn-grid">${gridHtml}</div>
         <div class="discovery-detail">
-          <div style="display:flex; justify-content:center;">${ITEM_SVGS[selectedItemKey]}</div>
+          <div style="display:flex; justify-content:center;">${detailVisualHtml}</div>
           <div>
-            <h2 style="margin:0 0 8px; font-size:1.7rem; font-weight:900;">${t(`learn.categories.${activeCategory}.items.${selectedItemKey}.name`)}</h2>
+            <h2 style="margin:0 0 8px; font-size:1.7rem; font-weight:900;">${selectedTitle}</h2>
             <p style="margin:0 0 14px; font-size:1.18rem; color:#334155; font-weight:600;">${t(`learn.categories.${activeCategory}.items.${selectedItemKey}.fact`)}</p>
             <div style="display:flex; flex-wrap:wrap; gap:12px;">
               <button type="button" id="btn-card-listen" class="pill-btn accent-btn">${t('common.listen')}</button>
@@ -233,13 +288,23 @@ export function mountLearn(container, options = {}) {
       const q = Array.isArray(quizList) ? quizList[quizIndex] : null;
       if (q) {
         const choicesHtml = q.choices
-          .map(
-            (choiceKey) => `
+          .map((choiceKey) => {
+            const choiceLabel = t(`learn.categories.${activeCategory}.items.${choiceKey}.name`);
+            const choiceVisual = isPhotoTab
+              ? renderMediaVisualHtml({
+                  photoKey: `nature_wonders.${choiceKey}`,
+                  alt: choiceLabel,
+                  fallbackSvg: ITEM_SVGS[choiceKey],
+                  mode: mediaMode,
+                  variant: 'thumb',
+                })
+              : ITEM_SVGS[choiceKey];
+            return `
               <button type="button" class="quiz-choice-btn" data-choice="${choiceKey}">
-                ${ITEM_SVGS[choiceKey]}
-                <span>${t(`learn.categories.${activeCategory}.items.${choiceKey}.name`)}</span>
-              </button>`,
-          )
+                ${choiceVisual}
+                <span>${choiceLabel}</span>
+              </button>`;
+          })
           .join('');
 
         bodyHtml = `
@@ -274,6 +339,20 @@ export function mountLearn(container, options = {}) {
       ${bodyHtml}
     `;
 
+    if (isPhotoTab) {
+      attachMediaBehaviors(host, {
+        onModeChange: () => renderDiscovery(host),
+        onSpeak: () => {
+          playAnimalEffect(activeCategory, selectedItemKey);
+          speakCurrentCard();
+        },
+        getFallbackSvg: (photoKey) => {
+          const itemId = photoKey.split('.')[1];
+          return ITEM_SVGS[itemId] || '';
+        },
+      });
+    }
+
     // Wire category tabs
     host.querySelectorAll('.tier-btn[data-cat]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -283,6 +362,13 @@ export function mountLearn(container, options = {}) {
         selectedItemKey = CATEGORIES[activeCategory][0];
         mode = 'cards';
         renderDiscovery(host);
+        if (activeCategory === 'nature_wonders') {
+          void speakKey(
+            'learn.categories.nature_wonders.prompt',
+            t('learn.categories.nature_wonders.prompt'),
+            getLang(),
+          );
+        }
       });
     });
 
@@ -452,6 +538,7 @@ export function mountLearn(container, options = {}) {
   return () => {
     clearPendingAdvance();
     cleanupSub();
+    closePhotoLightbox();
     stopSpeech();
   };
 }

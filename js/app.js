@@ -15,6 +15,7 @@ import {
   speakKey,
   stopSpeech,
 } from './core/audio.js';
+import { preloadPhotoManifest } from './core/media.js';
 import {
   initCaregiver,
   isCaregiverUiOpen,
@@ -277,6 +278,7 @@ async function bootstrap() {
       ttsEnabled: initialState.ttsEnabled,
     });
     void preloadAudioManifest();
+    void preloadPhotoManifest();
     applyTranslations(document);
 
     document.getElementById('btn-home')?.addEventListener('click', () => {

@@ -161,6 +161,9 @@ def extract_spoken_strings(i18n_data: dict[str, Any], lang: str) -> dict[str, st
             )
             clips[f"learn.categories.{cat_key}.quiz.{idx}"] = prompt
 
+        if isinstance(cat.get("prompt"), str) and cat["prompt"].strip():
+            clips[f"learn.categories.{cat_key}.prompt"] = cat["prompt"].strip()
+
     # 5. Learn feedback & completion phrases
     for key in ("quizCorrect", "quizTryAgain", "quizCompleteTitle"):
         clips[f"learn.{key}"] = _require_str(learn, key, f"{lang}.learn")
@@ -276,6 +279,8 @@ def extract_spoken_strings(i18n_data: dict[str, Any], lang: str) -> dict[str, st
     clips["learn.animalKingdom.quizHabitatPrompt"] = _require_str(
         animal_kingdom, "quizHabitatPrompt", f"{lang}.learn.animalKingdom"
     )
+    if isinstance(animal_kingdom.get("farmPetsPrompt"), str) and animal_kingdom["farmPetsPrompt"].strip():
+        clips["learn.animalKingdom.farmPetsPrompt"] = animal_kingdom["farmPetsPrompt"].strip()
     ak_animals = _require_dict(animal_kingdom, "animals", f"{lang}.learn.animalKingdom")
     for ak_key in sorted(ak_animals.keys()):
         ak_obj = _require_dict(ak_animals, ak_key, f"{lang}.learn.animalKingdom.animals")

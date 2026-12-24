@@ -1,3 +1,4 @@
 # Developer / build-time only dependencies for Offline KidNet.
 # Runtime application has ZERO external dependencies and runs 100% offline.
 edge-tts>=7.0.0
+Pillow>=10.0.0

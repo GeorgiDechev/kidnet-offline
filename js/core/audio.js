@@ -165,6 +165,23 @@ export function playAnimalEffect(category, itemKey) {
     playTone({ freq: 480, endFreq: 860, duration: 0.16, type: 'sine', gain: 0.07, delay: 0.14 });
     return;
   }
+  if (category === 'nature_wonders') {
+    if (itemKey === 'volcano') {
+      playTone({ freq: 135, endFreq: 85, duration: 0.34, type: 'sawtooth', gain: 0.06, delay: 0 });
+      playTone({ freq: 185, endFreq: 110, duration: 0.28, type: 'triangle', gain: 0.08, delay: 0.14 });
+      return;
+    }
+    if (itemKey === 'waterfall' || itemKey === 'glacier') {
+      playTone({ freq: 520, endFreq: 340, duration: 0.26, type: 'sine', gain: 0.09, delay: 0 });
+      playTone({ freq: 780, endFreq: 480, duration: 0.24, type: 'triangle', gain: 0.07, delay: 0.12 });
+      return;
+    }
+    // Shimmering wonder chime for rainbow, coral reef, desert, rainforest, mountain
+    playTone({ freq: 523.25, duration: 0.18, type: 'sine', gain: 0.1, delay: 0 });
+    playTone({ freq: 659.25, duration: 0.2, type: 'triangle', gain: 0.09, delay: 0.1 });
+    playTone({ freq: 783.99, duration: 0.26, type: 'sine', gain: 0.08, delay: 0.2 });
+    return;
+  }
   // Nature & animals: light chirpy note
   playTone({ freq: 680, endFreq: 960, duration: 0.12, type: 'triangle', gain: 0.09, delay: 0 });
   playTone({ freq: 820, endFreq: 1080, duration: 0.14, type: 'triangle', gain: 0.08, delay: 0.1 });
@@ -228,6 +245,66 @@ export function playVehicleSound(vehicleKey) {
       playTone({ freq: 1975.53, duration: 0.16, type: 'sine', gain: 0.06, delay: 0 });
       playTone({ freq: 1318.51, duration: 0.26, type: 'sine', gain: 0.13, delay: 0.18 });
       playTone({ freq: 1975.53, duration: 0.2, type: 'sine', gain: 0.06, delay: 0.18 });
+      return;
+    case 'ambulance':
+      // Clear gentle European two-tone ambulance siren
+      playTone({ freq: 660, duration: 0.24, type: 'sine', gain: 0.11, delay: 0 });
+      playTone({ freq: 495, duration: 0.24, type: 'sine', gain: 0.11, delay: 0.24 });
+      playTone({ freq: 660, duration: 0.24, type: 'sine', gain: 0.11, delay: 0.48 });
+      return;
+    case 'tractor':
+      // Rhythmic chug-chug farm tractor engine
+      playTone({ freq: 112, endFreq: 96, duration: 0.12, type: 'sawtooth', gain: 0.055, delay: 0 });
+      playTone({ freq: 118, endFreq: 98, duration: 0.12, type: 'sawtooth', gain: 0.055, delay: 0.15 });
+      playTone({ freq: 114, endFreq: 92, duration: 0.14, type: 'sawtooth', gain: 0.055, delay: 0.3 });
+      playTone({ freq: 120, endFreq: 96, duration: 0.16, type: 'triangle', gain: 0.08, delay: 0.45 });
+      return;
+    case 'dump_truck':
+      // Deep hydraulic lift hum followed by a playful scoop thump
+      playTone({ freq: 130, endFreq: 210, duration: 0.32, type: 'triangle', gain: 0.1, delay: 0 });
+      playTone({ freq: 145, endFreq: 82, duration: 0.26, type: 'sawtooth', gain: 0.06, delay: 0.34 });
+      return;
+    case 'crane':
+      // Steady pulley clicks and gentle rising hoist hum
+      playTone({ freq: 520, duration: 0.06, type: 'triangle', gain: 0.1, delay: 0 });
+      playTone({ freq: 580, duration: 0.06, type: 'triangle', gain: 0.1, delay: 0.12 });
+      playTone({ freq: 640, duration: 0.06, type: 'triangle', gain: 0.1, delay: 0.24 });
+      playTone({ freq: 320, endFreq: 540, duration: 0.32, type: 'sine', gain: 0.09, delay: 0.32 });
+      return;
+    case 'helicopter':
+      // Playful spinning rotor thump-thump-thump pulses
+      playTone({ freq: 155, endFreq: 105, duration: 0.11, type: 'triangle', gain: 0.12, delay: 0 });
+      playTone({ freq: 165, endFreq: 110, duration: 0.11, type: 'triangle', gain: 0.12, delay: 0.13 });
+      playTone({ freq: 175, endFreq: 115, duration: 0.11, type: 'triangle', gain: 0.12, delay: 0.26 });
+      playTone({ freq: 185, endFreq: 120, duration: 0.13, type: 'triangle', gain: 0.12, delay: 0.39 });
+      return;
+    case 'submarine':
+      // Classic underwater sonar ping with soft echo
+      playTone({ freq: 1180, duration: 0.34, type: 'sine', gain: 0.12, delay: 0 });
+      playTone({ freq: 1180, duration: 0.28, type: 'sine', gain: 0.055, delay: 0.36 });
+      return;
+    case 'motorcycle':
+      // Playful revving vroom-vroom glide
+      playTone({ freq: 160, endFreq: 380, duration: 0.22, type: 'sawtooth', gain: 0.06, delay: 0 });
+      playTone({ freq: 380, endFreq: 210, duration: 0.16, type: 'triangle', gain: 0.08, delay: 0.21 });
+      playTone({ freq: 200, endFreq: 480, duration: 0.26, type: 'sawtooth', gain: 0.06, delay: 0.36 });
+      return;
+    case 'tram':
+      // Cheerful city tram bell ("ding-ding") over gentle electric glide
+      playTone({ freq: 240, endFreq: 310, duration: 0.42, type: 'sine', gain: 0.06, delay: 0 });
+      playTone({ freq: 1046.5, duration: 0.22, type: 'sine', gain: 0.12, delay: 0.05 });
+      playTone({ freq: 1046.5, duration: 0.28, type: 'sine', gain: 0.12, delay: 0.24 });
+      return;
+    case 'snowplow':
+      // Cozy low engine push + crisp snowy swoosh
+      playTone({ freq: 118, endFreq: 95, duration: 0.32, type: 'sawtooth', gain: 0.055, delay: 0 });
+      playTone({ freq: 440, endFreq: 240, duration: 0.34, type: 'triangle', gain: 0.08, delay: 0.18 });
+      return;
+    case 'hot_air_balloon':
+      // Warm burner whoosh + peaceful floating chime
+      playTone({ freq: 180, endFreq: 320, duration: 0.34, type: 'triangle', gain: 0.09, delay: 0 });
+      playTone({ freq: 659.25, duration: 0.24, type: 'sine', gain: 0.09, delay: 0.26 });
+      playTone({ freq: 880, duration: 0.3, type: 'sine', gain: 0.08, delay: 0.4 });
       return;
     default:
       playPop();
@@ -323,6 +400,39 @@ export function playDeepSpaceSound(objectId) {
       playTone({ freq: 783.99, duration: 0.14, type: 'sine', gain: 0.1, delay: 0 });
       playTone({ freq: 1046.5, duration: 0.22, type: 'sine', gain: 0.09, delay: 0.18 });
       return;
+    case 'aurora':
+      // Ethereal northern lights harmonic shimmer
+      playTone({ freq: 523.25, endFreq: 659.25, duration: 0.44, type: 'sine', gain: 0.09, delay: 0 });
+      playTone({ freq: 783.99, endFreq: 1046.5, duration: 0.44, type: 'triangle', gain: 0.06, delay: 0.12 });
+      return;
+    case 'solar_eclipse':
+      // Warm golden corona chord fading into hush
+      playTone({ freq: 392.0, duration: 0.42, type: 'sine', gain: 0.1, delay: 0 });
+      playTone({ freq: 587.33, endFreq: 440, duration: 0.46, type: 'triangle', gain: 0.07, delay: 0.1 });
+      return;
+    case 'andromeda':
+      // Sweeping distant galaxy sparkle
+      playTone({ freq: 440, duration: 0.34, type: 'sine', gain: 0.09, delay: 0 });
+      playTone({ freq: 659.25, duration: 0.36, type: 'sine', gain: 0.08, delay: 0.11 });
+      playTone({ freq: 987.77, duration: 0.4, type: 'triangle', gain: 0.07, delay: 0.22 });
+      return;
+    case 'james_webb':
+      // Crisp golden telescope telemetry chime
+      playTone({ freq: 880, duration: 0.12, type: 'sine', gain: 0.1, delay: 0 });
+      playTone({ freq: 1174.66, duration: 0.14, type: 'sine', gain: 0.1, delay: 0.14 });
+      playTone({ freq: 1318.51, duration: 0.24, type: 'triangle', gain: 0.08, delay: 0.28 });
+      return;
+    case 'astronaut_spacewalk':
+      // Friendly floating radio beep + space chime
+      playTone({ freq: 740, duration: 0.11, type: 'sine', gain: 0.1, delay: 0 });
+      playTone({ freq: 587.33, endFreq: 880, duration: 0.32, type: 'triangle', gain: 0.08, delay: 0.15 });
+      return;
+    case 'meteor_shower':
+      // Sparkling falling star streaks
+      playTone({ freq: 1318.51, endFreq: 659.25, duration: 0.22, type: 'sine', gain: 0.1, delay: 0 });
+      playTone({ freq: 1174.66, endFreq: 523.25, duration: 0.24, type: 'triangle', gain: 0.08, delay: 0.14 });
+      playTone({ freq: 1046.5, endFreq: 440, duration: 0.26, type: 'sine', gain: 0.08, delay: 0.28 });
+      return;
     default:
       playPlanetTone(4);
   }
@@ -405,6 +515,22 @@ export function playAnimalCue(groupId, animalId) {
     // Gentle snappy low click-rustle
     playTone({ freq: 210, endFreq: 145, duration: 0.18, type: 'triangle', gain: 0.11, delay: 0 });
     playTone({ freq: 290, endFreq: 210, duration: 0.16, type: 'sine', gain: 0.09, delay: 0.14 });
+    return;
+  }
+  // Farm & Pets: warm playful friendly animal notes
+  if (groupId === 'farm_pets') {
+    if (animalId === 'rooster' || animalId === 'duck') {
+      playTone({ freq: 680, endFreq: 980, duration: 0.14, type: 'triangle', gain: 0.1, delay: 0 });
+      playTone({ freq: 860, endFreq: 640, duration: 0.18, type: 'triangle', gain: 0.09, delay: 0.14 });
+      return;
+    }
+    if (animalId === 'cow' || animalId === 'horse') {
+      playTone({ freq: 210, endFreq: 165, duration: 0.32, type: 'triangle', gain: 0.11, delay: 0 });
+      playTone({ freq: 190, endFreq: 150, duration: 0.24, type: 'sine', gain: 0.09, delay: 0.18 });
+      return;
+    }
+    playTone({ freq: 480, endFreq: 660, duration: 0.14, type: 'triangle', gain: 0.11, delay: 0 });
+    playTone({ freq: 620, endFreq: 780, duration: 0.16, type: 'sine', gain: 0.1, delay: 0.14 });
     return;
   }
   // Mammals: warm friendly bass/roar for big mammals, bouncy chime for giraffe

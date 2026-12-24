@@ -29,9 +29,12 @@ import {
 } from '../js/modules/sorting.js';
 import { COLORING_TEMPLATES, validateColoringTemplates } from '../js/modules/coloring.js';
 
-test('Vehicles data integrity: 8 distinct vehicles all have transparent inline SVG artwork', () => {
-  assert.equal(VEHICLE_KEYS.length, 8);
-  assert.equal(new Set(VEHICLE_KEYS).size, 8);
+test('Vehicles data integrity: 18 distinct vehicles (preserving all 8 originals) all have transparent inline SVG artwork', () => {
+  assert.equal(VEHICLE_KEYS.length, 18);
+  assert.equal(new Set(VEHICLE_KEYS).size, 18);
+  for (const orig of ['fire_truck', 'police_car', 'excavator', 'train', 'airplane', 'boat', 'rocket', 'bicycle']) {
+    assert.ok(VEHICLE_KEYS.includes(orig), `Original vehicle "${orig}" must remain in VEHICLE_KEYS`);
+  }
   for (const key of VEHICLE_KEYS) {
     const svg = VEHICLE_SVGS[key];
     assert.equal(typeof svg, 'string', `Missing SVG for vehicle "${key}"`);

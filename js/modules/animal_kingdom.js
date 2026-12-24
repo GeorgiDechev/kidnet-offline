@@ -29,8 +29,15 @@ import {
   DIET_SVGS,
   HABITAT_SVGS,
 } from '../data/space_animal_svgs.js';
+import {
+  attachMediaBehaviors,
+  closePhotoLightbox,
+  getMediaMode,
+  renderMediaToggleHtml,
+  renderMediaVisualHtml,
+} from '../core/media.js';
 
-/** Strictly 5 visual animal classifications with custom icons and color themes. */
+/** Strictly 6 visual animal classifications with custom icons and color themes. */
 export const ANIMAL_GROUPS = [
   {
     id: 'mammals',
@@ -38,6 +45,13 @@ export const ANIMAL_GROUPS = [
     bg: '#FEF3C7',
     border: '#FCD34D',
     svg: ANIMAL_GROUP_SVGS.mammals,
+  },
+  {
+    id: 'farm_pets',
+    color: '#DC2626',
+    bg: '#FEE2E2',
+    border: '#FCA5A5',
+    svg: ANIMAL_GROUP_SVGS.farm_pets,
   },
   {
     id: 'birds',
@@ -80,184 +94,77 @@ export const ANIMAL_HABITATS = [
 export const ANIMAL_DIETS = ['herbivore', 'carnivore', 'omnivore'];
 
 /**
- * Strictly 21 curated animals (`5 + 4 + 4 + 4 + 4`) with accurate group,
+ * Strictly 60 curated animals (`14 + 10 + 10 + 8 + 10 + 8`) with accurate group,
  * habitat array (supporting dual habitats like Frog/Turtle/Crocodile/Penguin),
- * diet, custom transparent SVG illustration, and matching local audio key.
+ * diet, local real-photo key, custom transparent SVG fallback, and matching local audio key.
  */
 export const ANIMALS = [
-  // Mammals (5)
-  {
-    id: 'lion',
-    groupId: 'mammals',
-    habitats: ['land'],
-    diet: 'carnivore',
-    svg: ANIMAL_SVGS.lion,
-    audioKey: 'learn.animalKingdom.animals.lion',
-  },
-  {
-    id: 'elephant',
-    groupId: 'mammals',
-    habitats: ['land'],
-    diet: 'herbivore',
-    svg: ANIMAL_SVGS.elephant,
-    audioKey: 'learn.animalKingdom.animals.elephant',
-  },
-  {
-    id: 'bear',
-    groupId: 'mammals',
-    habitats: ['land'],
-    diet: 'omnivore',
-    svg: ANIMAL_SVGS.bear,
-    audioKey: 'learn.animalKingdom.animals.bear',
-  },
-  {
-    id: 'dolphin',
-    groupId: 'mammals',
-    habitats: ['water'],
-    diet: 'carnivore',
-    svg: ANIMAL_SVGS.dolphin,
-    audioKey: 'learn.animalKingdom.animals.dolphin',
-  },
-  {
-    id: 'giraffe',
-    groupId: 'mammals',
-    habitats: ['land'],
-    diet: 'herbivore',
-    svg: ANIMAL_SVGS.giraffe,
-    audioKey: 'learn.animalKingdom.animals.giraffe',
-  },
-  // Birds (4)
-  {
-    id: 'eagle',
-    groupId: 'birds',
-    habitats: ['air', 'land'],
-    diet: 'carnivore',
-    svg: ANIMAL_SVGS.eagle,
-    audioKey: 'learn.animalKingdom.animals.eagle',
-  },
-  {
-    id: 'penguin',
-    groupId: 'birds',
-    habitats: ['land', 'water'],
-    diet: 'carnivore',
-    svg: ANIMAL_SVGS.penguin,
-    audioKey: 'learn.animalKingdom.animals.penguin',
-  },
-  {
-    id: 'owl',
-    groupId: 'birds',
-    habitats: ['air', 'land'],
-    diet: 'carnivore',
-    svg: ANIMAL_SVGS.owl,
-    audioKey: 'learn.animalKingdom.animals.owl',
-  },
-  {
-    id: 'parrot',
-    groupId: 'birds',
-    habitats: ['air', 'land'],
-    diet: 'herbivore',
-    svg: ANIMAL_SVGS.parrot,
-    audioKey: 'learn.animalKingdom.animals.parrot',
-  },
-  // Reptiles & Amphibians (4)
-  {
-    id: 'crocodile',
-    groupId: 'reptiles_amphibians',
-    habitats: ['land', 'water'],
-    diet: 'carnivore',
-    svg: ANIMAL_SVGS.crocodile,
-    audioKey: 'learn.animalKingdom.animals.crocodile',
-  },
-  {
-    id: 'turtle',
-    groupId: 'reptiles_amphibians',
-    habitats: ['land', 'water'],
-    diet: 'omnivore',
-    svg: ANIMAL_SVGS.turtle,
-    audioKey: 'learn.animalKingdom.animals.turtle',
-  },
-  {
-    id: 'chameleon',
-    groupId: 'reptiles_amphibians',
-    habitats: ['land'],
-    diet: 'carnivore',
-    svg: ANIMAL_SVGS.chameleon,
-    audioKey: 'learn.animalKingdom.animals.chameleon',
-  },
-  {
-    id: 'frog',
-    groupId: 'reptiles_amphibians',
-    habitats: ['land', 'water'],
-    diet: 'carnivore',
-    svg: ANIMAL_SVGS.frog,
-    audioKey: 'learn.animalKingdom.animals.frog',
-  },
-  // Marine Life (4)
-  {
-    id: 'shark',
-    groupId: 'marine',
-    habitats: ['water'],
-    diet: 'carnivore',
-    svg: ANIMAL_SVGS.shark,
-    audioKey: 'learn.animalKingdom.animals.shark',
-  },
-  {
-    id: 'octopus',
-    groupId: 'marine',
-    habitats: ['water'],
-    diet: 'carnivore',
-    svg: ANIMAL_SVGS.octopus,
-    audioKey: 'learn.animalKingdom.animals.octopus',
-  },
-  {
-    id: 'whale',
-    groupId: 'marine',
-    habitats: ['water'],
-    diet: 'carnivore',
-    svg: ANIMAL_SVGS.whale,
-    audioKey: 'learn.animalKingdom.animals.whale',
-  },
-  {
-    id: 'clownfish',
-    groupId: 'marine',
-    habitats: ['water'],
-    diet: 'omnivore',
-    svg: ANIMAL_SVGS.clownfish,
-    audioKey: 'learn.animalKingdom.animals.clownfish',
-  },
-  // Insects (4)
-  {
-    id: 'bee',
-    groupId: 'insects',
-    habitats: ['air', 'land'],
-    diet: 'herbivore',
-    svg: ANIMAL_SVGS.bee,
-    audioKey: 'learn.animalKingdom.animals.bee',
-  },
-  {
-    id: 'butterfly',
-    groupId: 'insects',
-    habitats: ['air', 'land'],
-    diet: 'herbivore',
-    svg: ANIMAL_SVGS.butterfly,
-    audioKey: 'learn.animalKingdom.animals.butterfly',
-  },
-  {
-    id: 'ladybug',
-    groupId: 'insects',
-    habitats: ['land', 'air'],
-    diet: 'carnivore',
-    svg: ANIMAL_SVGS.ladybug,
-    audioKey: 'learn.animalKingdom.animals.ladybug',
-  },
-  {
-    id: 'ant',
-    groupId: 'insects',
-    habitats: ['land'],
-    diet: 'omnivore',
-    svg: ANIMAL_SVGS.ant,
-    audioKey: 'learn.animalKingdom.animals.ant',
-  },
+  // Wild Mammals (14: 5 original + 9 new)
+  { id: 'lion', groupId: 'mammals', habitats: ['land'], diet: 'carnivore', photoKey: 'animals.lion', svg: ANIMAL_SVGS.lion, audioKey: 'learn.animalKingdom.animals.lion' },
+  { id: 'elephant', groupId: 'mammals', habitats: ['land'], diet: 'herbivore', photoKey: 'animals.elephant', svg: ANIMAL_SVGS.elephant, audioKey: 'learn.animalKingdom.animals.elephant' },
+  { id: 'bear', groupId: 'mammals', habitats: ['land'], diet: 'omnivore', photoKey: 'animals.bear', svg: ANIMAL_SVGS.bear, audioKey: 'learn.animalKingdom.animals.bear' },
+  { id: 'dolphin', groupId: 'mammals', habitats: ['water'], diet: 'carnivore', photoKey: 'animals.dolphin', svg: ANIMAL_SVGS.dolphin, audioKey: 'learn.animalKingdom.animals.dolphin' },
+  { id: 'giraffe', groupId: 'mammals', habitats: ['land'], diet: 'herbivore', photoKey: 'animals.giraffe', svg: ANIMAL_SVGS.giraffe, audioKey: 'learn.animalKingdom.animals.giraffe' },
+  { id: 'tiger', groupId: 'mammals', habitats: ['land'], diet: 'carnivore', photoKey: 'animals.tiger', svg: ANIMAL_SVGS.tiger, audioKey: 'learn.animalKingdom.animals.tiger' },
+  { id: 'cheetah', groupId: 'mammals', habitats: ['land'], diet: 'carnivore', photoKey: 'animals.cheetah', svg: ANIMAL_SVGS.cheetah, audioKey: 'learn.animalKingdom.animals.cheetah' },
+  { id: 'panda', groupId: 'mammals', habitats: ['land'], diet: 'herbivore', photoKey: 'animals.panda', svg: ANIMAL_SVGS.panda, audioKey: 'learn.animalKingdom.animals.panda' },
+  { id: 'kangaroo', groupId: 'mammals', habitats: ['land'], diet: 'herbivore', photoKey: 'animals.kangaroo', svg: ANIMAL_SVGS.kangaroo, audioKey: 'learn.animalKingdom.animals.kangaroo' },
+  { id: 'koala', groupId: 'mammals', habitats: ['land'], diet: 'herbivore', photoKey: 'animals.koala', svg: ANIMAL_SVGS.koala, audioKey: 'learn.animalKingdom.animals.koala' },
+  { id: 'hippo', groupId: 'mammals', habitats: ['land', 'water'], diet: 'herbivore', photoKey: 'animals.hippo', svg: ANIMAL_SVGS.hippo, audioKey: 'learn.animalKingdom.animals.hippo' },
+  { id: 'rhino', groupId: 'mammals', habitats: ['land'], diet: 'herbivore', photoKey: 'animals.rhino', svg: ANIMAL_SVGS.rhino, audioKey: 'learn.animalKingdom.animals.rhino' },
+  { id: 'zebra', groupId: 'mammals', habitats: ['land'], diet: 'herbivore', photoKey: 'animals.zebra', svg: ANIMAL_SVGS.zebra, audioKey: 'learn.animalKingdom.animals.zebra' },
+  { id: 'wolf', groupId: 'mammals', habitats: ['land'], diet: 'carnivore', photoKey: 'animals.wolf', svg: ANIMAL_SVGS.wolf, audioKey: 'learn.animalKingdom.animals.wolf' },
+  // Farm & Pets (10)
+  { id: 'dog', groupId: 'farm_pets', habitats: ['land'], diet: 'omnivore', photoKey: 'animals.dog', svg: ANIMAL_SVGS.dog, audioKey: 'learn.animalKingdom.animals.dog' },
+  { id: 'cat', groupId: 'farm_pets', habitats: ['land'], diet: 'carnivore', photoKey: 'animals.cat', svg: ANIMAL_SVGS.cat, audioKey: 'learn.animalKingdom.animals.cat' },
+  { id: 'horse', groupId: 'farm_pets', habitats: ['land'], diet: 'herbivore', photoKey: 'animals.horse', svg: ANIMAL_SVGS.horse, audioKey: 'learn.animalKingdom.animals.horse' },
+  { id: 'cow', groupId: 'farm_pets', habitats: ['land'], diet: 'herbivore', photoKey: 'animals.cow', svg: ANIMAL_SVGS.cow, audioKey: 'learn.animalKingdom.animals.cow' },
+  { id: 'sheep', groupId: 'farm_pets', habitats: ['land'], diet: 'herbivore', photoKey: 'animals.sheep', svg: ANIMAL_SVGS.sheep, audioKey: 'learn.animalKingdom.animals.sheep' },
+  { id: 'pig', groupId: 'farm_pets', habitats: ['land'], diet: 'omnivore', photoKey: 'animals.pig', svg: ANIMAL_SVGS.pig, audioKey: 'learn.animalKingdom.animals.pig' },
+  { id: 'rabbit', groupId: 'farm_pets', habitats: ['land'], diet: 'herbivore', photoKey: 'animals.rabbit', svg: ANIMAL_SVGS.rabbit, audioKey: 'learn.animalKingdom.animals.rabbit' },
+  { id: 'goat', groupId: 'farm_pets', habitats: ['land'], diet: 'herbivore', photoKey: 'animals.goat', svg: ANIMAL_SVGS.goat, audioKey: 'learn.animalKingdom.animals.goat' },
+  { id: 'rooster', groupId: 'farm_pets', habitats: ['land'], diet: 'omnivore', photoKey: 'animals.rooster', svg: ANIMAL_SVGS.rooster, audioKey: 'learn.animalKingdom.animals.rooster' },
+  { id: 'duck', groupId: 'farm_pets', habitats: ['land', 'water'], diet: 'omnivore', photoKey: 'animals.duck', svg: ANIMAL_SVGS.duck, audioKey: 'learn.animalKingdom.animals.duck' },
+  // Birds (10: 4 original + 6 new)
+  { id: 'eagle', groupId: 'birds', habitats: ['air', 'land'], diet: 'carnivore', photoKey: 'animals.eagle', svg: ANIMAL_SVGS.eagle, audioKey: 'learn.animalKingdom.animals.eagle' },
+  { id: 'penguin', groupId: 'birds', habitats: ['land', 'water'], diet: 'carnivore', photoKey: 'animals.penguin', svg: ANIMAL_SVGS.penguin, audioKey: 'learn.animalKingdom.animals.penguin' },
+  { id: 'owl', groupId: 'birds', habitats: ['air', 'land'], diet: 'carnivore', photoKey: 'animals.owl', svg: ANIMAL_SVGS.owl, audioKey: 'learn.animalKingdom.animals.owl' },
+  { id: 'parrot', groupId: 'birds', habitats: ['air', 'land'], diet: 'herbivore', photoKey: 'animals.parrot', svg: ANIMAL_SVGS.parrot, audioKey: 'learn.animalKingdom.animals.parrot' },
+  { id: 'flamingo', groupId: 'birds', habitats: ['water', 'land'], diet: 'omnivore', photoKey: 'animals.flamingo', svg: ANIMAL_SVGS.flamingo, audioKey: 'learn.animalKingdom.animals.flamingo' },
+  { id: 'peacock', groupId: 'birds', habitats: ['land'], diet: 'omnivore', photoKey: 'animals.peacock', svg: ANIMAL_SVGS.peacock, audioKey: 'learn.animalKingdom.animals.peacock' },
+  { id: 'toucan', groupId: 'birds', habitats: ['air', 'land'], diet: 'omnivore', photoKey: 'animals.toucan', svg: ANIMAL_SVGS.toucan, audioKey: 'learn.animalKingdom.animals.toucan' },
+  { id: 'stork', groupId: 'birds', habitats: ['air', 'land'], diet: 'carnivore', photoKey: 'animals.stork', svg: ANIMAL_SVGS.stork, audioKey: 'learn.animalKingdom.animals.stork' },
+  { id: 'swan', groupId: 'birds', habitats: ['water', 'air'], diet: 'herbivore', photoKey: 'animals.swan', svg: ANIMAL_SVGS.swan, audioKey: 'learn.animalKingdom.animals.swan' },
+  { id: 'woodpecker', groupId: 'birds', habitats: ['air', 'land'], diet: 'omnivore', photoKey: 'animals.woodpecker', svg: ANIMAL_SVGS.woodpecker, audioKey: 'learn.animalKingdom.animals.woodpecker' },
+  // Reptiles & Amphibians (8: 4 original + 4 new)
+  { id: 'crocodile', groupId: 'reptiles_amphibians', habitats: ['land', 'water'], diet: 'carnivore', photoKey: 'animals.crocodile', svg: ANIMAL_SVGS.crocodile, audioKey: 'learn.animalKingdom.animals.crocodile' },
+  { id: 'turtle', groupId: 'reptiles_amphibians', habitats: ['land', 'water'], diet: 'omnivore', photoKey: 'animals.turtle', svg: ANIMAL_SVGS.turtle, audioKey: 'learn.animalKingdom.animals.turtle' },
+  { id: 'chameleon', groupId: 'reptiles_amphibians', habitats: ['land'], diet: 'carnivore', photoKey: 'animals.chameleon', svg: ANIMAL_SVGS.chameleon, audioKey: 'learn.animalKingdom.animals.chameleon' },
+  { id: 'frog', groupId: 'reptiles_amphibians', habitats: ['land', 'water'], diet: 'carnivore', photoKey: 'animals.frog', svg: ANIMAL_SVGS.frog, audioKey: 'learn.animalKingdom.animals.frog' },
+  { id: 'iguana', groupId: 'reptiles_amphibians', habitats: ['land'], diet: 'herbivore', photoKey: 'animals.iguana', svg: ANIMAL_SVGS.iguana, audioKey: 'learn.animalKingdom.animals.iguana' },
+  { id: 'cobra', groupId: 'reptiles_amphibians', habitats: ['land'], diet: 'carnivore', photoKey: 'animals.cobra', svg: ANIMAL_SVGS.cobra, audioKey: 'learn.animalKingdom.animals.cobra' },
+  { id: 'salamander', groupId: 'reptiles_amphibians', habitats: ['land', 'water'], diet: 'carnivore', photoKey: 'animals.salamander', svg: ANIMAL_SVGS.salamander, audioKey: 'learn.animalKingdom.animals.salamander' },
+  { id: 'gecko', groupId: 'reptiles_amphibians', habitats: ['land'], diet: 'carnivore', photoKey: 'animals.gecko', svg: ANIMAL_SVGS.gecko, audioKey: 'learn.animalKingdom.animals.gecko' },
+  // Marine Life (10: 4 original + 6 new)
+  { id: 'shark', groupId: 'marine', habitats: ['water'], diet: 'carnivore', photoKey: 'animals.shark', svg: ANIMAL_SVGS.shark, audioKey: 'learn.animalKingdom.animals.shark' },
+  { id: 'octopus', groupId: 'marine', habitats: ['water'], diet: 'carnivore', photoKey: 'animals.octopus', svg: ANIMAL_SVGS.octopus, audioKey: 'learn.animalKingdom.animals.octopus' },
+  { id: 'whale', groupId: 'marine', habitats: ['water'], diet: 'carnivore', photoKey: 'animals.whale', svg: ANIMAL_SVGS.whale, audioKey: 'learn.animalKingdom.animals.whale' },
+  { id: 'clownfish', groupId: 'marine', habitats: ['water'], diet: 'omnivore', photoKey: 'animals.clownfish', svg: ANIMAL_SVGS.clownfish, audioKey: 'learn.animalKingdom.animals.clownfish' },
+  { id: 'orca', groupId: 'marine', habitats: ['water'], diet: 'carnivore', photoKey: 'animals.orca', svg: ANIMAL_SVGS.orca, audioKey: 'learn.animalKingdom.animals.orca' },
+  { id: 'seahorse', groupId: 'marine', habitats: ['water'], diet: 'carnivore', photoKey: 'animals.seahorse', svg: ANIMAL_SVGS.seahorse, audioKey: 'learn.animalKingdom.animals.seahorse' },
+  { id: 'manta_ray', groupId: 'marine', habitats: ['water'], diet: 'carnivore', photoKey: 'animals.manta_ray', svg: ANIMAL_SVGS.manta_ray, audioKey: 'learn.animalKingdom.animals.manta_ray' },
+  { id: 'jellyfish', groupId: 'marine', habitats: ['water'], diet: 'carnivore', photoKey: 'animals.jellyfish', svg: ANIMAL_SVGS.jellyfish, audioKey: 'learn.animalKingdom.animals.jellyfish' },
+  { id: 'crab', groupId: 'marine', habitats: ['water', 'land'], diet: 'omnivore', photoKey: 'animals.crab', svg: ANIMAL_SVGS.crab, audioKey: 'learn.animalKingdom.animals.crab' },
+  { id: 'seal', groupId: 'marine', habitats: ['water', 'land'], diet: 'carnivore', photoKey: 'animals.seal', svg: ANIMAL_SVGS.seal, audioKey: 'learn.animalKingdom.animals.seal' },
+  // Insects (8: 4 original + 4 new)
+  { id: 'bee', groupId: 'insects', habitats: ['air', 'land'], diet: 'herbivore', photoKey: 'animals.bee', svg: ANIMAL_SVGS.bee, audioKey: 'learn.animalKingdom.animals.bee' },
+  { id: 'butterfly', groupId: 'insects', habitats: ['air', 'land'], diet: 'herbivore', photoKey: 'animals.butterfly', svg: ANIMAL_SVGS.butterfly, audioKey: 'learn.animalKingdom.animals.butterfly' },
+  { id: 'ladybug', groupId: 'insects', habitats: ['land', 'air'], diet: 'carnivore', photoKey: 'animals.ladybug', svg: ANIMAL_SVGS.ladybug, audioKey: 'learn.animalKingdom.animals.ladybug' },
+  { id: 'ant', groupId: 'insects', habitats: ['land'], diet: 'omnivore', photoKey: 'animals.ant', svg: ANIMAL_SVGS.ant, audioKey: 'learn.animalKingdom.animals.ant' },
+  { id: 'dragonfly', groupId: 'insects', habitats: ['air', 'water'], diet: 'carnivore', photoKey: 'animals.dragonfly', svg: ANIMAL_SVGS.dragonfly, audioKey: 'learn.animalKingdom.animals.dragonfly' },
+  { id: 'grasshopper', groupId: 'insects', habitats: ['land'], diet: 'herbivore', photoKey: 'animals.grasshopper', svg: ANIMAL_SVGS.grasshopper, audioKey: 'learn.animalKingdom.animals.grasshopper' },
+  { id: 'firefly', groupId: 'insects', habitats: ['air', 'land'], diet: 'omnivore', photoKey: 'animals.firefly', svg: ANIMAL_SVGS.firefly, audioKey: 'learn.animalKingdom.animals.firefly' },
+  { id: 'stag_beetle', groupId: 'insects', habitats: ['land', 'air'], diet: 'herbivore', photoKey: 'animals.stag_beetle', svg: ANIMAL_SVGS.stag_beetle, audioKey: 'learn.animalKingdom.animals.stag_beetle' },
 ];
 
 /**
@@ -486,9 +393,11 @@ export function mountAnimalKingdom(container) {
       ).join('')}
     `;
 
+    const mediaMode = getMediaMode();
     const cardsHtml = visibleAnimals
       .map((animal) => {
         const grp = ANIMAL_GROUPS.find((g) => g.id === animal.groupId) || ANIMAL_GROUPS[0];
+        const animalLabel = t(`${animal.audioKey}.name`);
         const habIcons = animal.habitats
           .map((h) => `<span class="ak-mini-hab" title="${t(`learn.animalKingdom.habitats.${h}`)}">${HABITAT_SVGS[h]}</span>`)
           .join('');
@@ -498,10 +407,16 @@ export function mountAnimalKingdom(container) {
             class="ak-animal-card ${animal.id === selectedAnimalId ? 'selected' : ''}"
             data-ak-animal="${animal.id}"
             style="--ak-card-bg:${grp.bg}; --ak-card-border:${grp.border}; --ak-card-accent:${grp.color};"
-            aria-label="${t(`${animal.audioKey}.name`)}"
+            aria-label="${animalLabel}"
           >
-            <span class="ak-card-art">${animal.svg}</span>
-            <span class="ak-card-name">${t(`${animal.audioKey}.name`)}</span>
+            <span class="ak-card-art">${renderMediaVisualHtml({
+              photoKey: animal.photoKey,
+              alt: animalLabel,
+              fallbackSvg: animal.svg,
+              mode: mediaMode,
+              variant: 'thumb',
+            })}</span>
+            <span class="ak-card-name">${animalLabel}</span>
             <span class="ak-card-dots" aria-hidden="true">${habIcons}</span>
           </button>`;
       })
@@ -529,7 +444,15 @@ export function mountAnimalKingdom(container) {
 
       <div class="ak-detail-card" style="--ak-card-bg:${activeGroup.bg}; --ak-card-border:${activeGroup.border};" aria-live="polite">
         <div class="ak-detail-art-wrap">
-          <div class="ak-detail-art planet-float">${activeAnimal.svg}</div>
+          <div class="ak-detail-art ${mediaMode === 'drawing' ? 'planet-float' : ''}">${renderMediaVisualHtml({
+            photoKey: activeAnimal.photoKey,
+            alt: activeName,
+            title: activeName,
+            fallbackSvg: activeAnimal.svg,
+            mode: mediaMode,
+            variant: 'hero',
+            zoomable: mediaMode === 'photo',
+          })}</div>
         </div>
         <div class="ak-detail-body">
           <div class="ak-detail-header">
@@ -596,6 +519,7 @@ export function mountAnimalKingdom(container) {
       )
       .join('');
 
+    const mediaMode = getMediaMode();
     return `
       <div class="ak-quiz-controls">
         <div class="game-controls" style="margin:0;">
@@ -610,7 +534,14 @@ export function mountAnimalKingdom(container) {
       </div>
 
       <div class="ak-quiz-stage">
-        <div class="ak-quiz-animal-hero planet-float">${q.animal.svg}</div>
+        <div class="ak-quiz-animal-hero ${mediaMode === 'drawing' ? 'planet-float' : ''}">${renderMediaVisualHtml({
+          photoKey: q.animal.photoKey,
+          alt: animalName,
+          title: animalName,
+          fallbackSvg: q.animal.svg,
+          mode: mediaMode,
+          variant: 'hero',
+        })}</div>
         <h2 class="ak-quiz-animal-name">${animalName}</h2>
         <p class="ak-quiz-prompt">${t(q.promptKey)}</p>
         <button type="button" id="btn-ak-quiz-listen" class="pill-btn secondary-btn" style="margin-bottom:16px;">
@@ -632,16 +563,30 @@ export function mountAnimalKingdom(container) {
 
   const render = () => {
     container.innerHTML = `
-      <div class="game-controls">
+      <div class="game-controls ak-top-controls">
         <button type="button" class="tier-btn ${viewMode === 'encyclopedia' ? 'active' : ''}" data-ak-view="encyclopedia">
           ${t('learn.animalKingdom.modeEncyclopedia')}
         </button>
         <button type="button" class="tier-btn ${viewMode === 'quiz' ? 'active' : ''}" data-ak-view="quiz">
           ⭐ ${t('learn.animalKingdom.modeQuiz')}
         </button>
+        ${renderMediaToggleHtml()}
       </div>
       ${viewMode === 'encyclopedia' ? renderEncyclopedia() : renderQuiz()}
     `;
+
+    attachMediaBehaviors(container, {
+      onModeChange: () => render(),
+      onSpeak: () => {
+        const animal = ANIMALS.find((a) => a.id === selectedAnimalId) || ANIMALS[0];
+        playAnimalCue(animal.groupId, animal.id);
+        speakAnimal(animal, 260);
+      },
+      getFallbackSvg: (photoKey) => {
+        const animal = ANIMALS.find((a) => a.photoKey === photoKey);
+        return animal ? animal.svg : '';
+      },
+    });
 
     container.querySelectorAll('.tier-btn[data-ak-view]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -670,6 +615,13 @@ export function mountAnimalKingdom(container) {
           playPop();
           activeGroupFilter = nextGroup;
           render();
+          if (nextGroup === 'farm_pets') {
+            void speakKey(
+              'learn.animalKingdom.farmPetsPrompt',
+              t('learn.animalKingdom.farmPetsPrompt'),
+              getLang(),
+            );
+          }
         });
       });
 
@@ -767,6 +719,7 @@ export function mountAnimalKingdom(container) {
 
   return () => {
     clearTimers();
+    closePhotoLightbox();
     stopSpeech();
   };
 }

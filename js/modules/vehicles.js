@@ -9,8 +9,23 @@
 import { getLang, getRaw, t } from '../core/i18n.js';
 import { playVehicleSound, speakKey, stopSpeech } from '../core/audio.js';
 import { VEHICLE_KEYS, VEHICLE_SVGS } from '../data/svg_library.js';
+import {
+  attachMediaBehaviors,
+  closePhotoLightbox,
+  getMediaMode,
+  renderMediaToggleHtml,
+  renderMediaVisualHtml,
+} from '../core/media.js';
 
 export { VEHICLE_KEYS };
+
+/** Complete 18-vehicle catalog pairing real offline WebP photos with SVG fallbacks. */
+export const VEHICLES = VEHICLE_KEYS.map((id) => ({
+  id,
+  photoKey: `vehicles.${id}`,
+  svg: VEHICLE_SVGS[id],
+  audioKey: `explore.vehicles.items.${id}`,
+}));
 
 /**
  * Mount the Vehicles & Machines activity into `container`.
@@ -44,30 +59,47 @@ export function mountVehicles(container) {
   };
 
   const render = () => {
-    const cardsHtml = VEHICLE_KEYS.map(
-      (key) => `
+    const mediaMode = getMediaMode();
+    const cardsHtml = VEHICLES.map((vehicle) => {
+      const label = t(`${vehicle.audioKey}.name`);
+      return `
         <button
           type="button"
-          class="vehicle-card ${key === selectedKey ? 'selected' : ''}"
-          data-vehicle="${key}"
-          aria-label="${t(`explore.vehicles.items.${key}.name`)}"
+          class="vehicle-card ${vehicle.id === selectedKey ? 'selected' : ''}"
+          data-vehicle="${vehicle.id}"
+          aria-label="${label}"
         >
-          <span class="vehicle-svg-wrap">${VEHICLE_SVGS[key]}</span>
-          <span class="vehicle-card-label">${t(`explore.vehicles.items.${key}.name`)}</span>
-        </button>`,
-    ).join('');
+          <span class="vehicle-svg-wrap">${renderMediaVisualHtml({
+            photoKey: vehicle.photoKey,
+            alt: label,
+            fallbackSvg: vehicle.svg,
+            mode: mediaMode,
+            variant: 'thumb',
+          })}</span>
+          <span class="vehicle-card-label">${label}</span>
+        </button>`;
+    }).join('');
 
-    const selectedName = t(`explore.vehicles.items.${selectedKey}.name`);
-    const selectedFact = t(`explore.vehicles.items.${selectedKey}.fact`);
+    const activeVehicle = VEHICLES.find((v) => v.id === selectedKey) || VEHICLES[0];
+    const selectedName = t(`${activeVehicle.audioKey}.name`);
+    const selectedFact = t(`${activeVehicle.audioKey}.fact`);
 
     container.innerHTML = `
-      <div style="text-align:center; margin-bottom:14px;">
+      <div class="encyclopedia-toolbar">
         <p style="margin:0; color:#475569; font-weight:700; font-size:1.1rem;">${t('explore.vehicles.hint')}</p>
+        ${renderMediaToggleHtml(mediaMode)}
       </div>
       <div class="module-panel">
-        <div class="vehicle-grid">${cardsHtml}</div>
-        <div class="vehicle-detail" aria-live="polite">
-          <div class="vehicle-detail-art">${VEHICLE_SVGS[selectedKey]}</div>
+        <div class="vehicle-detail" aria-live="polite" style="margin-bottom:20px;">
+          <div class="vehicle-detail-art">${renderMediaVisualHtml({
+            photoKey: activeVehicle.photoKey,
+            alt: selectedName,
+            title: selectedName,
+            fallbackSvg: activeVehicle.svg,
+            mode: mediaMode,
+            variant: 'hero',
+            zoomable: mediaMode === 'photo',
+          })}</div>
           <div>
             <h2 class="vehicle-detail-title">${selectedName}</h2>
             <p class="vehicle-detail-fact">${selectedFact}</p>
@@ -80,8 +112,21 @@ export function mountVehicles(container) {
             </button>
           </div>
         </div>
+        <div class="vehicle-grid">${cardsHtml}</div>
       </div>
     `;
+
+    attachMediaBehaviors(container, {
+      onModeChange: () => render(),
+      onSpeak: () => {
+        playVehicleSound(selectedKey);
+        announceVehicle(selectedKey);
+      },
+      getFallbackSvg: (photoKey) => {
+        const match = VEHICLES.find((v) => v.photoKey === photoKey);
+        return match ? match.svg : '';
+      },
+    });
 
     container.querySelectorAll('.vehicle-card[data-vehicle]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -110,6 +155,7 @@ export function mountVehicles(container) {
 
   return () => {
     clearSpeakTimer();
+    closePhotoLightbox();
     stopSpeech();
   };
 }

@@ -49,8 +49,8 @@ function lookupKey(dict, dotKey) {
     .reduce((acc, part) => (acc && typeof acc === 'object' ? acc[part] : undefined), dict);
 }
 
-test('Deep Space: strictly 10 unique objects with valid SVGs, BG/EN i18n/audio keys, and badges', () => {
-  assert.equal(DEEP_SPACE_OBJECTS.length, 10);
+test('Deep Space: strictly 16 unique objects with valid SVGs, BG/EN i18n/audio keys, and badges', () => {
+  assert.equal(DEEP_SPACE_OBJECTS.length, 16);
   const expectedIds = [
     'moon',
     'pluto',
@@ -62,12 +62,18 @@ test('Deep Space: strictly 10 unique objects with valid SVGs, BG/EN i18n/audio k
     'supernova',
     'mars_rover',
     'space_station',
+    'aurora',
+    'solar_eclipse',
+    'andromeda',
+    'james_webb',
+    'astronaut_spacewalk',
+    'meteor_shower',
   ];
   assert.deepEqual(
     DEEP_SPACE_OBJECTS.map((o) => o.id),
     expectedIds,
   );
-  assert.equal(new Set(DEEP_SPACE_OBJECTS.map((o) => o.id)).size, 10);
+  assert.equal(new Set(DEEP_SPACE_OBJECTS.map((o) => o.id)).size, 16);
 
   const validTemps = new Set(['hot', 'mild', 'freezing']);
   const validDistances = new Set(['near', 'solar', 'far', 'deep']);
@@ -131,8 +137,8 @@ test('Planet visual badges: Sun + all 8 Solar System planets have valid structur
     }
   }
 
-  // All 19 combined destinations exist for Rocket Launch & Space Quiz
-  assert.equal(ALL_SPACE_DESTINATIONS.length, 19);
+  // All 25 combined destinations exist for Rocket Launch & Space Quiz
+  assert.equal(ALL_SPACE_DESTINATIONS.length, 25);
   assert.ok(SPACE_BADGE_SVGS.rocket_launch.includes('<svg'));
 });
 
@@ -163,11 +169,11 @@ test('Space Quiz generator (createSpaceQuizQuestion): 4 distinct visual options 
   }
 });
 
-test('Animal Kingdom: strictly 5 classifications and strictly 21 animals (5+4+4+4+4) with full metadata', () => {
-  assert.equal(ANIMAL_GROUPS.length, 5);
+test('Animal Kingdom: strictly 6 classifications and strictly 60 animals (14+10+10+8+10+8) with full metadata', () => {
+  assert.equal(ANIMAL_GROUPS.length, 6);
   assert.deepEqual(
     ANIMAL_GROUPS.map((g) => g.id),
-    ['mammals', 'birds', 'reptiles_amphibians', 'marine', 'insects'],
+    ['mammals', 'farm_pets', 'birds', 'reptiles_amphibians', 'marine', 'insects'],
   );
 
   for (const grp of ANIMAL_GROUPS) {
@@ -176,8 +182,8 @@ test('Animal Kingdom: strictly 5 classifications and strictly 21 animals (5+4+4+
     assert.ok(typeof lookupKey(enDict, `learn.animalKingdom.groups.${grp.id}`) === 'string');
   }
 
-  assert.equal(ANIMALS.length, 21);
-  assert.equal(new Set(ANIMALS.map((a) => a.id)).size, 21);
+  assert.equal(ANIMALS.length, 60);
+  assert.equal(new Set(ANIMALS.map((a) => a.id)).size, 60);
 
   const countsByGroup = {};
   const validGroupIds = new Set(ANIMAL_GROUPS.map((g) => g.id));
@@ -220,11 +226,12 @@ test('Animal Kingdom: strictly 5 classifications and strictly 21 animals (5+4+4+
   }
 
   assert.deepEqual(countsByGroup, {
-    mammals: 5,
-    birds: 4,
-    reptiles_amphibians: 4,
-    marine: 4,
-    insects: 4,
+    mammals: 14,
+    farm_pets: 10,
+    birds: 10,
+    reptiles_amphibians: 8,
+    marine: 10,
+    insects: 8,
   });
 });
 

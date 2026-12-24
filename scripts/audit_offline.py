@@ -61,6 +61,7 @@ ROOT_ABSOLUTE_ASSET_RE = re.compile(
 MANIFEST_ROOT_START_RE = re.compile(r'"(?:start_url|scope)"\s*:\s*"/"')
 
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+MIN_PHOTO_COUNT = 111
 REQUIRED_PNG_ICONS: dict[str, tuple[int, int]] = {
     "assets/icons/icon-192.png": (192, 192),
     "assets/icons/icon-512.png": (512, 512),
@@ -460,6 +461,76 @@ def audit_pwa_png_icons(repo_root: Path) -> list[str]:
     return errors
 
 
+def audit_photo_manifest(repo_root: Path) -> list[str]:
+    """Verify assets/photos/manifest.json has zero external URLs and >= 111 valid local WebP files."""
+    errors: list[str] = []
+    manifest_path = repo_root / "assets" / "photos" / "manifest.json"
+    if not manifest_path.is_file():
+        return ["Missing required photo manifest: assets/photos/manifest.json"]
+
+    try:
+        raw_text = manifest_path.read_text(encoding="utf-8")
+    except OSError as exc:
+        return [f"Failed to read assets/photos/manifest.json: {exc}"]
+
+    for match in URL_BYTES_RE.finditer(raw_text.encode("utf-8")):
+        errors.append(
+            f"Forbidden external URL in assets/photos/manifest.json: "
+            f"{match.group(0).decode('ascii', errors='replace')}"
+        )
+
+    try:
+        manifest = json.loads(raw_text)
+    except json.JSONDecodeError as exc:
+        return errors + [f"Failed to parse assets/photos/manifest.json: {exc}"]
+
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("photos"), dict):
+        return errors + ["Invalid schema in assets/photos/manifest.json: missing top-level 'photos' object."]
+
+    photos = manifest["photos"]
+    if len(photos) < MIN_PHOTO_COUNT:
+        errors.append(
+            f"Photo manifest count too low: expected >= {MIN_PHOTO_COUNT}, got {len(photos)}."
+        )
+
+    for photo_key, entry in sorted(photos.items()):
+        if not isinstance(entry, dict):
+            errors.append(f"Photo manifest entry '{photo_key}' must be an object.")
+            continue
+        rel_path = entry.get("path")
+        if (
+            not isinstance(rel_path, str)
+            or not rel_path.startswith("assets/photos/")
+            or not rel_path.endswith(".webp")
+            or ".." in rel_path
+            or "://" in rel_path
+        ):
+            errors.append(f"Photo manifest entry '{photo_key}' has unsafe/invalid path: {rel_path!r}")
+            continue
+
+        abs_path = (repo_root / rel_path).resolve()
+        try:
+            abs_path.relative_to(repo_root.resolve())
+        except ValueError:
+            errors.append(f"Photo manifest entry '{photo_key}' escapes repository root: {rel_path}")
+            continue
+
+        if not abs_path.is_file():
+            errors.append(f"Photo manifest entry '{photo_key}' points to missing WebP file: {rel_path}")
+            continue
+
+        try:
+            data = abs_path.read_bytes()
+        except OSError as exc:
+            errors.append(f"Failed to read WebP file {rel_path}: {exc}")
+            continue
+
+        if len(data) < 12 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+            errors.append(f"Invalid RIFF/WEBP magic bytes in {rel_path} (entry '{photo_key}').")
+
+    return errors
+
+
 def run_audit(repo_root: Path = REPO_ROOT) -> list[str]:
     """Execute all offline integrity checks and return a list of failure messages."""
     failures: list[str] = []
@@ -467,6 +538,7 @@ def run_audit(repo_root: Path = REPO_ROOT) -> list[str]:
     failures.extend(audit_strict_csp(repo_root))
     failures.extend(audit_i18n_parity(repo_root))
     failures.extend(audit_audio_manifest(repo_root))
+    failures.extend(audit_photo_manifest(repo_root))
     failures.extend(audit_subpath_safe_paths(repo_root))
     failures.extend(audit_pwa_png_icons(repo_root))
     return failures
@@ -490,9 +562,12 @@ def main() -> int:
     runtime_count = len(collect_runtime_files(REPO_ROOT))
     manifest = json.loads((REPO_ROOT / "assets" / "audio" / "manifest.json").read_text(encoding="utf-8"))
     clip_count = len(manifest["clips"]["bg"]) + len(manifest["clips"]["en"])
+    photo_manifest = json.loads((REPO_ROOT / "assets" / "photos" / "manifest.json").read_text(encoding="utf-8"))
+    photo_count = len(photo_manifest["photos"])
     print(
         f"[AuditOffline] PASSED: {runtime_count} runtime files scanned (0 external URLs), "
-        f"strict CSP verified, 100% BG/EN i18n parity, and {clip_count} local MP3 clips verified."
+        f"strict CSP verified, 100% BG/EN i18n parity, {photo_count} valid WebP photos, "
+        f"and {clip_count} local MP3 clips verified."
     )
     return 0
 
