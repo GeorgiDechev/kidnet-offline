@@ -345,6 +345,16 @@ def extract_spoken_strings(i18n_data: dict[str, Any], lang: str) -> dict[str, st
             word_builder, wb_key, f"{lang}.learn.wordBuilder"
         )
 
+    # 18. PR 11 — Wave 2 FINAL: Daily Mission & Gentle Screen-Time Timer (3 short clips/lang = 6 total)
+    daily_mission = _require_dict(i18n_data, "dailyMission", lang)
+    clips["dailyMission.completeSpoken"] = _require_str(
+        daily_mission, "completeSpoken", f"{lang}.dailyMission"
+    )
+
+    timer = _require_dict(i18n_data, "timer", lang)
+    for t_key in ("warning2m", "breakTime"):
+        clips[f"timer.{t_key}"] = _require_str(timer, t_key, f"{lang}.timer")
+
     return dict(sorted(clips.items()))
 
 

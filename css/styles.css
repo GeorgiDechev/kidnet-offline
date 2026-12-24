@@ -5739,8 +5739,328 @@ button:disabled {
   .vmath-eq-ans.solved,
   .music-rhythm-dot,
   .vmath-choice-btn,
-  .wb-tile {
+  .wb-tile,
+  .daily-mission-chip,
+  .timer-warning-banner,
+  .stats-bar-fill {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* ---------- PR #11: Daily Mission Home Card ---------- */
+
+.daily-mission-card {
+  margin: 0 auto 22px;
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, #eef2ff 0%, #fef9c3 55%, #dcfce7 100%);
+  border: 3px solid #a5b4fc;
+  box-shadow: var(--shadow-md);
+}
+
+.daily-mission-card.is-complete {
+  background: linear-gradient(135deg, #dcfce7 0%, #fef08a 60%, #e0f2fe 100%);
+  border-color: #22c55e;
+}
+
+.daily-mission-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.daily-mission-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.daily-mission-badge-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.daily-mission-title {
+  margin: 0;
+  font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+  font-weight: 900;
+  color: #1e1b4b;
+}
+
+.daily-mission-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.daily-mission-progress-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  border: 2px solid #818cf8;
+  color: #312e81;
+  font-weight: 900;
+  font-size: 1.05rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.daily-mission-card.is-complete .daily-mission-progress-pill {
+  border-color: #16a34a;
+  color: #15803d;
+}
+
+.daily-mission-streak {
+  font-size: 0.95rem;
+  color: #b45309;
+}
+
+.daily-mission-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.daily-mission-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 64px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  border: 3px solid #c7d2fe;
+  box-shadow: 0 4px 0 #c7d2fe;
+  color: #1e293b;
+  font-size: 1rem;
+  font-weight: 800;
+  text-align: left;
+}
+
+.daily-mission-chip:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #6366f1;
+}
+
+.daily-mission-chip.is-done {
+  background: #f0fdf4;
+  border-color: #22c55e;
+  box-shadow: 0 4px 0 #86efac;
+  color: #14532d;
+}
+
+.daily-mission-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.daily-mission-chip-icon {
+  font-size: 1.55rem;
+  flex-shrink: 0;
+}
+
+.daily-mission-chip-label {
+  flex: 1;
+  line-height: 1.2;
+}
+
+.daily-mission-chip-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #eef2ff;
+  color: #4f46e5;
+  font-weight: 900;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.daily-mission-chip.is-done .daily-mission-chip-status {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.daily-mission-toast {
+  border-color: #f59e0b;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+}
+
+/* ---------- PR #11: Gentle 2-Minute Screen-Time Warning Banner ---------- */
+
+.timer-warning-banner {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 450;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 18px;
+  background: linear-gradient(90deg, #fef3c7 0%, #fde68a 100%);
+  border-bottom: 3px solid #f59e0b;
+  color: #78350f;
+  font-weight: 800;
+  font-size: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.timer-warning-icon {
+  font-size: 1.25rem;
+}
+
+.timer-warning-countdown {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  border: 2px solid #d97706;
+  color: #92400e;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+}
+
+.timer-warning-dismiss {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 50%;
+  background: rgba(146, 64, 14, 0.12);
+  color: #78350f;
+  font-weight: 900;
+  font-size: 1rem;
+}
+
+/* ---------- PR #11: Break-Time Parent Unlock Actions ---------- */
+
+.break-parent-pin-caption {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #fef08a;
+  letter-spacing: 0.01em;
+}
+
+.break-unlock-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.break-unlock-actions .pill-btn {
+  width: 100%;
+}
+
+/* ---------- PR #11: Caregiver Statistics & Backup Cards ---------- */
+
+.stats-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stats-last-badge {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #475569;
+  background: #e2e8f0;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+}
+
+.stats-bars-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.stats-empty-msg {
+  margin: 4px 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.stats-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.stats-bar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.94rem;
+}
+
+.stats-bar-name {
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.stats-bar-meta {
+  font-weight: 700;
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-bar-track {
+  width: 100%;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.stats-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  transition: width 0.28s ease;
+}
+
+.stats-bar-fill.stats-route-explore {
+  background: var(--accent-explore);
+}
+
+.stats-bar-fill.stats-route-learn {
+  background: var(--accent-learn);
+}
+
+.stats-bar-fill.stats-route-play {
+  background: var(--accent-play);
+}
+
+.stats-bar-fill.stats-route-create {
+  background: var(--accent-create);
+}
+
+.backup-hint {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+@media (max-width: 760px) {
+  .daily-mission-chips {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-kpi-grid {
+    grid-template-columns: 1fr;
   }
 }

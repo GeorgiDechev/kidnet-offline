@@ -43,7 +43,17 @@
   "break": {
     "title": "Time for a break!",
     "message": "You played and learned so much today. Let's rest your eyes for a little while!",
-    "hint": "Parent: press and hold for 3 seconds"
+    "hint": "Parent: press and hold for 3 seconds",
+    "parentPinBtn": "For Parent (PIN)",
+    "parentPinShort": "PIN",
+    "unlockTitle": "Extend Play Session",
+    "unlockSubtitle": "Choose how much time to add, or stop the timer for today:",
+    "disableToday": "Stop Timer for Today"
+  },
+  "timer": {
+    "warningBanner": "2 minutes left",
+    "warning2m": "Only two minutes of play left. Soon it will be time for a break!",
+    "breakTime": "Time for a break! Let's rest your eyes for a little while."
   },
   "pin": {
     "title": "Parent PIN",
@@ -65,13 +75,16 @@
     "statusActive": "Active",
     "statusLocked": "Break Lock",
     "unlimited": "Unlimited",
+    "limitOff": "Off",
     "limit15": "15m",
+    "limit20": "20m",
     "limit30": "30m",
     "limit45": "45m",
     "limit60": "60m",
     "limitUnlimited": "Unlimited",
+    "extend10": "+10 min",
     "extend15": "+15 min",
-    "resetTimer": "Reset Today's Timer",
+    "resetTimer": "Reset Current Session",
     "lockNow": "Start Break Now",
     "generalTitle": "Language & Audio",
     "language": "Language",
@@ -97,10 +110,32 @@
     "offlineSyncingBtn": "Syncing...",
     "offlineMeta": "App files: {cachedCore}/{totalCore} • Version: {version}",
     "stickersTitle": "Sticker Album",
-    "resetStickersBtn": "Reset Sticker Album",
-    "resetStickersConfirm": "Are you sure? All stars and stickers will be reset.",
+    "resetStickersBtn": "Reset Album & Stats",
+    "resetStickersConfirm": "Are you sure? All stars, stickers, daily missions, and statistics will be reset.",
     "resetStickersYes": "Yes, reset",
-    "resetStickersDone": "Sticker Album has been reset!"
+    "resetStickersDone": "Sticker Album, daily missions, and statistics have been reset!",
+    "statsTitle": "Activity Statistics",
+    "statsStars": "Total Stars",
+    "statsStickers": "Stickers",
+    "statsMissions": "Daily Missions",
+    "statsLastActivity": "Last: {activity}",
+    "statsNoLastActivity": "No activity yet",
+    "statsEmpty": "Complete your first round in any module to see local activity stats here.",
+    "statsRowMeta": "{rounds} rounds • ⭐ {stars}",
+    "backupTitle": "Backup (JSON + SHA-256)",
+    "backupOfflineBadge": "100% Offline",
+    "backupHint": "Export or restore progress, stickers, and daily missions as a signed local JSON file (PIN is never exported).",
+    "backupExportBtn": "Export Backup",
+    "backupImportBtn": "Import Backup (.json)",
+    "backupExportOk": "Backup \"{filename}\" downloaded successfully!",
+    "backupExportErr": "Could not create the backup file.",
+    "backupImportOk": "Progress, stickers, and daily mission were restored!",
+    "backupErrTooLarge": "File rejected: exceeds the 512 KiB size limit.",
+    "backupErrJson": "File rejected: invalid or corrupted JSON format.",
+    "backupErrApp": "File rejected: not an Offline KidNet backup.",
+    "backupErrVersion": "File rejected: unsupported backup schema version.",
+    "backupErrChecksum": "File rejected: SHA-256 checksum mismatch (data was altered or corrupted).",
+    "backupErrPayload": "File rejected: invalid data structure or out-of-range values."
   },
   "explore": {
     "title": "Space Planetarium",
@@ -2081,5 +2116,32 @@
       "trophy": "Trophy",
       "glowing_diamond": "Glowing Diamond"
     }
+  },
+  "dailyMission": {
+    "title": "Daily Mission ({done}/{total})",
+    "subtitle": "Finish 3 fun activities today for a bonus sticker!",
+    "completedBanner": "Hooray! Today's mission is complete and your bonus sticker is unlocked!",
+    "doneLabel": "Done",
+    "completeToastTitle": "Daily Mission 3/3!",
+    "completeToastBody": "You earned a bonus sticker and +2 stars!",
+    "completeSpoken": "Hooray! You completed today's mission and earned a bonus sticker!"
+  },
+  "activities": {
+    "discovery_quiz": "Discovery Quiz",
+    "animal_quiz": "Animal Kingdom",
+    "word_builder": "Word Builder",
+    "visual_math": "Visual Math",
+    "number_match": "Number Match",
+    "size_order": "Size Order",
+    "space_quiz": "Space Quiz",
+    "memory": "Memory Match",
+    "logic_patterns": "Logic Patterns",
+    "puzzles": "Photo Puzzles",
+    "shadow_match": "Shadow Match",
+    "sorting": "Shape & Color Sort",
+    "maze": "Adventure Mazes",
+    "tracing": "Stylus Tracing",
+    "connect_dots": "Connect the Dots",
+    "music_studio": "Music Studio"
   }
 }

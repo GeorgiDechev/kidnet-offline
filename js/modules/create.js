@@ -161,7 +161,11 @@ function drawStamp(ctx, stampId, x, y, color, scale) {
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountCreate(container, options = {}) {
-  let activeTab = 'sketch'; // 'sketch' | 'tracing' | 'connectDots' | 'xylophone' | 'coloring'
+  const validCreateTabs = ['sketch', 'tracing', 'connectDots', 'musicStudio', 'coloring', 'xylophone'];
+  let activeTab =
+    typeof options.initialSubtab === 'string' && validCreateTabs.includes(options.initialSubtab)
+      ? options.initialSubtab
+      : 'sketch'; // 'sketch' | 'tracing' | 'connectDots' | 'xylophone' | 'coloring'
   let unmountSub = null;
   let brushColor = PALETTE[5];
   let brushSizePx = BRUSH_SIZES[1].px;

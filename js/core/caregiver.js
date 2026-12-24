@@ -19,11 +19,20 @@ import {
   getLockoutRemainingMs,
   extendTimeMinutes,
   resetTodayTimer,
+  disableTimerForToday,
   startBreakNow,
   setDailyLimit,
   updateSettings,
   resetStickerAlbum,
+  applyValidatedBackup,
 } from './state.js';
+import {
+  BACKUP_ERROR_CODES,
+  MAX_BACKUP_BYTES,
+  buildCaregiverStats,
+  downloadBackupFile,
+  validateBackupJson,
+} from './backup.js';
 import { STICKER_IDS } from '../data/sticker_svgs.js';
 import { t, applyTranslations } from './i18n.js';
 import { playPop, playSuccess, playGentleError, stopSpeech } from './audio.js';
@@ -36,6 +45,7 @@ let isVerifyingPin = false;
 let lockoutIntervalId = null;
 let latestOfflineStatus = null;
 let offlineSyncRequested = false;
+let pinSuccessDestination = 'dashboard'; // 'dashboard' | 'break_unlock'
 
 const SW_MESSAGE_TIMEOUT_MS = 120000;
 
@@ -177,7 +187,7 @@ export function renderOfflineReadiness() {
   metaEl.textContent = t('caregiver.offlineMeta', {
     cachedCore,
     totalCore,
-    version: status.cacheVersion || 'kidnet-offline-v11',
+    version: status.cacheVersion || 'kidnet-offline-v12',
   });
 
   syncBtn.disabled = isBusy;
@@ -231,14 +241,19 @@ export function formatSeconds(totalSec) {
 }
 
 /**
- * Return true when either the PIN modal or Caregiver Dashboard is open.
+ * Return true when either the PIN modal, Break-Unlock modal, or Caregiver Dashboard is open.
  * The active screen-time ticker pauses while a caregiver is inside these modals.
  * @returns {boolean}
  */
 export function isCaregiverUiOpen() {
   const pinModal = document.getElementById('pin-modal');
   const dashModal = document.getElementById('caregiver-modal');
-  return Boolean((pinModal && !pinModal.hidden) || (dashModal && !dashModal.hidden));
+  const breakUnlockModal = document.getElementById('break-unlock-modal');
+  return Boolean(
+    (pinModal && !pinModal.hidden) ||
+      (dashModal && !dashModal.hidden) ||
+      (breakUnlockModal && !breakUnlockModal.hidden),
+  );
 }
 
 /** Update body scroll lock whenever modals or the break overlay are visible. */
@@ -363,7 +378,8 @@ function refreshLockoutDisplay() {
 }
 
 /** Open the PIN entry modal. */
-function openPinModal() {
+function openPinModal(destination = 'dashboard') {
+  pinSuccessDestination = destination === 'break_unlock' ? 'break_unlock' : 'dashboard';
   stopSpeech();
   pinBuffer = '';
   renderPinDots();
@@ -376,6 +392,24 @@ function openPinModal() {
     pinModal.hidden = false;
   }
   refreshLockoutDisplay();
+  syncBodyModalClass();
+}
+
+/** Open the Break-Unlock Quick Actions modal after caregiver PIN verification. */
+function openBreakUnlockModal() {
+  const modal = document.getElementById('break-unlock-modal');
+  if (modal) {
+    modal.hidden = false;
+  }
+  syncBodyModalClass();
+}
+
+/** Close the Break-Unlock Quick Actions modal cleanly. */
+function closeBreakUnlockModal() {
+  const modal = document.getElementById('break-unlock-modal');
+  if (modal) {
+    modal.hidden = true;
+  }
   syncBodyModalClass();
 }
 
@@ -402,8 +436,13 @@ async function submitPinBuffer() {
     const result = await verifyPin(pinBuffer);
     if (result.ok) {
       playSuccess();
+      const targetDest = pinSuccessDestination;
       closePinModal();
-      openDashboardModal();
+      if (targetDest === 'break_unlock') {
+        openBreakUnlockModal();
+      } else {
+        openDashboardModal();
+      }
       return;
     }
     playGentleError();
@@ -467,6 +506,11 @@ function openDashboardModal() {
   if (resetFeedback) {
     resetFeedback.textContent = '';
     resetFeedback.className = 'form-feedback';
+  }
+  const backupFeedback = document.getElementById('backup-feedback');
+  if (backupFeedback) {
+    backupFeedback.textContent = '';
+    backupFeedback.className = 'form-feedback';
   }
   if (modal) {
     modal.hidden = false;
@@ -545,15 +589,143 @@ export function renderDashboard(state) {
     stickersSummaryEl.textContent = `⭐ ${totalStars} • ${unlocked}/${STICKER_IDS.length}`;
   }
 
+  renderCaregiverStatsCard(state);
   renderOfflineReadiness();
+}
+
+/**
+ * Render the 100% local per-module statistics card inside the Caregiver Dashboard.
+ * @param {object} state
+ */
+function renderCaregiverStatsCard(state) {
+  const starsEl = document.getElementById('dash-stats-stars');
+  const stickersEl = document.getElementById('dash-stats-stickers');
+  const missionsEl = document.getElementById('dash-stats-missions');
+  const lastEl = document.getElementById('dash-stats-last');
+  const barsEl = document.getElementById('dash-stats-bars');
+  if (!starsEl || !stickersEl || !missionsEl || !barsEl) {
+    return;
+  }
+
+  const stats = buildCaregiverStats(state);
+  starsEl.textContent = `⭐ ${stats.totalStars}`;
+  stickersEl.textContent = `${stats.unlockedStickers}/${stats.totalStickers}`;
+  missionsEl.textContent = `${stats.totalMissionsCompleted} (${stats.todayMissionDone}/${stats.todayMissionTarget})`;
+
+  if (lastEl) {
+    if (stats.lastActivity) {
+      lastEl.textContent = t('caregiver.statsLastActivity', {
+        activity: `${stats.lastActivity.icon} ${t(stats.lastActivity.labelKey)}`,
+      });
+    } else {
+      lastEl.textContent = t('caregiver.statsNoLastActivity');
+    }
+  }
+
+  barsEl.innerHTML = '';
+  if (stats.items.length === 0) {
+    const emptyMsg = document.createElement('p');
+    emptyMsg.className = 'stats-empty-msg';
+    emptyMsg.textContent = t('caregiver.statsEmpty');
+    barsEl.appendChild(emptyMsg);
+    return;
+  }
+
+  for (const item of stats.items) {
+    const row = document.createElement('div');
+    row.className = 'stats-bar-row';
+
+    const header = document.createElement('div');
+    header.className = 'stats-bar-header';
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'stats-bar-name';
+    nameSpan.textContent = `${item.icon} ${t(item.labelKey)}`;
+
+    const metaSpan = document.createElement('span');
+    metaSpan.className = 'stats-bar-meta';
+    metaSpan.textContent = t('caregiver.statsRowMeta', {
+      rounds: item.rounds,
+      stars: item.stars,
+    });
+
+    header.appendChild(nameSpan);
+    header.appendChild(metaSpan);
+
+    const track = document.createElement('div');
+    track.className = 'stats-bar-track';
+    const fill = document.createElement('div');
+    fill.className = `stats-bar-fill stats-route-${item.route}`;
+    fill.style.width = `${item.barPct}%`;
+    track.appendChild(fill);
+
+    row.appendChild(header);
+    row.appendChild(track);
+    barsEl.appendChild(row);
+  }
+}
+
+/**
+ * Translate a `BACKUP_ERROR_CODES` value into a clear localized message.
+ * @param {string} errorCode
+ * @returns {string}
+ */
+function getBackupErrorMessage(errorCode) {
+  switch (errorCode) {
+    case BACKUP_ERROR_CODES.TOO_LARGE:
+      return t('caregiver.backupErrTooLarge');
+    case BACKUP_ERROR_CODES.INVALID_JSON:
+      return t('caregiver.backupErrJson');
+    case BACKUP_ERROR_CODES.INVALID_APP:
+      return t('caregiver.backupErrApp');
+    case BACKUP_ERROR_CODES.UNSUPPORTED_VERSION:
+      return t('caregiver.backupErrVersion');
+    case BACKUP_ERROR_CODES.INVALID_CHECKSUM:
+    case BACKUP_ERROR_CODES.CHECKSUM_MISMATCH:
+      return t('caregiver.backupErrChecksum');
+    case BACKUP_ERROR_CODES.INVALID_PAYLOAD:
+    default:
+      return t('caregiver.backupErrPayload');
+  }
 }
 
 /**
  * Initialize all caregiver UI triggers, keypad events, and dashboard controls.
  */
 export function initCaregiver() {
-  bindHoldTrigger(document.getElementById('btn-parents-trigger'), openPinModal);
-  bindHoldTrigger(document.getElementById('btn-lock-parents-trigger'), openPinModal);
+  bindHoldTrigger(document.getElementById('btn-parents-trigger'), () => openPinModal('dashboard'));
+  bindHoldTrigger(document.getElementById('btn-lock-parents-trigger'), () =>
+    openPinModal('break_unlock'),
+  );
+
+  document.getElementById('btn-break-unlock-cancel')?.addEventListener('click', () => {
+    playPop();
+    closeBreakUnlockModal();
+  });
+
+  document.getElementById('btn-break-extend-10')?.addEventListener('click', () => {
+    playSuccess();
+    extendTimeMinutes(10);
+    closeBreakUnlockModal();
+  });
+
+  document.getElementById('btn-break-extend-15')?.addEventListener('click', () => {
+    playSuccess();
+    extendTimeMinutes(15);
+    closeBreakUnlockModal();
+  });
+
+  document.getElementById('btn-break-disable-today')?.addEventListener('click', () => {
+    playSuccess();
+    disableTimerForToday();
+    closeBreakUnlockModal();
+  });
+
+  document.getElementById('btn-break-open-dashboard')?.addEventListener('click', () => {
+    playPop();
+    closeBreakUnlockModal();
+    openDashboardModal();
+  });
 
   document.getElementById('btn-pin-cancel')?.addEventListener('click', () => {
     playPop();
@@ -614,6 +786,11 @@ export function initCaregiver() {
     });
   });
 
+  document.getElementById('btn-extend-10')?.addEventListener('click', () => {
+    playSuccess();
+    extendTimeMinutes(10);
+  });
+
   document.getElementById('btn-extend-15')?.addEventListener('click', () => {
     playSuccess();
     extendTimeMinutes(15);
@@ -660,6 +837,94 @@ export function initCaregiver() {
   document.getElementById('btn-sync-offline')?.addEventListener('click', () => {
     playPop();
     void triggerOfflinePrecache();
+  });
+
+  document.getElementById('btn-backup-export')?.addEventListener('click', () => {
+    const fb = document.getElementById('backup-feedback');
+    try {
+      const info = downloadBackupFile(getState());
+      playSuccess();
+      if (fb) {
+        fb.className = 'form-feedback ok';
+        fb.textContent = t('caregiver.backupExportOk', { filename: info.filename });
+      }
+    } catch (error) {
+      console.error('[KidNet Caregiver] Backup export failed:', error);
+      playGentleError();
+      if (fb) {
+        fb.className = 'form-feedback err';
+        fb.textContent = t('caregiver.backupExportErr');
+      }
+    }
+  });
+
+  const backupFileInput = document.getElementById('input-backup-import');
+  document.getElementById('btn-backup-import')?.addEventListener('click', () => {
+    playPop();
+    if (backupFileInput) {
+      backupFileInput.value = '';
+      backupFileInput.click();
+    }
+  });
+
+  backupFileInput?.addEventListener('change', async (event) => {
+    const fb = document.getElementById('backup-feedback');
+    const file = event.target.files && event.target.files[0];
+    if (!file) {
+      return;
+    }
+
+    // Fail-closed pre-read size guard (<= 512 KiB).
+    if (file.size > MAX_BACKUP_BYTES) {
+      playGentleError();
+      if (fb) {
+        fb.className = 'form-feedback err';
+        fb.textContent = getBackupErrorMessage(BACKUP_ERROR_CODES.TOO_LARGE);
+      }
+      backupFileInput.value = '';
+      return;
+    }
+
+    try {
+      const rawText = await file.text();
+      const validation = validateBackupJson(rawText, file.size);
+      if (!validation.ok) {
+        console.warn('[KidNet Caregiver] Backup import rejected fail-closed:', validation);
+        playGentleError();
+        if (fb) {
+          fb.className = 'form-feedback err';
+          fb.textContent = getBackupErrorMessage(validation.errorCode);
+        }
+        return;
+      }
+
+      const applied = applyValidatedBackup(validation.payload);
+      if (!applied) {
+        playGentleError();
+        if (fb) {
+          fb.className = 'form-feedback err';
+          fb.textContent = t('caregiver.backupErrPayload');
+        }
+        return;
+      }
+
+      applyTranslations(document);
+      renderDashboard(getState());
+      playSuccess();
+      if (fb) {
+        fb.className = 'form-feedback ok';
+        fb.textContent = t('caregiver.backupImportOk');
+      }
+    } catch (error) {
+      console.error('[KidNet Caregiver] Failed to read backup file:', error);
+      playGentleError();
+      if (fb) {
+        fb.className = 'form-feedback err';
+        fb.textContent = t('caregiver.backupErrJson');
+      }
+    } finally {
+      backupFileInput.value = '';
+    }
   });
 
   document.getElementById('btn-reset-stickers')?.addEventListener('click', () => {

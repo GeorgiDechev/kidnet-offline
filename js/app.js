@@ -6,14 +6,25 @@
  * enforcement, and the 1-second active screen-time ticker.
  */
 
-import { initState, getState, subscribe, tickActiveSecond, setOnStickerUnlocked } from './core/state.js';
+import {
+  initState,
+  getState,
+  subscribe,
+  applyActiveTimerDelta,
+  setOnStickerUnlocked,
+  setOnDailyMissionCompleted,
+} from './core/state.js';
+import { getDailyMissionSummary } from './core/daily_mission.js';
+import { attachScreenTimer, computeTimerPhase, TIMER_PHASES } from './core/screen_timer.js';
 import { initI18n, setLang, t, applyTranslations } from './core/i18n.js';
 import {
   syncAudioPreferences,
   preloadAudioManifest,
   playPop,
+  playCelebrate,
   speakKey,
   stopSpeech,
+  stopAllAudio,
 } from './core/audio.js';
 import { preloadPhotoManifest } from './core/media.js';
 import {
@@ -80,8 +91,11 @@ const MODULE_REGISTRY = {
 
 let activeRoute = 'home';
 let unmountCurrentModule = null;
-let tickerIntervalId = null;
+let screenTimerHandle = null;
 let lastBreakLockedState = null;
+let warningBannerDismissed = false;
+let missionToastEl = null;
+let missionToastTimer = null;
 
 /** Render the 4 module launch cards respecting caregiver `enabledModules`. */
 function renderHomeCards(state) {
@@ -128,6 +142,161 @@ function renderHomeStickerBadge(state) {
   }
 }
 
+/** Render the compact colorful Daily Mission (X/3) card on the Home screen. */
+function renderDailyMissionCard(state) {
+  const card = document.getElementById('daily-mission-card');
+  if (!card || !state || !state.dailyMission) return;
+
+  const summary = getDailyMissionSummary(state.dailyMission, state.enabledModules);
+  card.classList.toggle('is-complete', summary.isComplete);
+
+  const chipsHtml = summary.items
+    .map(
+      (item) => `
+        <button
+          type="button"
+          class="daily-mission-chip ${item.done ? 'is-done' : ''}"
+          data-mission-route="${item.route}"
+          data-mission-subtab="${item.subtab}"
+          ${!item.moduleEnabled ? 'disabled' : ''}
+          aria-label="${t(item.labelKey)}${item.done ? ` (${t('dailyMission.doneLabel')})` : ''}"
+        >
+          <span class="daily-mission-chip-icon" aria-hidden="true">${item.icon}</span>
+          <span class="daily-mission-chip-label">${t(item.labelKey)}</span>
+          <span class="daily-mission-chip-status" aria-hidden="true">${item.done ? '✓' : '→'}</span>
+        </button>`,
+    )
+    .join('');
+
+  const statusText = summary.isComplete
+    ? t('dailyMission.completedBanner')
+    : t('dailyMission.subtitle');
+
+  card.innerHTML = `
+    <div class="daily-mission-header">
+      <div class="daily-mission-title-wrap">
+        <span class="daily-mission-badge-icon" aria-hidden="true">${summary.isComplete ? '🏆' : '🌟'}</span>
+        <div>
+          <h2 id="daily-mission-title" class="daily-mission-title">
+            ${t('dailyMission.title', { done: summary.completedCount, total: summary.targetCount })}
+          </h2>
+          <p class="daily-mission-subtitle">${statusText}</p>
+        </div>
+      </div>
+      <div class="daily-mission-progress-pill">
+        <span>${summary.completedCount}/${summary.targetCount}</span>
+        ${summary.totalMissionsCompleted > 0 ? `<span class="daily-mission-streak">🏆 ${summary.totalMissionsCompleted}</span>` : ''}
+      </div>
+    </div>
+    <div class="daily-mission-chips" role="list">
+      ${chipsHtml}
+    </div>
+  `;
+
+  card.querySelectorAll('.daily-mission-chip[data-mission-route]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      if (chip.disabled) return;
+      playPop();
+      const route = chip.getAttribute('data-mission-route');
+      const subtab = chip.getAttribute('data-mission-subtab');
+      if (route) {
+        navigateTo(route, { initialSubtab: subtab || undefined });
+      }
+    });
+  });
+}
+
+/** Dismiss any currently visible Daily Mission completed toast cleanly. */
+function dismissDailyMissionToast() {
+  if (missionToastTimer !== null) {
+    clearTimeout(missionToastTimer);
+    missionToastTimer = null;
+  }
+  if (missionToastEl) {
+    missionToastEl.remove();
+    missionToastEl = null;
+  }
+}
+
+/** Show a joyful celebration toast when the child finishes 3/3 Daily Mission activities. */
+function showDailyMissionCompleteToast(info) {
+  if (typeof document === 'undefined' || !document.body) return;
+  dismissDailyMissionToast();
+
+  const toast = document.createElement('div');
+  toast.className = 'sticker-unlock-toast daily-mission-toast bounce-pop';
+  toast.setAttribute('role', 'status');
+  toast.setAttribute('aria-live', 'polite');
+
+  const bonusSticker =
+    Array.isArray(info?.bonusStickers) && info.bonusStickers.length > 0
+      ? STICKER_CATALOG.find((s) => s.id === info.bonusStickers[0])
+      : null;
+
+  toast.innerHTML = `
+    <div class="sticker-toast-art" aria-hidden="true">
+      ${bonusSticker ? bonusSticker.svg : '<span style="font-size:2.4rem;">🏆</span>'}
+    </div>
+    <div class="sticker-toast-body">
+      <strong class="sticker-toast-title">🏆 ${t('dailyMission.completeToastTitle')}</strong>
+      <span class="sticker-toast-name">${t('dailyMission.completeToastBody')}</span>
+    </div>
+    <button type="button" class="pill-btn accent-btn sticker-toast-open" id="btn-mission-open-album">
+      ${t('stickers.openAlbumBtn')}
+    </button>
+    <button type="button" class="sticker-toast-close" id="btn-mission-toast-close" aria-label="${t('common.close')}">✕</button>
+  `;
+
+  toast.querySelector('#btn-mission-open-album')?.addEventListener('click', () => {
+    playPop();
+    dismissDailyMissionToast();
+    navigateTo('stickers');
+  });
+  toast.querySelector('#btn-mission-toast-close')?.addEventListener('click', () => {
+    playPop();
+    dismissDailyMissionToast();
+  });
+
+  document.body.appendChild(toast);
+  missionToastEl = toast;
+
+  window.setTimeout(() => {
+    playCelebrate();
+    void speakKey(
+      'dailyMission.completeSpoken',
+      t('dailyMission.completeSpoken'),
+      getState().lang,
+    );
+  }, 1400);
+
+  missionToastTimer = window.setTimeout(() => {
+    dismissDailyMissionToast();
+  }, 7500);
+}
+
+/** Render the non-intrusive 2-minute remaining soft warning banner. */
+function renderTimerWarningBanner(state) {
+  const banner = document.getElementById('timer-warning-banner');
+  const countdownEl = document.getElementById('timer-warning-countdown');
+  if (!banner || !countdownEl) return;
+
+  const phase = computeTimerPhase({
+    limitSec: state.dailyLimitSec,
+    usedSec: state.usedSec,
+    isLocked: state.isLocked,
+  });
+
+  if (phase !== TIMER_PHASES.WARNING_2M) {
+    banner.hidden = true;
+    warningBannerDismissed = false;
+    return;
+  }
+
+  const remaining = Math.max(0, state.dailyLimitSec - state.usedSec);
+  countdownEl.textContent = formatSeconds(remaining);
+  banner.hidden = warningBannerDismissed;
+}
+
 /** Update the subtle remaining-time chip in the top header. */
 function renderTimerChip(state) {
   const chip = document.getElementById('timer-chip');
@@ -154,15 +323,17 @@ function renderBreakOverlay(state) {
 
   overlay.hidden = !shouldLock;
   if (transitionedToLocked) {
-    void speakKey('break.message', `${t('break.title')} ${t('break.message')}`, state.lang);
+    // Stop all active game audio & Web Audio synthesizers cleanly before gentle break cue.
+    stopAllAudio();
+    void speakKey('timer.breakTime', t('timer.breakTime'), state.lang);
   } else if (shouldLock) {
-    stopSpeech();
+    stopAllAudio();
   }
   syncBodyModalClass();
 }
 
 /** Navigate cleanly between `'home'`, `'stickers'`, and any enabled module route. */
-function navigateTo(route) {
+function navigateTo(route, navOptions = {}) {
   const state = getState();
   const targetRoute =
     route === 'stickers'
@@ -198,6 +369,7 @@ function navigateTo(route) {
     if (headerTitle) headerTitle.textContent = t('app.title');
     renderHomeCards(state);
     renderHomeStickerBadge(state);
+    renderDailyMissionCard(state);
     return;
   }
 
@@ -216,7 +388,8 @@ function navigateTo(route) {
     const mountFn = targetRoute === 'stickers' ? mountStickers : MODULE_REGISTRY[targetRoute].mount;
     unmountCurrentModule = mountFn(moduleView, {
       navigateTo,
-      announceWelcome: !isCaregiverUiOpen(),
+      announceWelcome: !isCaregiverUiOpen() && !navOptions.initialSubtab,
+      initialSubtab: navOptions.initialSubtab,
     });
   } catch (error) {
     console.error(`[KidNet App] Failed to mount module "${targetRoute}":`, error);
@@ -266,9 +439,11 @@ function handleStateUpdate(state) {
   });
 
   renderTimerChip(state);
+  renderTimerWarningBanner(state);
   renderBreakOverlay(state);
   renderDashboard(state);
   renderHomeStickerBadge(state);
+  renderDailyMissionCard(state);
 
   if (activeRoute !== 'home' && activeRoute !== 'stickers' && !state.enabledModules[activeRoute]) {
     navigateTo('home');
@@ -277,21 +452,33 @@ function handleStateUpdate(state) {
   }
 }
 
-/** Start the 1-second active screen-time ticker. */
+/** Start the visibility-aware, delta-clamped active screen-time ticker. */
 function startScreenTimeTicker() {
-  if (tickerIntervalId !== null) {
-    clearInterval(tickerIntervalId);
+  if (screenTimerHandle) {
+    screenTimerHandle.stop();
+    screenTimerHandle = null;
   }
-  tickerIntervalId = window.setInterval(() => {
-    const state = getState();
-    if (document.hidden || state.isLocked || isCaregiverUiOpen()) {
-      return;
-    }
-    const justLocked = tickActiveSecond();
-    if (justLocked) {
-      // Break-time voice message is announced via renderBreakOverlay transition.
-    }
-  }, 1000);
+  screenTimerHandle = attachScreenTimer({
+    getPersistedTimer: () => {
+      const s = getState();
+      return {
+        limitSec: s.dailyLimitSec,
+        usedSec: s.usedSec,
+        isLocked: s.isLocked,
+        warningShownForSession: Boolean(s.warningShownForSession),
+      };
+    },
+    isPausedByCaregiver: () => isCaregiverUiOpen(),
+    onApplyDelta: (deltaSec, meta) => {
+      applyActiveTimerDelta(deltaSec, { markWarningShown: meta.shouldTriggerWarning });
+      if (meta.shouldTriggerWarning && !meta.justLocked) {
+        warningBannerDismissed = false;
+        const latest = getState();
+        renderTimerWarningBanner(latest);
+        void speakKey('timer.warning2m', t('timer.warning2m'), latest.lang);
+      }
+    },
+  });
 }
 
 /** Bootstrap Offline KidNet once DOM is ready. */
@@ -317,10 +504,21 @@ async function bootstrap() {
       navigateTo('stickers');
     });
 
+    document.getElementById('btn-dismiss-timer-warning')?.addEventListener('click', () => {
+      playPop();
+      warningBannerDismissed = true;
+      const banner = document.getElementById('timer-warning-banner');
+      if (banner) banner.hidden = true;
+    });
+
     setOnStickerUnlocked((newlyUnlockedIds) => {
       showStickerUnlockedToast(newlyUnlockedIds, {
         onOpenAlbum: () => navigateTo('stickers'),
       });
+    });
+
+    setOnDailyMissionCompleted((info) => {
+      showDailyMissionCompleteToast(info);
     });
 
     initCaregiver();
