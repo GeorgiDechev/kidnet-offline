@@ -109,6 +109,11 @@ function renderHomeCards(state) {
   const grid = document.getElementById('home-cards');
   if (!grid) return;
 
+  const homeBedtimeBanner = document.getElementById('home-bedtime-banner');
+  if (homeBedtimeBanner) {
+    homeBedtimeBanner.hidden = !Boolean(state.enabledModules.explore);
+  }
+
   const keys = Object.keys(MODULE_REGISTRY).filter((key) => Boolean(state.enabledModules[key]));
   if (keys.length === 0) {
     grid.innerHTML = `<div class="home-empty-state">${t('home.noModules')}</div>`;
@@ -267,14 +272,16 @@ function showDailyMissionCompleteToast(info) {
   document.body.appendChild(toast);
   missionToastEl = toast;
 
-  window.setTimeout(() => {
-    playCelebration();
-    void speakKey(
-      'dailyMission.completeSpoken',
-      t('dailyMission.completeSpoken'),
-      getState().lang,
-    );
-  }, 1400);
+  if (!info?.quiet) {
+    window.setTimeout(() => {
+      playCelebration();
+      void speakKey(
+        'dailyMission.completeSpoken',
+        t('dailyMission.completeSpoken'),
+        getState().lang,
+      );
+    }, 1400);
+  }
 
   missionToastTimer = window.setTimeout(() => {
     dismissDailyMissionToast();
@@ -529,6 +536,11 @@ async function bootstrap() {
       navigateTo('stickers');
     });
 
+    document.getElementById('btn-home-bedtime')?.addEventListener('click', () => {
+      playTap();
+      navigateTo('explore', { initialSubtab: 'bedtimeStories' });
+    });
+
     document.getElementById('btn-dismiss-timer-warning')?.addEventListener('click', () => {
       playPop();
       warningBannerDismissed = true;
@@ -536,9 +548,10 @@ async function bootstrap() {
       if (banner) banner.hidden = true;
     });
 
-    setOnStickerUnlocked((newlyUnlockedIds) => {
+    setOnStickerUnlocked((newlyUnlockedIds, _sourceModule, meta) => {
       showStickerUnlockedToast(newlyUnlockedIds, {
         onOpenAlbum: () => navigateTo('stickers'),
+        quiet: Boolean(meta && meta.quiet),
       });
     });
 

@@ -27,7 +27,10 @@ export default {
     "greeting": "Hello, little explorer!",
     "subtitle": "Pick what we want to do today",
     "stickersBtn": "Stickers",
-    "noModules": "All modules are currently turned off. A parent can enable them from the Parents button."
+    "noModules": "All modules are currently turned off. A parent can enable them from the Parents button.",
+    "bedtimeCardTitle": "Bedtime Stories",
+    "bedtimeCardDesc": "Gentle stories with choices and calm night mode",
+    "bedtimeCardBtn": "Listen"
   },
   "modules": {
     "explore": {
@@ -325,7 +328,8 @@ export default {
       "space": "Space Planetarium",
       "deepSpace": "Deep Space",
       "vehicles": "Vehicles & Machines",
-      "dinosaurs": "Dinosaurs"
+      "dinosaurs": "Dinosaurs",
+      "bedtimeStories": "Bedtime Stories"
     },
     "badges": {
       "sizeTitle": "Size vs. Earth",
@@ -702,6 +706,86 @@ export default {
         "iguanodon": {
           "name": "Iguanodon",
           "fact": "A gentle plant-eating dinosaur with a spiky thumb to protect itself."
+        }
+      }
+    },
+    "bedtimeStories": {
+      "title": "Bedtime Stories",
+      "subtitle": "Gentle tales for sweet, peaceful dreams",
+      "prompt": "Pick a cozy bedtime story and snuggle in for a peaceful night.",
+      "controlsLabel": "Bedtime controls",
+      "nightModeToggle": "Night Mode",
+      "autoPlayToggle": "Listen-Only (Auto-Play)",
+      "startStoryBtn": "Start Story",
+      "stepLabel": "Step {current} of {total}",
+      "readingNow": "Story playing...",
+      "choosePrompt": "What should happen next?",
+      "autoChoiceHint": "Tap a choice or relax — the story continues by itself...",
+      "continueBtn": "Continue",
+      "replaySceneBtn": "Listen Again",
+      "backBtn": "Back",
+      "otherStoryBtn": "Another Story",
+      "goodnightBadge": "Goodnight and sweet dreams!",
+      "quietStarEarned": "A quiet bedtime star was added to your album",
+      "listenAgainStoryBtn": "Listen Again",
+      "toStoriesBtn": "All Stories",
+      "stories": {
+        "little_fox": {
+          "title": "The Little Fox and the Moon Lantern",
+          "subtitle": "A quiet forest tale with fireflies and a wise owl",
+          "choices": {
+            "follow_fireflies": "Follow the fireflies",
+            "ask_owl": "Ask Wise Owl",
+            "visit_rabbit": "Visit Little Rabbit",
+            "visit_swan": "Walk to the quiet brook"
+          },
+          "scenes": {
+            "intro": "Little Fox lit her warm moon lantern as the forest grew quiet and blue. It was time for a gentle walk before bed. Which way should she go?",
+            "branch_a": "Little Fox followed the glowing fireflies dancing like tiny golden stars. They whispered a soft lullaby in the warm air. Who should she visit next?",
+            "branch_b": "Wise Owl perched softly on a tall branch and blinked her gentle eyes. She showed Little Fox the moonlit trail ahead. Who should Little Fox visit next?",
+            "middle_c": "In the soft meadow, fluffy Little Rabbit was already tucked under a cozy leaf. Little Fox waved her warm lantern gently and wished him sweet, peaceful dreams.",
+            "middle_d": "By the quiet brook, a white swan floated slowly on the silver water. The gentle ripples hummed a soft lullaby, and Little Fox yawned sleepily.",
+            "ending_a": "Little Fox curled up in her soft mossy bed and dimmed her lantern. The gentle moon tucked her in with silver light. Sleep tight. Goodnight!",
+            "ending_b": "Quiet stars and soft glowing light shimmered gently above the peaceful forest. Little Fox hugged her fluffy tail and drifted off smiling. Sweet dreams and goodnight!"
+          }
+        },
+        "star_bear": {
+          "title": "The Little Bear Who Flew to the Stars",
+          "subtitle": "A cozy space bedtime tale among the moon and clouds",
+          "choices": {
+            "fly_balloon": "Float in a warm balloon",
+            "fly_rocket": "Fly a silver rocket",
+            "visit_moon": "Visit the smiling moon",
+            "visit_saturn": "Drift past Saturn's rings"
+          },
+          "scenes": {
+            "intro": "Before bed, Little Bear looked out his window at the twinkling stars in the sky. He wanted to tell them goodnight up close. How should he fly?",
+            "branch_a": "Little Bear climbed into a warm balloon and floated gently over the soft clouds. The evening breeze rocked him like a cradle. Where should he go?",
+            "branch_b": "Little Bear sat in his quiet silver rocket and glided smoothly into the night sky. Friendly little stars winked through his window. Where next?",
+            "middle_c": "The smiling moon greeted Little Bear with soft golden light and hummed a quiet tune. Little Bear smiled warmly, waved his paw, and felt ready for sleep.",
+            "middle_d": "Around Saturn, the golden rings glowed like a gentle starry ribbon in the quiet sky. Little Bear watched them shimmer slowly, and his eyes grew very sleepy.",
+            "ending_a": "Soft clouds carried Little Bear home as the Milky Way sprinkled gentle stardust above. He hugged his warm pillow and drifted peacefully to sleep. Goodnight, Little Bear!",
+            "ending_b": "Soft northern lights painted gentle waves across the sky like a cozy blanket. Little Bear snuggled into his warm bed and closed his eyes. Goodnight!"
+          }
+        },
+        "magic_dino": {
+          "title": "The Little Dinosaur and the Magic River",
+          "subtitle": "A calm dinosaur bedtime story under starry skies",
+          "choices": {
+            "listen_waterfall": "Listen to the waterfall",
+            "hear_song": "Hear the singing dino",
+            "meet_triceratops": "Greet kind Triceratops",
+            "watch_river": "Watch the magic river"
+          },
+          "scenes": {
+            "intro": "In the green valley, the sun tucked away and stars filled the sky. Little Dinosaur walked beside the magic river before bedtime. What should he hear first?",
+            "branch_a": "The gentle waterfall sang softly and sparkled with silver drops in the moonlight. Its quiet hush sounded like a lullaby across the valley. Who should he greet?",
+            "branch_b": "Friendly Parasaurolophus hummed a warm note like a soft flute in the night. The valley leaves swayed gently with his tune. Who should he greet?",
+            "middle_c": "Kind Triceratops munched one last soft leaf and let out a big sleepy yawn. The two friends nodded gently and strolled slowly toward their cozy nests.",
+            "middle_d": "In the magic river, Plesiosaurus glided softly and painted silver ripples on the water. Little Dinosaur waved goodnight and felt ready for a cozy sleep.",
+            "ending_a": "Little Dinosaur curled up in his soft fern nest beside his sleepy friends. Quiet stars watched gently over the valley. Sleep peacefully. Goodnight!",
+            "ending_b": "A silver moonbeam glowed across the magic river, bringing gentle quiet everywhere. Little Dinosaur closed his sleepy eyes and drifted off with a smile. Goodnight!"
+          }
         }
       }
     }
@@ -2402,7 +2486,8 @@ export default {
     "music_studio": "Music Studio",
     "dinosaurs": "Dinosaurs & Fossils",
     "seasons_dressup": "Seasons Dress-Up",
-    "professions": "Professions"
+    "professions": "Professions",
+    "bedtime_stories": "Bedtime Stories"
   },
   "stickerSandbox": {
     "scenesLabel": "Choose a scene",

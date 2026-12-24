@@ -22,6 +22,7 @@ import { registerAudioStopHook } from './audio.js';
 export const MASTER_SFX_GAIN = 0.22;
 
 let sfxEnabled = true;
+let sfxSuppressed = false;
 let sfxAudioCtx = null;
 let masterGainNode = null;
 let warnedUnavailable = false;
@@ -45,6 +46,27 @@ export function setSfxEnabled(enabled) {
  */
 export function isSfxEnabled() {
   return sfxEnabled;
+}
+
+/**
+ * Temporarily suppress all Web Audio micro-effects (e.g. while Bedtime Stories
+ * Night Mode is active) without altering the caregiver's persisted `sfxEnabled`
+ * preference. Suspends any active SFX context immediately when suppressed.
+ * @param {boolean} suppressed
+ */
+export function setSfxSuppressed(suppressed) {
+  sfxSuppressed = Boolean(suppressed);
+  if (sfxSuppressed) {
+    stopSfx();
+  }
+}
+
+/**
+ * Return whether Web Audio micro-effects are temporarily suppressed (Night Mode).
+ * @returns {boolean}
+ */
+export function isSfxSuppressed() {
+  return sfxSuppressed;
 }
 
 /**
@@ -77,7 +99,7 @@ export function stopSfx() {
  * @returns {{ ctx: AudioContext, master: GainNode } | null}
  */
 function ensureSfxContext() {
-  if (!sfxEnabled) {
+  if (!sfxEnabled || sfxSuppressed) {
     return null;
   }
 
@@ -262,4 +284,5 @@ export function _resetSfxForTests() {
   masterGainNode = null;
   warnedUnavailable = false;
   sfxEnabled = true;
+  sfxSuppressed = false;
 }

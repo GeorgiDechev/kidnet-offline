@@ -57,6 +57,13 @@ export const MODULE_AGE_BANDS = Object.freeze({
     bands: Object.freeze(['3-4', '5-6']),
     recommendedFor: Object.freeze(['3-4', '5-6']),
   }),
+  'explore.bedtimeStories': Object.freeze({
+    route: 'explore',
+    subtab: 'bedtimeStories',
+    activityId: 'bedtime_stories',
+    bands: Object.freeze(['3-4', '5-6']),
+    recommendedFor: Object.freeze(['3-4', '5-6']),
+  }),
 
   // ---- Learn (Открития) ----
   'learn.discovery': Object.freeze({

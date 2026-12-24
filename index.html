@@ -110,6 +110,27 @@
         <!-- Populated dynamically by js/app.js -->
       </section>
 
+      <!-- Compact cozy 1-tap Bedtime Stories quick-access banner -->
+      <section id="home-bedtime-banner" class="home-bedtime-banner" aria-labelledby="home-bedtime-title">
+        <div class="home-bedtime-info">
+          <div class="home-bedtime-icon" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="38" height="38">
+              <path d="M24 7a13 13 0 1 0 8 23 10.5 10.5 0 1 1-8-23z" fill="#FDE68A" stroke="#F59E0B" stroke-width="1.5" stroke-linejoin="round"/>
+              <circle cx="30" cy="11" r="2.2" fill="#FEF08A"/>
+              <circle cx="34" cy="17" r="1.4" fill="#E0F2FE"/>
+            </svg>
+          </div>
+          <div>
+            <h2 id="home-bedtime-title" class="home-bedtime-title" data-i18n="home.bedtimeCardTitle">Приказки за лека нощ</h2>
+            <p class="home-bedtime-desc" data-i18n="home.bedtimeCardDesc">Нежни приказки с избори и тих нощен режим</p>
+          </div>
+        </div>
+        <button id="btn-home-bedtime" type="button" class="home-bedtime-btn">
+          <span aria-hidden="true">🌙</span>
+          <span data-i18n="home.bedtimeCardBtn">Слушай</span>
+        </button>
+      </section>
+
       <div id="home-cards" class="home-cards" role="list">
         <!-- Populated dynamically by js/app.js so enabledModules stays in sync -->
       </div>

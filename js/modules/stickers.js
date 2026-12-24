@@ -139,11 +139,14 @@ export function showStickerUnlockedToast(newlyUnlockedIds, options = {}) {
   activeToastEl = toast;
 
   // Delay unlock voice briefly so it complements (rather than cuts off) the activity victory phrase.
-  toastSpeakTimer = window.setTimeout(() => {
-    toastSpeakTimer = null;
-    playCelebrate();
-    void speakKey('stickers.unlockedToast', t('stickers.unlockedToast'), getLang());
-  }, 1500);
+  // Skipped in quiet mode (e.g. Bedtime Stories Night Mode) so loud chimes never wake the child.
+  if (!options.quiet) {
+    toastSpeakTimer = window.setTimeout(() => {
+      toastSpeakTimer = null;
+      playCelebrate();
+      void speakKey('stickers.unlockedToast', t('stickers.unlockedToast'), getLang());
+    }, 1500);
+  }
 
   toastDismissTimer = window.setTimeout(() => {
     dismissStickerToast();

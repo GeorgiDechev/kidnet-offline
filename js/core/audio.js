@@ -33,6 +33,7 @@ const PREFERRED_FEMALE_VOICE_HINTS = ['kalina', 'elena', 'ana', 'jenny', 'aria',
 let audioManifest = null;
 let manifestLoadPromise = null;
 let activeAudioEl = null;
+let activeSpeechCancelResolver = null;
 let speechSequenceId = 0;
 const audioStopHooks = new Set();
 
@@ -631,6 +632,16 @@ function selectPreferredFemaleVoice(voices, targetPrefix) {
 export function stopSpeech() {
   speechSequenceId += 1;
 
+  if (activeSpeechCancelResolver) {
+    const cancelResolve = activeSpeechCancelResolver;
+    activeSpeechCancelResolver = null;
+    try {
+      cancelResolve();
+    } catch (error) {
+      console.warn('[KidNet Audio] Speech wait cancel callback failed:', error);
+    }
+  }
+
   if (activeAudioEl) {
     try {
       activeAudioEl.onended = null;
@@ -973,4 +984,215 @@ export async function speakKeySequence(items, lang) {
       return;
     }
   }
+}
+
+/**
+ * Play a pre-generated local neural MP3 clip by logical `i18nKey` and return a
+ * Promise that resolves ONLY when playback finishes (`ended`), falls back and
+ * finishes, or is cancelled by `stopSpeech()` / `stopAllAudio()`.
+ *
+ * Used by Bedtime Stories Night Auto-Play so the next countdown starts strictly
+ * after narration finishes, with zero stale callbacks on interruption.
+ *
+ * @param {string} i18nKey
+ * @param {string} fallbackText
+ * @param {'bg' | 'en'} lang
+ * @param {{ silentFallbackChime?: boolean }} [options]
+ * @returns {Promise<{ completed: boolean, cancelled: boolean, silent?: boolean, fallback?: boolean }>}
+ */
+export async function speakKeyAndWait(i18nKey, fallbackText, lang, options = {}) {
+  if (!soundEnabled || !ttsEnabled) {
+    return { completed: true, cancelled: false, silent: true };
+  }
+  const normalizedLang = lang === 'en' ? 'en' : 'bg';
+  stopSpeech();
+  const seq = speechSequenceId;
+
+  const manifest = await preloadAudioManifest();
+  if (seq !== speechSequenceId || !soundEnabled || !ttsEnabled) {
+    return { completed: false, cancelled: true };
+  }
+
+  const clipRelPath =
+    manifest &&
+    manifest.clips &&
+    manifest.clips[normalizedLang] &&
+    typeof manifest.clips[normalizedLang][i18nKey] === 'string'
+      ? manifest.clips[normalizedLang][i18nKey]
+      : null;
+
+  const isSafeLocalMp3 =
+    typeof clipRelPath === 'string' &&
+    clipRelPath.startsWith('assets/audio/') &&
+    clipRelPath.endsWith('.mp3') &&
+    !clipRelPath.includes('..') &&
+    !clipRelPath.includes('://');
+
+  const runWaitableFallback = () =>
+    new Promise((resolve) => {
+      if (seq !== speechSequenceId || !soundEnabled || !ttsEnabled) {
+        resolve({ completed: false, cancelled: true });
+        return;
+      }
+      if (
+        !fallbackText ||
+        typeof globalThis.speechSynthesis === 'undefined' ||
+        typeof globalThis.SpeechSynthesisUtterance === 'undefined'
+      ) {
+        if (!options.silentFallbackChime) {
+          playNarrationFallbackChime();
+        }
+        resolve({ completed: true, cancelled: false, fallback: true });
+        return;
+      }
+
+      let settled = false;
+      const finish = (result) => {
+        if (settled) return;
+        settled = true;
+        if (activeSpeechCancelResolver === onCancel) {
+          activeSpeechCancelResolver = null;
+        }
+        resolve(result);
+      };
+      const onCancel = () => finish({ completed: false, cancelled: true });
+
+      try {
+        const synth = globalThis.speechSynthesis;
+        const voices = synth.getVoices();
+        const targetPrefix = normalizedLang === 'en' ? 'en' : 'bg';
+        const matchedVoice = selectPreferredFemaleVoice(voices, targetPrefix);
+        if (voices.length > 0 && !matchedVoice) {
+          if (!options.silentFallbackChime) {
+            playNarrationFallbackChime();
+          }
+          finish({ completed: true, cancelled: false, fallback: true });
+          return;
+        }
+        const utterance = new SpeechSynthesisUtterance(fallbackText);
+        utterance.lang = targetPrefix === 'en' ? 'en-US' : 'bg-BG';
+        utterance.rate = 0.88;
+        utterance.pitch = 1.04;
+        if (matchedVoice) {
+          utterance.voice = matchedVoice;
+        }
+        activeSpeechCancelResolver = onCancel;
+        utterance.onend = () => {
+          finish(
+            seq === speechSequenceId
+              ? { completed: true, cancelled: false, fallback: true }
+              : { completed: false, cancelled: true },
+          );
+        };
+        utterance.onerror = () => {
+          finish(
+            seq === speechSequenceId
+              ? { completed: true, cancelled: false, fallback: true }
+              : { completed: false, cancelled: true },
+          );
+        };
+        synth.speak(utterance);
+      } catch (error) {
+        console.warn('[KidNet Audio] Waitable speechSynthesis fallback failed:', error);
+        finish({ completed: true, cancelled: false, fallback: true });
+      }
+    });
+
+  if (!isSafeLocalMp3 || typeof globalThis.Audio !== 'function') {
+    if (!isSafeLocalMp3) {
+      console.warn(
+        `[KidNet Audio] Missing or invalid manifest entry for "${normalizedLang}/${i18nKey}"; using waitable fallback.`,
+      );
+    }
+    return runWaitableFallback();
+  }
+
+  return new Promise((resolve) => {
+    let settled = false;
+    let audioEl = null;
+
+    const finish = (result) => {
+      if (settled) return;
+      settled = true;
+      if (activeSpeechCancelResolver === onCancel) {
+        activeSpeechCancelResolver = null;
+      }
+      if (audioEl) {
+        audioEl.onended = null;
+        audioEl.onerror = null;
+        if (activeAudioEl === audioEl) {
+          activeAudioEl = null;
+        }
+      }
+      resolve(result);
+    };
+
+    const onCancel = () => {
+      finish({ completed: false, cancelled: true });
+    };
+
+    try {
+      audioEl = new globalThis.Audio(resolveAssetUrl(`./${clipRelPath}`));
+      audioEl.preload = 'auto';
+      activeAudioEl = audioEl;
+      activeSpeechCancelResolver = onCancel;
+
+      const handleMediaFailure = (reason, err) => {
+        if (settled) return;
+        if (seq !== speechSequenceId) {
+          finish({ completed: false, cancelled: true });
+          return;
+        }
+        console.warn(
+          `[KidNet Audio] Local clip playback failed (${reason}) for "${clipRelPath}"; using waitable fallback.`,
+          err || '',
+        );
+        if (audioEl) {
+          audioEl.onended = null;
+          audioEl.onerror = null;
+          if (activeAudioEl === audioEl) {
+            activeAudioEl = null;
+          }
+        }
+        if (activeSpeechCancelResolver === onCancel) {
+          activeSpeechCancelResolver = null;
+        }
+        settled = true;
+        void runWaitableFallback().then(resolve);
+      };
+
+      audioEl.onended = () => {
+        finish(
+          seq === speechSequenceId
+            ? { completed: true, cancelled: false }
+            : { completed: false, cancelled: true },
+        );
+      };
+
+      audioEl.onerror = (event) => {
+        handleMediaFailure('media-error', event);
+      };
+
+      const playPromise = audioEl.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch((error) => {
+          if (error && error.name === 'AbortError') {
+            finish({ completed: false, cancelled: true });
+            return;
+          }
+          handleMediaFailure('play-rejected', error);
+        });
+      }
+    } catch (error) {
+      console.warn(
+        `[KidNet Audio] Failed to start waitable clip "${clipRelPath}"; using fallback.`,
+        error,
+      );
+      if (activeSpeechCancelResolver === onCancel) {
+        activeSpeechCancelResolver = null;
+      }
+      settled = true;
+      void runWaitableFallback().then(resolve);
+    }
+  });
 }

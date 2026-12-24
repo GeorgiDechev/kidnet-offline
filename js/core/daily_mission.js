@@ -94,6 +94,14 @@ export const DAILY_MISSION_CATALOG = Object.freeze([
     labelKey: 'activities.dinosaurs',
   }),
   Object.freeze({
+    id: 'bedtime_stories',
+    bucket: 'learn',
+    route: 'explore',
+    subtab: 'bedtimeStories',
+    icon: '🌙',
+    labelKey: 'activities.bedtime_stories',
+  }),
+  Object.freeze({
     id: 'professions',
     bucket: 'learn',
     route: 'learn',
