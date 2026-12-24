@@ -11,6 +11,13 @@ let soundEnabled = true;
 let ttsEnabled = true;
 let warnedMissingVoiceLang = new Set();
 
+const AUDIO_MANIFEST_URL = './assets/audio/manifest.json';
+const PREFERRED_FEMALE_VOICE_HINTS = ['kalina', 'elena', 'ana', 'jenny', 'aria', 'zira', 'female'];
+let audioManifest = null;
+let manifestLoadPromise = null;
+let activeAudioEl = null;
+let speechSequenceId = 0;
+
 /** C-major pentatonic scale frequencies (C5..E6) so every tap sounds musical. */
 export const XYLOPHONE_FREQS = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
 
@@ -154,8 +161,96 @@ export function playXylophoneNote(noteIndex) {
   playTone({ freq: freq * 2, duration: 0.18, type: 'sine', gain: 0.05, delay: 0 });
 }
 
+/** Gentle warm chime used as final audio feedback fallback when narration is unavailable. */
+function playNarrationFallbackChime() {
+  playTone({ freq: 587.33, duration: 0.16, type: 'sine', gain: 0.08, delay: 0 });
+  playTone({ freq: 783.99, duration: 0.24, type: 'sine', gain: 0.08, delay: 0.1 });
+}
+
+/**
+ * Preload and validate the local neural audio manifest (`assets/audio/manifest.json`).
+ * Cached after first attempt; returns `null` if unavailable so callers fall back cleanly.
+ * @returns {Promise<{ version: number, clips: Record<string, Record<string, string>> } | null>}
+ */
+export function preloadAudioManifest() {
+  if (audioManifest) {
+    return Promise.resolve(audioManifest);
+  }
+  if (manifestLoadPromise) {
+    return manifestLoadPromise;
+  }
+  if (typeof globalThis.fetch !== 'function') {
+    return Promise.resolve(null);
+  }
+  manifestLoadPromise = globalThis
+    .fetch(AUDIO_MANIFEST_URL, { cache: 'default' })
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} while loading ${AUDIO_MANIFEST_URL}`);
+      }
+      return response.json();
+    })
+    .then((data) => {
+      if (
+        typeof data !== 'object' ||
+        data === null ||
+        typeof data.clips !== 'object' ||
+        data.clips === null
+      ) {
+        throw new Error('Invalid audio manifest schema.');
+      }
+      audioManifest = data;
+      return audioManifest;
+    })
+    .catch((error) => {
+      console.error('[KidNet Audio] Failed to load local audio manifest; using fallback chain:', error);
+      manifestLoadPromise = null;
+      return null;
+    });
+  return manifestLoadPromise;
+}
+
+/**
+ * Pick the best local device voice for `targetPrefix`, explicitly preferring
+ * natural female voices before falling back to any language-matching voice.
+ * @param {SpeechSynthesisVoice[]} voices
+ * @param {'bg' | 'en'} targetPrefix
+ * @returns {SpeechSynthesisVoice | undefined}
+ */
+function selectPreferredFemaleVoice(voices, targetPrefix) {
+  const langMatches = voices.filter(
+    (voice) => typeof voice.lang === 'string' && voice.lang.toLowerCase().startsWith(targetPrefix),
+  );
+  if (langMatches.length === 0) {
+    return undefined;
+  }
+  for (const hint of PREFERRED_FEMALE_VOICE_HINTS) {
+    const preferred = langMatches.find(
+      (voice) => typeof voice.name === 'string' && voice.name.toLowerCase().includes(hint),
+    );
+    if (preferred) {
+      return preferred;
+    }
+  }
+  return langMatches[0];
+}
+
 /** Cancel any queued or active speech synthesis narration. */
 export function stopSpeech() {
+  speechSequenceId += 1;
+
+  if (activeAudioEl) {
+    try {
+      activeAudioEl.onended = null;
+      activeAudioEl.onerror = null;
+      activeAudioEl.pause();
+      activeAudioEl.currentTime = 0;
+    } catch (error) {
+      console.warn('[KidNet Audio] Active audio element stop failed:', error);
+    }
+    activeAudioEl = null;
+  }
+
   if (typeof globalThis.speechSynthesis === 'undefined') {
     return;
   }
@@ -163,6 +258,70 @@ export function stopSpeech() {
     globalThis.speechSynthesis.cancel();
   } catch (error) {
     console.warn('[KidNet Audio] speechSynthesis.cancel() failed:', error);
+  }
+}
+
+/**
+ * Attempt local `window.speechSynthesis` narration preferring a female voice.
+ * @param {string} text
+ * @param {'bg' | 'en'} lang
+ * @returns {boolean} True when synthesis started, false when fallback chime is needed.
+ */
+function speakViaSpeechSynthesis(text, lang) {
+  if (!text) {
+    return false;
+  }
+  if (
+    typeof globalThis.speechSynthesis === 'undefined' ||
+    typeof globalThis.SpeechSynthesisUtterance === 'undefined'
+  ) {
+    return false;
+  }
+  try {
+    const synth = globalThis.speechSynthesis;
+    const voices = synth.getVoices();
+    const targetPrefix = lang === 'en' ? 'en' : 'bg';
+    const matchedVoice = selectPreferredFemaleVoice(voices, targetPrefix);
+
+    if (voices.length > 0 && !matchedVoice) {
+      if (!warnedMissingVoiceLang.has(targetPrefix)) {
+        console.info(
+          `[KidNet Audio] No local speech voice installed for "${targetPrefix}"; narration skipped gracefully.`,
+        );
+        warnedMissingVoiceLang.add(targetPrefix);
+      }
+      return false;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = targetPrefix === 'en' ? 'en-US' : 'bg-BG';
+    utterance.rate = 0.92;
+    utterance.pitch = 1.08;
+    if (matchedVoice) {
+      utterance.voice = matchedVoice;
+    }
+    synth.speak(utterance);
+    return true;
+  } catch (error) {
+    console.warn('[KidNet Audio] Narration failed gracefully:', error);
+    return false;
+  }
+}
+
+/**
+ * Execute the ordered fallback chain when a local MP3 clip is missing or fails:
+ * (1) local female-preferred `speechSynthesis`, (2) gentle Web Audio chime.
+ * @param {string} fallbackText
+ * @param {'bg' | 'en'} lang
+ * @param {number} seq
+ */
+function runNarrationFallback(fallbackText, lang, seq) {
+  if (seq !== speechSequenceId || !soundEnabled || !ttsEnabled) {
+    return;
+  }
+  const spoke = speakViaSpeechSynthesis(fallbackText, lang);
+  if (!spoke) {
+    playNarrationFallbackChime();
   }
 }
 
@@ -176,37 +335,109 @@ export function speak(text, lang) {
   if (!soundEnabled || !ttsEnabled || !text) {
     return;
   }
-  if (typeof globalThis.speechSynthesis === 'undefined' || typeof globalThis.SpeechSynthesisUtterance === 'undefined') {
+  stopSpeech();
+  const seq = speechSequenceId;
+  runNarrationFallback(text, lang === 'en' ? 'en' : 'bg', seq);
+}
+
+/**
+ * Play a pre-generated local neural female MP3 clip by logical `i18nKey` from
+ * `assets/audio/manifest.json`. Cancels any currently playing clip cleanly so
+ * rapid taps never overlap.
+ *
+ * Fallback chain if clip is missing or playback fails:
+ * 1. Local `window.speechSynthesis` preferring a female voice matching `lang`.
+ * 2. Gentle Web Audio chime.
+ *
+ * @param {string} i18nKey
+ * @param {string} fallbackText
+ * @param {'bg' | 'en'} lang
+ * @returns {Promise<void>}
+ */
+export async function speakKey(i18nKey, fallbackText, lang) {
+  if (!soundEnabled || !ttsEnabled) {
     return;
   }
-  try {
-    stopSpeech();
-    const synth = globalThis.speechSynthesis;
-    const voices = synth.getVoices();
-    const targetPrefix = lang === 'en' ? 'en' : 'bg';
-    const matchedVoice = voices.find((voice) =>
-      typeof voice.lang === 'string' && voice.lang.toLowerCase().startsWith(targetPrefix),
-    );
+  const normalizedLang = lang === 'en' ? 'en' : 'bg';
+  stopSpeech();
+  const seq = speechSequenceId;
 
-    if (voices.length > 0 && !matchedVoice) {
-      if (!warnedMissingVoiceLang.has(targetPrefix)) {
-        console.info(
-          `[KidNet Audio] No local speech voice installed for "${targetPrefix}"; narration skipped gracefully.`,
-        );
-        warnedMissingVoiceLang.add(targetPrefix);
+  const manifest = await preloadAudioManifest();
+  if (seq !== speechSequenceId || !soundEnabled || !ttsEnabled) {
+    return;
+  }
+
+  const clipRelPath =
+    manifest &&
+    manifest.clips &&
+    manifest.clips[normalizedLang] &&
+    typeof manifest.clips[normalizedLang][i18nKey] === 'string'
+      ? manifest.clips[normalizedLang][i18nKey]
+      : null;
+
+  const isSafeLocalMp3 =
+    typeof clipRelPath === 'string' &&
+    clipRelPath.startsWith('assets/audio/') &&
+    clipRelPath.endsWith('.mp3') &&
+    !clipRelPath.includes('..') &&
+    !clipRelPath.includes('://');
+
+  if (!isSafeLocalMp3 || typeof globalThis.Audio !== 'function') {
+    if (!isSafeLocalMp3) {
+      console.warn(
+        `[KidNet Audio] Missing or invalid manifest entry for "${normalizedLang}/${i18nKey}"; using fallback.`,
+      );
+    }
+    runNarrationFallback(fallbackText, normalizedLang, seq);
+    return;
+  }
+
+  try {
+    const audioEl = new globalThis.Audio(`./${clipRelPath}`);
+    audioEl.preload = 'auto';
+    activeAudioEl = audioEl;
+
+    let fallbackTriggered = false;
+    const triggerFallbackOnce = (reason, err) => {
+      if (fallbackTriggered || seq !== speechSequenceId) {
+        return;
       }
+      fallbackTriggered = true;
+      if (activeAudioEl === audioEl) {
+        activeAudioEl = null;
+      }
+      console.warn(
+        `[KidNet Audio] Local clip playback failed (${reason}) for "${clipRelPath}"; using fallback.`,
+        err || '',
+      );
+      runNarrationFallback(fallbackText, normalizedLang, seq);
+    };
+
+    audioEl.onended = () => {
+      if (activeAudioEl === audioEl) {
+        activeAudioEl = null;
+      }
+    };
+    audioEl.onerror = (event) => {
+      triggerFallbackOnce('media-error', event);
+    };
+
+    const playPromise = audioEl.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      await playPromise;
+    }
+  } catch (error) {
+    if (error && error.name === 'AbortError') {
+      // Cancelled cleanly by a newer tap or stopSpeech().
       return;
     }
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = targetPrefix === 'en' ? 'en-US' : 'bg-BG';
-    utterance.rate = 0.92;
-    utterance.pitch = 1.08;
-    if (matchedVoice) {
-      utterance.voice = matchedVoice;
+    if (activeAudioEl) {
+      activeAudioEl = null;
     }
-    synth.speak(utterance);
-  } catch (error) {
-    console.warn('[KidNet Audio] Narration failed gracefully:', error);
+    console.warn(
+      `[KidNet Audio] Local clip play() rejected for "${clipRelPath}"; using fallback.`,
+      error,
+    );
+    runNarrationFallback(fallbackText, normalizedLang, seq);
   }
 }

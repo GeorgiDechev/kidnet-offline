@@ -8,7 +8,7 @@
  */
 
 import { getLang, getRaw, t } from '../core/i18n.js';
-import { playPlanetTone, speak, stopSpeech } from '../core/audio.js';
+import { playPlanetTone, speakKey, stopSpeech } from '../core/audio.js';
 
 /** Solar system layout coordinates inside the 860x420 SVG viewport. */
 const SOLAR_OBJECTS = [
@@ -110,9 +110,10 @@ function renderBodyArt(key, cx, cy, r) {
 /**
  * Mount the Space Planetarium module into `container`.
  * @param {HTMLElement} container
+ * @param {{ announceWelcome?: boolean }} [options]
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
-export function mountExplore(container) {
+export function mountExplore(container, options = {}) {
   let selectedKey = 'earth';
 
   const speakSelected = () => {
@@ -123,7 +124,7 @@ export function mountExplore(container) {
     const factText = Array.isArray(objData.facts)
       ? objData.facts.map((f) => f.text).join(' ')
       : '';
-    speak(`${objData.name}. ${factText}`, getLang());
+    void speakKey(`explore.objects.${selectedKey}`, `${objData.name}. ${factText}`, getLang());
   };
 
   const renderFactPanel = () => {
@@ -279,6 +280,9 @@ export function mountExplore(container) {
   });
 
   renderFactPanel();
+  if (options.announceWelcome !== false) {
+    void speakKey('welcome.explore', `${t('explore.title')}. ${t('explore.hint')}`, getLang());
+  }
 
   return () => {
     stopSpeech();

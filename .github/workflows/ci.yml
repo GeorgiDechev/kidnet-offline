@@ -1,0 +1,38 @@
+name: Offline KidNet CI
+
+on:
+  push:
+    branches: ["main", "feat/**"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify-windows:
+    name: Windows Audit & Unit Tests
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run static offline & integrity auditor
+        shell: pwsh
+        run: python scripts/audit_offline.py
+
+      - name: Run Python server and offline tests
+        shell: pwsh
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Run JavaScript SHA-256 and state/timer tests
+        shell: pwsh
+        run: node --test tests/test_sha256.mjs tests/test_state_and_timer.mjs
