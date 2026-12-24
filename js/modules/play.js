@@ -20,6 +20,8 @@ import { mountShadowMatch } from './shadow_match.js';
 import { mountSorting } from './sorting.js';
 import { mountMaze } from './maze.js';
 import { mountPuzzles } from './puzzles.js';
+import { mountMemoryMatch } from './memory_match.js';
+import { mountLogicPatterns } from './logic_patterns.js';
 import { awardActivityStar } from '../core/state.js';
 
 /** 8 distinct space & animal SVG tokens used in Memory Match (up to 4x4 = 8 pairs). */
@@ -125,7 +127,7 @@ function generateOddPuzzle(roundIndex) {
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountPlay(container, options = {}) {
-  let activeGame = 'memory'; // 'memory' | 'puzzles' | 'odd' | 'shadow' | 'sorting' | 'maze'
+  let activeGame = 'memory'; // 'memory' | 'patterns' | 'puzzles' | 'odd' | 'shadow' | 'sorting' | 'maze'
   let unmountSub = null;
 
   // Memory Match state
@@ -256,17 +258,17 @@ export function mountPlay(container, options = {}) {
     cleanupSub();
     const tabsHtml = `
       <button type="button" class="subtab-btn ${activeGame === 'memory' ? 'active' : ''}" data-game="memory">${t('play.tabs.memory')}</button>
+      <button type="button" class="subtab-btn ${activeGame === 'patterns' ? 'active' : ''}" data-game="patterns">${t('play.tabs.patterns')}</button>
       <button type="button" class="subtab-btn ${activeGame === 'puzzles' ? 'active' : ''}" data-game="puzzles">${t('play.tabs.puzzles')}</button>
-      <button type="button" class="subtab-btn ${activeGame === 'odd' ? 'active' : ''}" data-game="odd">${t('play.tabs.odd')}</button>
       <button type="button" class="subtab-btn ${activeGame === 'shadow' ? 'active' : ''}" data-game="shadow">${t('play.tabs.shadow')}</button>
       <button type="button" class="subtab-btn ${activeGame === 'sorting' ? 'active' : ''}" data-game="sorting">${t('play.tabs.sorting')}</button>
       <button type="button" class="subtab-btn ${activeGame === 'maze' ? 'active' : ''}" data-game="maze">${t('play.tabs.maze')}</button>
     `;
 
-    const isInlineGame = activeGame === 'memory' || activeGame === 'odd';
+    const isInlineGame = activeGame === 'odd';
     container.innerHTML = `
       <div class="subtab-bar">${tabsHtml}</div>
-      <div class="module-panel" id="play-subview">${isInlineGame ? (activeGame === 'memory' ? renderMemory() : renderOdd()) : ''}</div>
+      <div class="module-panel" id="play-subview">${isInlineGame ? renderOdd() : ''}</div>
     `;
 
     container.querySelectorAll('.subtab-btn[data-game]').forEach((btn) => {
@@ -285,6 +287,18 @@ export function mountPlay(container, options = {}) {
         }
       });
     });
+
+    if (activeGame === 'memory') {
+      const host = container.querySelector('#play-subview');
+      if (host) unmountSub = mountMemoryMatch(host);
+      return;
+    }
+
+    if (activeGame === 'patterns') {
+      const host = container.querySelector('#play-subview');
+      if (host) unmountSub = mountLogicPatterns(host);
+      return;
+    }
 
     if (activeGame === 'puzzles') {
       const host = container.querySelector('#play-subview');
