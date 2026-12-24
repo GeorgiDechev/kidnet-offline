@@ -4701,3 +4701,469 @@ button:disabled {
     animation: none !important;
   }
 }
+
+/* ============================================================================
+ * PR #9 — Wave 2: Real-Photo Memory Match, Logic Patterns & Connect-the-Dots
+ * ============================================================================ */
+
+/* --- Module A: Real-Photo Memory Match --- */
+.memory-studio {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.memory-controls {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.memory-match-toast {
+  text-align: center;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #dcfce7 0%, #fef9c3 100%);
+  border: 2px solid #86efac;
+  color: #166534;
+  font-size: 1.1rem;
+  font-weight: 900;
+  align-self: center;
+  animation: kidnetPopIn 0.28s ease-out;
+}
+
+.memory-photo-board {
+  max-width: 780px;
+  margin: 0 auto;
+  width: 100%;
+  gap: 14px;
+}
+
+.memory-photo-card {
+  aspect-ratio: 4 / 3;
+  min-height: 112px;
+}
+
+.memory-photo-back {
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.memory-photo-frame {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.memory-photo-frame .kid-media-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.memory-card-caption {
+  font-size: 0.85rem;
+  font-weight: 900;
+  color: #1e293b;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.memory-photo-card.just-matched .memory-photo-back {
+  box-shadow: 0 0 0 4px #4ade80, 0 10px 24px rgba(34, 197, 94, 0.35);
+  animation: kidnetMatchPulse 0.55s ease-out;
+}
+
+/* --- Module B: Logic Patterns (Sequence + Real-Photo Odd One Out) --- */
+.logic-patterns-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.logic-mode-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.logic-step-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logic-step-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 0.95rem;
+  background: #e2e8f0;
+  color: #475569;
+  border: 2px solid #cbd5e1;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.logic-step-dot.current {
+  background: #eef2ff;
+  border-color: #4f46e5;
+  color: #3730a3;
+  transform: scale(1.1);
+}
+
+.logic-step-dot.done {
+  background: #facc15;
+  border-color: #ca8a04;
+  color: #713f12;
+}
+
+.logic-prompt-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+.logic-prompt-title {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.logic-pattern-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #eef2ff;
+  border: 2px solid #c7d2fe;
+  color: #4338ca;
+  font-size: 0.92rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+.pattern-sequence-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 14px;
+  background: #f8fafc;
+  border: 3px solid #e2e8f0;
+  border-radius: 22px;
+}
+
+.pattern-slot {
+  width: 88px;
+  height: 88px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 3px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+}
+
+.pattern-slot-missing {
+  border: 3px dashed #4f46e5;
+  background: #eef2ff;
+}
+
+.pattern-slot-missing.solved {
+  border-style: solid;
+  border-color: #16a34a;
+  background: #dcfce7;
+  animation: kidnetPopIn 0.28s ease-out;
+}
+
+.pattern-question-mark {
+  font-size: 2.3rem;
+  font-weight: 900;
+  color: #4f46e5;
+}
+
+.pattern-choices-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.pattern-choice-btn {
+  width: 112px;
+  height: 112px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 3px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.pattern-choice-btn:hover:not(:disabled),
+.pattern-choice-btn:focus-visible:not(:disabled) {
+  transform: translateY(-3px);
+  border-color: #4f46e5;
+}
+
+.pattern-choice-btn.correct {
+  border-color: #16a34a;
+  background: #dcfce7;
+  transform: scale(1.06);
+}
+
+.pattern-choice-btn.wrong {
+  border-color: #f59e0b;
+  background: #fef3c7;
+  opacity: 0.72;
+}
+
+.odd-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.odd-photo-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 4px solid #cbd5e1;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.odd-photo-card:hover:not(:disabled),
+.odd-photo-card:focus-visible:not(:disabled) {
+  transform: translateY(-3px);
+  border-color: #4f46e5;
+}
+
+.odd-photo-card.correct {
+  border-color: #16a34a;
+  background: #dcfce7;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.35);
+}
+
+.odd-photo-card.same-group {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  opacity: 0.88;
+}
+
+.odd-photo-card.wrong {
+  border-color: #f59e0b;
+  background: #fef3c7;
+  opacity: 0.75;
+}
+
+.odd-photo-frame {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.odd-photo-frame .kid-media-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+.odd-photo-caption {
+  font-size: 1.12rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+/* --- Module C: Connect-the-Dots 1–20 Stylus Studio --- */
+.connect-dots-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dots-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+}
+
+.dots-figure-title {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #1e293b;
+}
+
+.dots-next-badge {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #eef2ff;
+  border: 2px solid #818cf8;
+  color: #3730a3;
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+
+.dots-win-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dots-win-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.2rem;
+}
+
+.dots-color-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: #fffbeb;
+  border: 2px solid #fde68a;
+}
+
+.dots-color-label {
+  font-weight: 900;
+  color: #92400e;
+}
+
+.connect-dots-canvas-wrap {
+  max-width: 780px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.connect-dots-canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+  border-radius: 18px;
+}
+
+.dots-hint-caption {
+  margin: 0;
+  text-align: center;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+@keyframes kidnetPopIn {
+  0% {
+    transform: scale(0.86);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes kidnetMatchPulse {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 720px) {
+  .memory-photo-board.cols-4 {
+    gap: 8px;
+  }
+
+  .memory-photo-card {
+    min-height: 88px;
+  }
+
+  .pattern-slot {
+    width: 68px;
+    height: 68px;
+  }
+
+  .pattern-choice-btn {
+    width: 88px;
+    height: 88px;
+  }
+
+  .odd-photo-grid {
+    gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memory-card-inner,
+  .memory-photo-card.just-matched .memory-photo-back,
+  .memory-match-toast,
+  .pattern-slot-missing.solved,
+  .pattern-choice-btn,
+  .odd-photo-card,
+  .logic-step-dot {
+    transition: none !important;
+    animation: none !important;
+  }
+}

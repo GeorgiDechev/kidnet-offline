@@ -1337,7 +1337,17 @@ export default {
         "7": "Seven",
         "8": "Eight",
         "9": "Nine",
-        "10": "Ten"
+        "10": "Ten",
+        "11": "Eleven",
+        "12": "Twelve",
+        "13": "Thirteen",
+        "14": "Fourteen",
+        "15": "Fifteen",
+        "16": "Sixteen",
+        "17": "Seventeen",
+        "18": "Eighteen",
+        "19": "Nineteen",
+        "20": "Twenty"
       }
     },
     "numberMatch": {
@@ -1631,11 +1641,75 @@ export default {
   "play": {
     "tabs": {
       "memory": "Memory Match",
+      "patterns": "Logic Patterns",
       "puzzles": "Photo Puzzles",
       "odd": "Odd One Out",
       "shadow": "Shadow Match",
       "sorting": "Shape & Color Sort",
       "maze": "Adventure Mazes"
+    },
+    "memory": {
+      "prompt": "Find the matching photo pairs!",
+      "peekSpoken": "Remember where the pictures are!",
+      "chooseTheme": "Choose a memory theme",
+      "themes": {
+        "all": "All",
+        "animals": "Animals",
+        "space": "Space",
+        "vehicles": "Vehicles",
+        "nature_wonders": "Nature Wonders"
+      },
+      "levels": {
+        "easy": "Easy (3×2)",
+        "medium": "Medium (4×3)",
+        "hard": "Hard (4×4)"
+      },
+      "pairsCounter": "Pairs: {found}/{total}",
+      "peekBtn": "Peek (2s)",
+      "newGame": "New Game",
+      "pairFound": "Pair found: {name}!",
+      "cardHidden": "Hidden card {num}"
+    },
+    "patterns": {
+      "chooseMode": "Choose a logic game",
+      "modes": {
+        "sequence": "What Comes Next?",
+        "odd": "Odd One Out"
+      },
+      "levels": {
+        "abab": "ABAB",
+        "aab_abb": "AAB / ABB",
+        "abc": "ABC"
+      },
+      "seqPrompt": "What comes next in the pattern?",
+      "oddPrompt": "Which picture does not belong?",
+      "seqCorrect": "That is right! You found what comes next!",
+      "roundWin": "Hooray! You finished all five logic puzzles!",
+      "roundWinSub": "You earned a star for your sticker album!",
+      "newRound": "New Round",
+      "taskCounter": "Puzzle {current}/{total}",
+      "missingSlot": "Missing shape",
+      "tokens": {
+        "star": "Yellow Star",
+        "circle": "Blue Circle",
+        "heart": "Red Heart",
+        "triangle": "Green Triangle",
+        "diamond": "Purple Diamond",
+        "square": "Orange Square",
+        "moon": "Teal Moon",
+        "flower": "Pink Flower"
+      },
+      "explain": {
+        "mammals": "Great job! The other three are mammals!",
+        "farm_pets": "Great job! The other three are farm animals and pets!",
+        "birds": "Great job! The other three are birds!",
+        "reptiles_amphibians": "Great job! The other three are reptiles and amphibians!",
+        "marine": "Great job! The other three are sea creatures!",
+        "insects": "Great job! The other three are insects!",
+        "space": "Great job! The other three are from space!",
+        "vehicles": "Great job! The other three are vehicles!",
+        "nature_wonders": "Great job! The other three are wonders of nature!"
+      }
     },
     "puzzles": {
       "prompt": "Put the picture puzzle together!",
@@ -1743,8 +1817,58 @@ export default {
     "tabs": {
       "sketch": "Sketchpad",
       "tracing": "Tracing Studio",
+      "connectDots": "Connect the Dots",
       "xylophone": "Xylophone",
       "coloring": "Coloring Book"
+    },
+    "connectDots": {
+      "prompt": "Connect the dots in order starting from one!",
+      "hintSpoken": "Look at the glowing number!",
+      "controlsHint": "Drag with your stylus or finger from dot to dot, or tap the next number!",
+      "chooseRange": "Choose number range",
+      "chooseFigure": "Choose a figure",
+      "canvasLabel": "Connect the dots drawing area",
+      "mysteryFigure": "Mystery Picture",
+      "nextDot": "Next: {num}",
+      "hintBtn": "Hint",
+      "restartBtn": "Start Over",
+      "colorBtn": "Color It!",
+      "nextFigure": "Next Shape",
+      "colorPalette": "Coloring palette",
+      "pickFillColor": "Pick a color",
+      "fillShapeBtn": "Fill Shape",
+      "ranges": {
+        "easy_10": "Easy (1–10)",
+        "medium_20": "Medium (1–20)"
+      },
+      "names": {
+        "star": "Star",
+        "house": "House",
+        "boat": "Boat",
+        "heart": "Heart",
+        "fish": "Fish",
+        "crown": "Crown",
+        "rocket": "Rocket",
+        "butterfly": "Butterfly",
+        "pine_tree": "Pine Tree",
+        "dinosaur": "Dinosaur",
+        "car": "Car",
+        "cat": "Cat"
+      },
+      "figures": {
+        "star": "Hooray! You drew a star!",
+        "house": "Hooray! You drew a house!",
+        "boat": "Hooray! You drew a boat!",
+        "heart": "Hooray! You drew a heart!",
+        "fish": "Hooray! You drew a fish!",
+        "crown": "Hooray! You drew a crown!",
+        "rocket": "Hooray! You drew a rocket!",
+        "butterfly": "Hooray! You drew a butterfly!",
+        "pine_tree": "Hooray! You drew a pine tree!",
+        "dinosaur": "Hooray! You drew a dinosaur!",
+        "car": "Hooray! You drew a car!",
+        "cat": "Hooray! You drew a cat!"
+      }
     },
     "tracing": {
       "prompt": "Trace along the dotted line!",

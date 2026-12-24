@@ -170,8 +170,11 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 ("js/core/media.js", "text/javascript"),
                 ("js/core/sw_range.js", "text/javascript"),
                 ("js/modules/maze.js", "text/javascript"),
+                ("js/modules/memory_match.js", "text/javascript"),
+                ("js/modules/logic_patterns.js", "text/javascript"),
                 ("js/modules/puzzles.js", "text/javascript"),
                 ("js/modules/tracing.js", "text/javascript"),
+                ("js/modules/connect_dots.js", "text/javascript"),
                 ("js/modules/stickers.js", "text/javascript"),
                 ("js/modules/number_match.js", "text/javascript"),
                 ("js/modules/size_order.js", "text/javascript"),
@@ -243,6 +246,16 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 "create.tracing.win",
                 "stickers.welcome",
                 "stickers.unlockedToast",
+                "learn.counting.numbers.11",
+                "learn.counting.numbers.20",
+                "play.memory.prompt",
+                "play.patterns.seqPrompt",
+                "play.patterns.oddPrompt",
+                "play.patterns.roundWin",
+                "play.patterns.explain.mammals",
+                "create.connectDots.prompt",
+                "create.connectDots.figures.star",
+                "create.connectDots.figures.dinosaur",
             ):
                 for lang in ("bg", "en"):
                     sample_clip = audio_manifest["clips"][lang][sample_key]
@@ -272,6 +285,34 @@ class TestOfflineAuditAndServer(unittest.TestCase):
             server.shutdown()
             server.server_close()
             thread.join(timeout=5)
+
+    def test_sw_v10_precache_manifest_matches_disk(self) -> None:
+        """Verify SW v10 precache manifest lists every core asset on disk and keeps Range 206."""
+        sw_text = (REPO_ROOT / "sw.js").read_text(encoding="utf-8")
+        self.assertIn("const CACHE_NAME = 'kidnet-offline-v10';", sw_text)
+        self.assertIn("importScripts('./js/core/sw_range.js');", sw_text)
+        self.assertIn("buildRangeResponse", sw_text)
+
+        match = re.search(r"const PRECACHE_ASSETS = \[(.*?)\];", sw_text, re.DOTALL)
+        self.assertIsNotNone(match, "Could not locate PRECACHE_ASSETS in sw.js")
+        entries = re.findall(r"'([^']+)'", match.group(1))
+        self.assertGreaterEqual(len(entries), 40)
+
+        for rel in entries:
+            self.assertTrue(rel.startswith("./"), f"SW asset must be subpath-safe: {rel}")
+            if rel == "./":
+                continue
+            target = REPO_ROOT / rel[2:]
+            self.assertTrue(target.is_file(), f"Missing SW precache asset on disk: {rel}")
+
+        # Ensure every module in js/modules/ is listed in PRECACHE_ASSETS.
+        for mod_file in sorted((REPO_ROOT / "js" / "modules").glob("*.js")):
+            expected_entry = f"./js/modules/{mod_file.name}"
+            self.assertIn(
+                expected_entry,
+                entries,
+                f"Module {mod_file.name} missing from sw.js PRECACHE_ASSETS",
+            )
 
 
 if __name__ == "__main__":

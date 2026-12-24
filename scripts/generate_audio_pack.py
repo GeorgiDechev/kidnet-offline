@@ -198,11 +198,11 @@ def extract_spoken_strings(i18n_data: dict[str, Any], lang: str) -> dict[str, st
         spoken = _require_str(entry, "spoken", f"{lang}.learn.alphabet.letters[{idx}]")
         clips[audio_key] = spoken
 
-    # 10. PR 3 Learn — Counting 1–10 + quiz prompt
+    # 10. PR 3 Learn — Counting 1–10 + quiz prompt (extended to 1–20 in PR 9 for Connect-the-Dots)
     counting = _require_dict(learn, "counting", f"{lang}.learn")
     clips["learn.counting.quizPrompt"] = _require_str(counting, "quizPrompt", f"{lang}.learn.counting")
     numbers = _require_dict(counting, "numbers", f"{lang}.learn.counting")
-    for num in range(1, 11):
+    for num in range(1, 21):
         num_key = str(num)
         clips[f"learn.counting.numbers.{num_key}"] = _require_str(
             numbers, num_key, f"{lang}.learn.counting.numbers"
@@ -300,6 +300,31 @@ def extract_spoken_strings(i18n_data: dict[str, Any], lang: str) -> dict[str, st
     stickers = _require_dict(i18n_data, "stickers", lang)
     for s_key in ("welcome", "unlockedToast", "tapLocked", "sceneCleared"):
         clips[f"stickers.{s_key}"] = _require_str(stickers, s_key, f"{lang}.stickers")
+
+    # 16. PR 9 — Wave 2: Memory Match, Logic Patterns & Connect-the-Dots 1–20 (minimal incremental clips)
+    memory = _require_dict(play, "memory", f"{lang}.play")
+    for m_key in ("prompt", "peekSpoken"):
+        clips[f"play.memory.{m_key}"] = _require_str(memory, m_key, f"{lang}.play.memory")
+
+    patterns = _require_dict(play, "patterns", f"{lang}.play")
+    for pat_key in ("seqPrompt", "oddPrompt", "seqCorrect", "roundWin"):
+        clips[f"play.patterns.{pat_key}"] = _require_str(patterns, pat_key, f"{lang}.play.patterns")
+    pat_explain = _require_dict(patterns, "explain", f"{lang}.play.patterns")
+    for grp_key in sorted(pat_explain.keys()):
+        clips[f"play.patterns.explain.{grp_key}"] = _require_str(
+            pat_explain, grp_key, f"{lang}.play.patterns.explain"
+        )
+
+    connect_dots = _require_dict(create, "connectDots", f"{lang}.create")
+    for cd_key in ("prompt", "hintSpoken"):
+        clips[f"create.connectDots.{cd_key}"] = _require_str(
+            connect_dots, cd_key, f"{lang}.create.connectDots"
+        )
+    cd_figures = _require_dict(connect_dots, "figures", f"{lang}.create.connectDots")
+    for fig_key in sorted(cd_figures.keys()):
+        clips[f"create.connectDots.figures.{fig_key}"] = _require_str(
+            cd_figures, fig_key, f"{lang}.create.connectDots.figures"
+        )
 
     return dict(sorted(clips.items()))
 
