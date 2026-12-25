@@ -30,6 +30,8 @@ export const SCAFFOLD_MODULE_IDS = Object.freeze([
   'logic_patterns',
   'professions',
   'word_builder',
+  'phonics_syllables',
+  'robot_coder',
 ]);
 
 export const ADAPTIVE_TIERS = Object.freeze(['easy', 'standard', 'challenge']);

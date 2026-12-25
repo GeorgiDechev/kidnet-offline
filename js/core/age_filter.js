@@ -94,6 +94,13 @@ export const MODULE_AGE_BANDS = Object.freeze({
     bands: Object.freeze(['3-4', '5-6']),
     recommendedFor: Object.freeze(['3-4', '5-6']),
   }),
+  'learn.phonicsSyllables': Object.freeze({
+    route: 'learn',
+    subtab: 'phonicsSyllables',
+    activityId: 'phonics_syllables',
+    bands: Object.freeze(['3-4', '5-6']),
+    recommendedFor: Object.freeze(['5-6']),
+  }),
   'learn.wordBuilder': Object.freeze({
     route: 'learn',
     subtab: 'wordBuilder',
@@ -186,6 +193,13 @@ export const MODULE_AGE_BANDS = Object.freeze({
     activityId: 'tangram',
     bands: Object.freeze(['3-4', '5-6']),
     recommendedFor: Object.freeze(['3-4', '5-6']),
+  }),
+  'play.robotCoder': Object.freeze({
+    route: 'play',
+    subtab: 'robotCoder',
+    activityId: 'robot_coder',
+    bands: Object.freeze(['3-4', '5-6']),
+    recommendedFor: Object.freeze(['5-6']),
   }),
 
   // ---- Create (Ателие) ----
@@ -313,7 +327,12 @@ export function isSubtabRecommendedForAge(route, subtab, ageProfile) {
   if (!rule) {
     return false;
   }
-  return rule.bands.length === 1 && rule.bands[0] === '5-6' || subtab === 'deepSpace';
+  return (
+    (rule.bands.length === 1 && rule.bands[0] === '5-6') ||
+    subtab === 'deepSpace' ||
+    subtab === 'phonicsSyllables' ||
+    subtab === 'robotCoder'
+  );
 }
 
 /**

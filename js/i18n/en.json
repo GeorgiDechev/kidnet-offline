@@ -808,7 +808,8 @@
       "numberMatch": "Number Match",
       "sizeOrder": "Size Order",
       "wordBuilder": "Word Builder",
-      "visualMath": "Visual Math"
+      "visualMath": "Visual Math",
+      "phonicsSyllables": "Phonics & Syllables"
     },
     "animalKingdom": {
       "title": "Animal Kingdom",
@@ -1987,6 +1988,51 @@
         "tractor_tool": "Tractor",
         "wheat": "Wheat"
       }
+    },
+    "phonics": {
+      "chooseMode": "Choose mode",
+      "modes": {
+        "initial": "Initial Sound",
+        "syllables": "Syllable Train"
+      },
+      "counter": "Task {current} of {total}",
+      "promptInitial": "Which word starts with this sound?",
+      "promptTrain": "Build the word on the train with two syllables!",
+      "hearSound": "Hear sound",
+      "hearWord": "Hear word",
+      "initialHint": "Listen to the start of the word for the sound \"{letter}\"!",
+      "wagonLabel": "Wagon {num}",
+      "wagonsGroup": "Train wagons",
+      "tilesGroup": "Syllable tiles",
+      "trainTryAgain": "Try a different order of syllables!",
+      "roundWinTitle": "Awesome! Phonics Champion!",
+      "roundWin": "Awesome! You are a phonics and syllables star!",
+      "syllables": {
+        "s01": "tie",
+        "s02": "ger",
+        "s03": "zee",
+        "s04": "brah",
+        "s05": "coe",
+        "s06": "rab",
+        "s07": "bit",
+        "s08": "tur",
+        "s09": "tul",
+        "s10": "dol",
+        "s11": "fin",
+        "s12": "pen",
+        "s13": "gwin",
+        "s14": "rock",
+        "s15": "et",
+        "s16": "com",
+        "s17": "track",
+        "s18": "tor",
+        "s19": "par",
+        "s20": "rot",
+        "s21": "rain",
+        "s22": "bow",
+        "s23": "sea",
+        "s24": "horse"
+      }
     }
   },
   "play": {
@@ -1999,7 +2045,8 @@
       "shadow": "Shadow Match",
       "sorting": "Shape & Color Sort",
       "maze": "Adventure Mazes",
-      "tangram": "Tangram"
+      "tangram": "Tangram",
+      "robotCoder": "Robot Explorer"
     },
     "memory": {
       "prompt": "Find the matching photo pairs!",
@@ -2254,6 +2301,45 @@
         "butterfly": "Butterfly",
         "dinosaur": "Dinosaur"
       }
+    },
+    "robotCoder": {
+      "prompt": "Help the little robot reach the star using the arrows!",
+      "chooseLevel": "Choose level",
+      "levelLabel": "Level {num}",
+      "boardLabel": "{size} by {size} robot grid",
+      "tiers": {
+        "easy": "Easy",
+        "medium": "Medium",
+        "challenge": "Challenge"
+      },
+      "dirs": {
+        "up": "Up",
+        "right": "Right",
+        "down": "Down",
+        "left": "Left"
+      },
+      "arrowsLabel": "Direction arrows",
+      "tapeTitle": "Command tape",
+      "tapePlaceholder": "Tap the arrows to build the robot's path!",
+      "tapToRemove": "Tap to remove this step",
+      "runBtn": "Go",
+      "stepBtn": "Step",
+      "undoBtn": "Undo",
+      "clearBtn": "Clear",
+      "hintBtn": "Hint",
+      "nextLevel": "Next Level",
+      "emptyTape": "Add some arrows to the command tape first!",
+      "running": "The robot is moving...",
+      "stepProgress": "Step {current} of {total}",
+      "notThereYet": "Almost there! Add more arrows to reach the star!",
+      "outOfBounds": "Oops! On step {step} the robot reached the edge. Fix that step and try again!",
+      "hitObstacle": "Oops! Step {step} bumped into an obstacle. Fix that step and try again!",
+      "tryAgain": "Oops! The robot bumped into something. Fix that step and try again!",
+      "levelWin": "Yay! The robot reached the star!",
+      "hintSpoken": "Here is a hint for the next arrow!",
+      "hintReadyRun": "Your path is ready! Tap Go ▶!",
+      "hintAddArrow": "Try adding the {arrow} ({dir}) arrow!",
+      "hintFixStep": "Check step {step} and try going {dir}!"
     }
   },
   "create": {
@@ -2562,7 +2648,9 @@
     "bedtime_stories": "Bedtime Stories",
     "tangram": "Tangram",
     "color_lab": "Color Lab",
-    "sticker_sandbox": "Sticker Scene"
+    "sticker_sandbox": "Sticker Scene",
+    "phonics_syllables": "Phonics & Syllable Train",
+    "robot_coder": "Robot Explorer"
   },
   "stickerSandbox": {
     "scenesLabel": "Choose a scene",

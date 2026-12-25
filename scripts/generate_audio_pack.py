@@ -440,6 +440,22 @@ def extract_spoken_strings(i18n_data: dict[str, Any], lang: str) -> dict[str, st
             color_lab_colors, color_key, f"{lang}.create.colorLab.colors"
         )
 
+    # 23. PR 16 — Wave 4 FINAL: Phonics & Syllable Train + Pre-Coding Robot Explorer (31 clips/lang = 62 total)
+    phonics = _require_dict(learn, "phonics", f"{lang}.learn")
+    for ph_key in ("promptInitial", "promptTrain", "roundWin"):
+        clips[f"learn.phonics.{ph_key}"] = _require_str(phonics, ph_key, f"{lang}.learn.phonics")
+    phonics_syllables = _require_dict(phonics, "syllables", f"{lang}.learn.phonics")
+    for syl_key in sorted(phonics_syllables.keys()):
+        clips[f"learn.phonics.syllables.{syl_key}"] = _require_str(
+            phonics_syllables, syl_key, f"{lang}.learn.phonics.syllables"
+        )
+
+    robot_coder = _require_dict(play, "robotCoder", f"{lang}.play")
+    for rc_key in ("prompt", "tryAgain", "levelWin", "hintSpoken"):
+        clips[f"play.robotCoder.{rc_key}"] = _require_str(
+            robot_coder, rc_key, f"{lang}.play.robotCoder"
+        )
+
     return dict(sorted(clips.items()))
 
 
