@@ -24,6 +24,7 @@ import { mountMemoryMatch } from './memory_match.js';
 import { mountLogicPatterns } from './logic_patterns.js';
 import { mountSeasonsDressup } from './seasons_dressup.js';
 import { mountTangram } from './tangram.js';
+import { mountRobotCoder } from './robot_coder.js';
 import { awardActivityStar, getState } from '../core/state.js';
 import {
   getAllowedSubtabs,
@@ -135,7 +136,7 @@ function generateOddPuzzle(roundIndex) {
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountPlay(container, options = {}) {
-  const playTabIds = ['memory', 'patterns', 'puzzles', 'tangram', 'seasonsDressup', 'shadow', 'sorting', 'maze'];
+  const playTabIds = ['memory', 'patterns', 'puzzles', 'tangram', 'robotCoder', 'seasonsDressup', 'shadow', 'sorting', 'maze'];
   const validPlayGames = [...playTabIds, 'odd'];
   const getAgeProfile = () => {
     try {
@@ -336,6 +337,12 @@ export function mountPlay(container, options = {}) {
     if (activeGame === 'tangram') {
       const host = container.querySelector('#play-subview');
       if (host) unmountSub = mountTangram(host);
+      return;
+    }
+
+    if (activeGame === 'robotCoder') {
+      const host = container.querySelector('#play-subview');
+      if (host) unmountSub = mountRobotCoder(host);
       return;
     }
 

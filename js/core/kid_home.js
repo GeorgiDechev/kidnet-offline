@@ -281,6 +281,28 @@ export const KID_HOME_ACTIVITY_CATALOG = Object.freeze([
       '<path d="M24 66L48 22L72 66Z" fill="none" stroke="#CA8A04" stroke-width="3.5" stroke-dasharray="5 5"/><circle cx="24" cy="66" r="7" fill="#3B82F6"/><circle cx="48" cy="22" r="7" fill="#EF4444"/><circle cx="72" cy="66" r="7" fill="#22C55E"/>',
     ),
   }),
+  Object.freeze({
+    id: 'phonics_syllables',
+    route: 'learn',
+    subtab: 'phonicsSyllables',
+    labelKey: 'activities.phonics_syllables',
+    accent: '#DBEAFE',
+    svg: wrapTileSvg(
+      '#DBEAFE',
+      '<rect x="16" y="42" width="38" height="24" rx="7" fill="#3B82F6" stroke="#1E3A8A" stroke-width="2.8"/><rect x="50" y="30" width="28" height="36" rx="7" fill="#EF4444" stroke="#991B1B" stroke-width="2.8"/><rect x="22" y="26" width="10" height="16" rx="3" fill="#1E293B"/><rect x="56" y="38" width="16" height="14" rx="4" fill="#E0F2FE"/><circle cx="28" cy="70" r="8" fill="#FACC15" stroke="#1E293B" stroke-width="2.5"/><circle cx="64" cy="70" r="9" fill="#FACC15" stroke="#1E293B" stroke-width="2.5"/>',
+    ),
+  }),
+  Object.freeze({
+    id: 'robot_coder',
+    route: 'play',
+    subtab: 'robotCoder',
+    labelKey: 'activities.robot_coder',
+    accent: '#EDE9FE',
+    svg: wrapTileSvg(
+      '#EDE9FE',
+      '<line x1="48" y1="14" x2="48" y2="26" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="14" r="5" fill="#FACC15" stroke="#B45309" stroke-width="2"/><rect x="22" y="26" width="52" height="40" rx="12" fill="#3B82F6" stroke="#1E3A8A" stroke-width="3"/><rect x="30" y="34" width="36" height="24" rx="7" fill="#0F172A"/><circle cx="40" cy="45" r="4.5" fill="#38BDF8"/><circle cx="56" cy="45" r="4.5" fill="#38BDF8"/><path d="M40 53q8 4 16 0" fill="none" stroke="#34D399" stroke-width="2.6" stroke-linecap="round"/><rect x="28" y="66" width="14" height="10" rx="4" fill="#1E293B"/><rect x="54" y="66" width="14" height="10" rx="4" fill="#1E293B"/>',
+    ),
+  }),
 ]);
 
 export const KID_HOME_ACTIVITY_IDS = Object.freeze(

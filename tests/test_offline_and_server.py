@@ -181,10 +181,12 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 ("js/modules/logic_patterns.js", "text/javascript"),
                 ("js/modules/puzzles.js", "text/javascript"),
                 ("js/modules/tangram.js", "text/javascript"),
+                ("js/modules/robot_coder.js", "text/javascript"),
                 ("js/modules/tracing.js", "text/javascript"),
                 ("js/modules/connect_dots.js", "text/javascript"),
                 ("js/modules/music_studio.js", "text/javascript"),
                 ("js/modules/visual_math.js", "text/javascript"),
+                ("js/modules/phonics_syllables.js", "text/javascript"),
                 ("js/modules/word_builder.js", "text/javascript"),
                 ("js/modules/stickers.js", "text/javascript"),
                 ("js/modules/sticker_sandbox.js", "text/javascript"),
@@ -307,6 +309,15 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 "create.colorLab.colors.orange",
                 "create.colorLab.colors.lightBlue",
                 "create.colorLab.colors.gray",
+                "learn.phonics.promptInitial",
+                "learn.phonics.promptTrain",
+                "learn.phonics.roundWin",
+                "learn.phonics.syllables.s01",
+                "learn.phonics.syllables.s24",
+                "play.robotCoder.prompt",
+                "play.robotCoder.tryAgain",
+                "play.robotCoder.levelWin",
+                "play.robotCoder.hintSpoken",
             ):
                 for lang in ("bg", "en"):
                     sample_clip = audio_manifest["clips"][lang][sample_key]
@@ -339,10 +350,10 @@ class TestOfflineAuditAndServer(unittest.TestCase):
             server.server_close()
             thread.join(timeout=5)
 
-    def test_sw_v16_precache_manifest_matches_disk(self) -> None:
-        """Verify SW v16 precache manifest lists every core asset on disk and keeps Range 206."""
+    def test_sw_v17_precache_manifest_matches_disk(self) -> None:
+        """Verify SW v17 precache manifest lists every core asset on disk and keeps Range 206."""
         sw_text = (REPO_ROOT / "sw.js").read_text(encoding="utf-8")
-        self.assertIn("const CACHE_NAME = 'kidnet-offline-v16';", sw_text)
+        self.assertIn("const CACHE_NAME = 'kidnet-offline-v17';", sw_text)
         self.assertIn("importScripts('./js/core/sw_range.js');", sw_text)
         self.assertIn("buildRangeResponse", sw_text)
 

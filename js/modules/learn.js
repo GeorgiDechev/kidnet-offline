@@ -18,6 +18,7 @@ import {
   stopSpeech,
 } from '../core/audio.js';
 import { mountAlphabet } from './alphabet.js';
+import { mountPhonicsSyllables } from './phonics_syllables.js';
 import { mountAnimalKingdom } from './animal_kingdom.js';
 import { mountProfessions } from './professions.js';
 import { mountCounting } from './counting.js';
@@ -199,6 +200,7 @@ export function mountLearn(container, options = {}) {
     'animalKingdom',
     'professions',
     'alphabet',
+    'phonicsSyllables',
     'wordBuilder',
     'counting',
     'visualMath',
@@ -562,6 +564,8 @@ export function mountLearn(container, options = {}) {
       unmountSub = mountProfessions(host);
     } else if (activeSubtab === 'alphabet') {
       unmountSub = mountAlphabet(host);
+    } else if (activeSubtab === 'phonicsSyllables') {
+      unmountSub = mountPhonicsSyllables(host);
     } else if (activeSubtab === 'wordBuilder') {
       unmountSub = mountWordBuilder(host);
     } else if (activeSubtab === 'counting') {

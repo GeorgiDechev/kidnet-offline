@@ -109,6 +109,14 @@ export const DAILY_MISSION_CATALOG = Object.freeze([
     icon: '👩‍🚒',
     labelKey: 'activities.professions',
   }),
+  Object.freeze({
+    id: 'phonics_syllables',
+    bucket: 'learn',
+    route: 'learn',
+    subtab: 'phonicsSyllables',
+    icon: '🚂',
+    labelKey: 'activities.phonics_syllables',
+  }),
 
   // Bucket 2: Play & Logic
   Object.freeze({
@@ -174,6 +182,14 @@ export const DAILY_MISSION_CATALOG = Object.freeze([
     subtab: 'tangram',
     icon: '📐',
     labelKey: 'activities.tangram',
+  }),
+  Object.freeze({
+    id: 'robot_coder',
+    bucket: 'play',
+    route: 'play',
+    subtab: 'robotCoder',
+    icon: '🤖',
+    labelKey: 'activities.robot_coder',
   }),
 
   // Bucket 3: Create & Music
