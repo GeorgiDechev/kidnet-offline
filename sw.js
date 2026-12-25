@@ -15,7 +15,7 @@
 
 importScripts('./js/core/sw_range.js');
 
-const CACHE_NAME = 'kidnet-offline-v15';
+const CACHE_NAME = 'kidnet-offline-v16';
 const AUDIO_PRECACHE_CONCURRENCY = 5;
 const PROGRESS_BROADCAST_INTERVAL = 8;
 
@@ -34,6 +34,8 @@ const PRECACHE_ASSETS = [
   './js/core/audio.js',
   './js/core/sfx.js',
   './js/core/age_filter.js',
+  './js/core/kid_home.js',
+  './js/core/scaffolding.js',
   './js/core/media.js',
   './js/core/i18n.js',
   './js/core/sha256.js',
@@ -68,6 +70,7 @@ const PRECACHE_ASSETS = [
   './js/modules/memory_match.js',
   './js/modules/logic_patterns.js',
   './js/modules/puzzles.js',
+  './js/modules/tangram.js',
   './js/modules/seasons_dressup.js',
   './js/modules/shadow_match.js',
   './js/modules/sorting.js',
@@ -79,6 +82,7 @@ const PRECACHE_ASSETS = [
   './js/modules/coloring.js',
   './js/modules/stickers.js',
   './js/modules/sticker_sandbox.js',
+  './js/modules/color_lab.js',
 ];
 
 let activePrecachePromise = null;

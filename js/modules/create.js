@@ -33,6 +33,7 @@ import { mountTracing } from './tracing.js';
 import { mountConnectDots } from './connect_dots.js';
 import { mountMusicStudio } from './music_studio.js';
 import { mountStickerSandbox } from './sticker_sandbox.js';
+import { mountColorLab } from './color_lab.js';
 
 const CANVAS_W = 1200;
 const CANVAS_H = 750;
@@ -168,7 +169,7 @@ function drawStamp(ctx, stampId, x, y, color, scale) {
  * @returns {() => void} Cleanup callback invoked on unmount.
  */
 export function mountCreate(container, options = {}) {
-  const createTabIds = ['sketch', 'tracing', 'connectDots', 'musicStudio', 'coloring', 'stickerSandbox'];
+  const createTabIds = ['sketch', 'tracing', 'connectDots', 'musicStudio', 'coloring', 'stickerSandbox', 'colorLab'];
   const getAgeProfile = () => {
     try {
       return getState().ageProfile || 'all';
@@ -672,6 +673,9 @@ export function mountCreate(container, options = {}) {
     } else if (activeTab === 'stickerSandbox') {
       const host = container.querySelector('#create-subview');
       if (host) unmountSub = mountStickerSandbox(host);
+    } else if (activeTab === 'colorLab') {
+      const host = container.querySelector('#create-subview');
+      if (host) unmountSub = mountColorLab(host);
     } else if (activeTab === 'xylophone') {
       wireXylophone();
     } else {

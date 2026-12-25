@@ -30,7 +30,10 @@ export default {
     "noModules": "В момента всички модули са изключени. Родител може да ги включи от бутона „Родители“.",
     "bedtimeCardTitle": "Приказки за лека нощ",
     "bedtimeCardDesc": "Нежни приказки с избори и тих нощен режим",
-    "bedtimeCardBtn": "Слушай"
+    "bedtimeCardBtn": "Слушай",
+    "allGamesBtn": "Всички игри",
+    "backToSimpleHomeBtn": "Към опростения екран",
+    "backToHomeBigBtn": "Назад към Начало"
   },
   "modules": {
     "explore": {
@@ -164,7 +167,19 @@ export default {
     "backupErrApp": "Файлът е отхвърлен: не принадлежи на Offline KidNet.",
     "backupErrVersion": "Файлът е отхвърлен: неподдържана версия на резервното копие.",
     "backupErrChecksum": "Файлът е отхвърлен: SHA-256 контролната сума не съвпада (данните са променени или повредени).",
-    "backupErrPayload": "Файлът е отхвърлен: невалидна структура или стойности на данните."
+    "backupErrPayload": "Файлът е отхвърлен: невалидна структура или стойности на данните.",
+    "kidHomeTitle": "Опростен детски екран (Kid-Simple Home)",
+    "kidHomeRecBadge": "Препоръчано за 3–5 г.",
+    "kidHomeDesc": "Заменя сложните менюта с големи визуални плочки за Дневната мисия, Вечерните приказки и 4–6 любими игри.",
+    "kidHomeToggle": "Опростен детски екран",
+    "kidHomeLockNavToggle": "Скрий бутона за всички игри",
+    "kidHomePinnedTitle": "Любими игри на началния екран (4–6)",
+    "kidHomeResetPinned": "Възстанови препоръчаните 6",
+    "kidHomePinnedBounds": "Изберете между {min} и {max} любими игри.",
+    "kidHomePinnedResetOk": "Възстановени са препоръчаните 6 игри.",
+    "masteryConfident": "Уверено",
+    "masteryInProgress": "В процес",
+    "masteryNeedsHints": "С подсказки"
   },
   "explore": {
     "title": "Планетариум",
@@ -2022,7 +2037,8 @@ export default {
       "odd": "Кое е различно?",
       "shadow": "Намери сянката",
       "sorting": "Сортиране",
-      "maze": "Лабиринти"
+      "maze": "Лабиринти",
+      "tangram": "Танграм"
     },
     "memory": {
       "prompt": "Намери еднаквите снимки!",
@@ -2243,6 +2259,40 @@ export default {
         "sneakers": "Маратонки",
         "sandals": "Сандали"
       }
+    },
+    "tangram": {
+      "prompt": "Сглоби фигурата от цветните форми!",
+      "chooseMode": "Избери режим",
+      "modes": {
+        "build": "Сглоби фигурата",
+        "free": "Свободен конструктор"
+      },
+      "chooseFigure": "Избери фигура",
+      "piecesTray": "Форми за подреждане",
+      "buildHint": "Провлачи цветните форми или докосни форма и после мястото ѝ.",
+      "freeHint": "Подреждай свободно дървените форми, върти ги и сменяй цветовете!",
+      "figureComplete": "Браво! Сглоби {name}!",
+      "nextFigureBtn": "Следваща фигура",
+      "addShape": "Добави форма",
+      "removePiece": "Махни",
+      "clearBoard": "Изчисти",
+      "shapes": {
+        "triangle": "Триъгълник",
+        "square": "Квадрат",
+        "rect": "Правоъгълник",
+        "rhombus": "Ромб",
+        "circle": "Кръг"
+      },
+      "figures": {
+        "house": "Къща",
+        "rocket": "Ракета",
+        "fish": "Риба",
+        "cat": "Котка",
+        "pine_tree": "Елха",
+        "boat": "Лодка",
+        "butterfly": "Пеперуда",
+        "dinosaur": "Динозавър"
+      }
     }
   },
   "create": {
@@ -2253,7 +2303,8 @@ export default {
       "xylophone": "Ксилофон",
       "coloring": "Оцветяване по контур",
       "musicStudio": "Музикално студио",
-      "stickerSandbox": "Сцена със стикери"
+      "stickerSandbox": "Сцена със стикери",
+      "colorLab": "Цветове"
     },
     "stickerSandbox": {
       "prompt": "Украси сцената с любимите си стикери!",
@@ -2419,6 +2470,34 @@ export default {
       "rhythmLevelClear": "Браво! Преминаваш на следващото ниво!",
       "rhythmStarEarned": "Ура! Спечели звезда! Готов ли си за 5 ноти?",
       "rhythmAllClear": "Супер музикант! Повтори всички 4 нива!"
+    },
+    "colorLab": {
+      "prompt": "Смеси два цвята в купичката!",
+      "challengeBtn": "Предизвикателство",
+      "challengeTarget": "Предизвикателство: Направи {color}!",
+      "challengeWon": "Браво! Направи {color}!",
+      "nextChallengeBtn": "Нов цвят",
+      "hintBtn": "Подсказка",
+      "rinseBtn": "Измий купичката",
+      "emptyBowlHint": "Докосни или пусни 2 капки боя в купичката!",
+      "jarsLabel": "Бурканчета с бои",
+      "colors": {
+        "red": "Червено",
+        "yellow": "Жълто",
+        "blue": "Синьо",
+        "white": "Бяло",
+        "black": "Черно",
+        "orange": "Оранжево",
+        "green": "Зелено",
+        "purple": "Лилаво",
+        "pink": "Розово",
+        "lightBlue": "Светлосиньо",
+        "gray": "Сиво",
+        "brown": "Кафяво",
+        "lightYellow": "Светложълто",
+        "darkRed": "Тъмночервено",
+        "darkBlue": "Тъмносиньо"
+      }
     }
   },
   "media": {
@@ -2519,7 +2598,10 @@ export default {
     "dinosaurs": "Динозаври и фосили",
     "seasons_dressup": "Сезони и обличане",
     "professions": "Професии",
-    "bedtime_stories": "Вечерни приказки"
+    "bedtime_stories": "Вечерни приказки",
+    "tangram": "Танграм",
+    "color_lab": "Лаборатория за цветове",
+    "sticker_sandbox": "Сцена със стикери"
   },
   "stickerSandbox": {
     "scenesLabel": "Избери сцена",
@@ -2540,5 +2622,9 @@ export default {
       "ocean": "Океан",
       "city": "Град и Път"
     }
+  },
+  "scaffolding": {
+    "tryRemaining": "Опитай между останалите!",
+    "countAndTryRemaining": "Преброй внимателно и опитай между останалите!"
   }
 };

@@ -25,6 +25,16 @@ import {
   isValidDateKey,
 } from './daily_mission.js';
 import { DEFAULT_AGE_PROFILE, isValidAgeProfile, normalizeAgeProfile } from './age_filter.js';
+import {
+  DEFAULT_PINNED_ACTIVITIES,
+  isValidPinnedActivities,
+  normalizePinnedActivities,
+} from './kid_home.js';
+import {
+  getMasteryBadgeStatus,
+  isScaffoldModuleId,
+  sanitizeScaffoldingMastery,
+} from './scaffolding.js';
 
 export const BACKUP_APP_ID = 'kidnet-offline';
 export const BACKUP_SCHEMA_VERSION = 1;
@@ -197,6 +207,9 @@ export function extractBackupPayload(state) {
       ttsEnabled: Boolean(state?.ttsEnabled),
       sfxEnabled: typeof state?.sfxEnabled === 'boolean' ? state.sfxEnabled : true,
       ageProfile: normalizeAgeProfile(state?.ageProfile),
+      kidSimpleHome: Boolean(state?.kidSimpleHome),
+      kidHomeLockNav: Boolean(state?.kidHomeLockNav),
+      pinnedActivities: normalizePinnedActivities(state?.pinnedActivities),
       dailyLimitSec: isBoundedInt(state?.dailyLimitSec, MAX_DAILY_LIMIT_SEC)
         ? state.dailyLimitSec
         : 1800,
@@ -222,6 +235,7 @@ export function extractBackupPayload(state) {
       lastActivityAt: isBoundedInt(rawStats.lastActivityAt, Number.MAX_SAFE_INTEGER)
         ? rawStats.lastActivityAt
         : 0,
+      scaffoldingMastery: sanitizeScaffoldingMastery(state?.scaffoldingMastery),
     },
   };
 }
@@ -302,6 +316,30 @@ function validateBackupPayload(payload) {
       return { ok: false, reason: 'invalid settings.ageProfile' };
     }
     normalizedAgeProfile = settings.ageProfile;
+  }
+  // Backward-compatible optional PR #15 Kid-Simple Home fields:
+  // fail closed to defaults when absent (older PR #11-#14 backups),
+  // reject strictly if present with an invalid type or invalid pinned list.
+  let normalizedKidSimpleHome = false;
+  if (settings.kidSimpleHome !== undefined) {
+    if (typeof settings.kidSimpleHome !== 'boolean') {
+      return { ok: false, reason: 'invalid settings.kidSimpleHome' };
+    }
+    normalizedKidSimpleHome = settings.kidSimpleHome;
+  }
+  let normalizedKidHomeLockNav = false;
+  if (settings.kidHomeLockNav !== undefined) {
+    if (typeof settings.kidHomeLockNav !== 'boolean') {
+      return { ok: false, reason: 'invalid settings.kidHomeLockNav' };
+    }
+    normalizedKidHomeLockNav = settings.kidHomeLockNav;
+  }
+  let normalizedPinnedActivities = [...DEFAULT_PINNED_ACTIVITIES];
+  if (settings.pinnedActivities !== undefined) {
+    if (!isValidPinnedActivities(settings.pinnedActivities)) {
+      return { ok: false, reason: 'invalid settings.pinnedActivities' };
+    }
+    normalizedPinnedActivities = settings.pinnedActivities.slice();
   }
   if (!isBoundedInt(settings.dailyLimitSec, MAX_DAILY_LIMIT_SEC)) {
     return { ok: false, reason: 'invalid settings.dailyLimitSec' };
@@ -442,6 +480,17 @@ function validateBackupPayload(payload) {
     return { ok: false, reason: 'invalid activityStats.lastActivityAt' };
   }
 
+  // Optional backward-compatible PR #15 scaffoldingMastery inside activityStats
+  let normalizedMastery = sanitizeScaffoldingMastery(undefined);
+  const rawMasterySource =
+    stats.scaffoldingMastery !== undefined ? stats.scaffoldingMastery : payload.scaffoldingMastery;
+  if (rawMasterySource !== undefined) {
+    if (!isPlainObject(rawMasterySource)) {
+      return { ok: false, reason: 'invalid scaffoldingMastery' };
+    }
+    normalizedMastery = sanitizeScaffoldingMastery(rawMasterySource);
+  }
+
   return {
     ok: true,
     normalizedPayload: {
@@ -451,6 +500,9 @@ function validateBackupPayload(payload) {
         ttsEnabled: settings.ttsEnabled,
         sfxEnabled: normalizedSfxEnabled,
         ageProfile: normalizedAgeProfile,
+        kidSimpleHome: normalizedKidSimpleHome,
+        kidHomeLockNav: normalizedKidHomeLockNav,
+        pinnedActivities: normalizedPinnedActivities,
         dailyLimitSec: settings.dailyLimitSec,
         enabledModules,
       },
@@ -470,6 +522,7 @@ function validateBackupPayload(payload) {
         byActivity,
         lastActivityId: stats.lastActivityId,
         lastActivityAt: stats.lastActivityAt,
+        scaffoldingMastery: normalizedMastery,
       },
     },
   };
@@ -673,6 +726,7 @@ export function buildCaregiverStats(state) {
   const byActivity = isPlainObject(state?.activityStats?.byActivity)
     ? state.activityStats.byActivity
     : {};
+  const masteryMap = sanitizeScaffoldingMastery(state?.scaffoldingMastery);
 
   let totalRounds = 0;
   const rawItems = DAILY_MISSION_CATALOG.map((meta) => {
@@ -680,6 +734,9 @@ export function buildCaregiverStats(state) {
     const rounds = rec ? Math.max(0, Number(rec.rounds) || 0) : 0;
     const stars = rec ? Math.max(0, Number(rec.stars) || 0) : 0;
     const lastPlayedAt = rec ? Math.max(0, Number(rec.lastPlayedAt) || 0) : 0;
+    const masteryStatus = isScaffoldModuleId(meta.id)
+      ? getMasteryBadgeStatus(masteryMap[meta.id])
+      : null;
     totalRounds += rounds;
     return {
       id: meta.id,
@@ -690,6 +747,7 @@ export function buildCaregiverStats(state) {
       stars,
       lastPlayedAt,
       barPct: 0,
+      masteryStatus,
     };
   });
 

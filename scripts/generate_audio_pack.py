@@ -428,6 +428,18 @@ def extract_spoken_strings(i18n_data: dict[str, Any], lang: str) -> dict[str, st
                 f"{lang}.explore.bedtimeStories.stories.{story_key}.scenes",
             )
 
+    # 22. PR 15 — Wave 4: Montessori Tangram & Color Mixing Lab (8 compact clips/lang = 16 total)
+    tangram = _require_dict(play, "tangram", f"{lang}.play")
+    clips["play.tangram.prompt"] = _require_str(tangram, "prompt", f"{lang}.play.tangram")
+
+    color_lab = _require_dict(create, "colorLab", f"{lang}.create")
+    clips["create.colorLab.prompt"] = _require_str(color_lab, "prompt", f"{lang}.create.colorLab")
+    color_lab_colors = _require_dict(color_lab, "colors", f"{lang}.create.colorLab")
+    for color_key in ("orange", "green", "purple", "pink", "lightBlue", "gray"):
+        clips[f"create.colorLab.colors.{color_key}"] = _require_str(
+            color_lab_colors, color_key, f"{lang}.create.colorLab.colors"
+        )
+
     return dict(sorted(clips.items()))
 
 

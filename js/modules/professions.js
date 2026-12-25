@@ -18,7 +18,8 @@
 import { getLang, getRaw, t } from '../core/i18n.js';
 import { speakKey, stopSpeech } from '../core/audio.js';
 import { playTap, playSuccess, playCelebration, playGentleTryAgain } from '../core/sfx.js';
-import { awardActivityStar } from '../core/state.js';
+import { awardActivityStar, getModuleMastery, recordModuleMastery } from '../core/state.js';
+import { createQuestionScaffold } from '../core/scaffolding.js';
 import { VEHICLE_SVGS } from '../data/svg_library.js';
 import { attachMediaBehaviors, closePhotoLightbox, renderMediaVisualHtml } from '../core/media.js';
 
@@ -490,6 +491,7 @@ export function mountProfessions(container) {
   let quizRound = 0;
   let quizFinished = false;
   let quizLocked = false;
+  let roundAssistedCount = 0;
   let advanceTimer = null;
 
   const clearAdvance = () => {
@@ -624,6 +626,7 @@ export function mountProfessions(container) {
         quizSeed += 1;
         quizRound = 0;
         quizFinished = false;
+        roundAssistedCount = 0;
         renderQuiz(host);
       });
       host.querySelector('#btn-prof-quiz-explore')?.addEventListener('click', () => {
@@ -634,7 +637,11 @@ export function mountProfessions(container) {
       return;
     }
 
-    const question = generateProfessionQuestion(quizRound, quizSeed, 3);
+    const mastery = getModuleMastery('professions');
+    const adaptiveChoiceCount = mastery && mastery.recommendedTier === 'challenge' ? 4 : 3;
+    const question = generateProfessionQuestion(quizRound, quizSeed, adaptiveChoiceCount);
+    const correctIdx = question.choices.findIndex((c) => c.id === question.correctId);
+    const questionScaffold = createQuestionScaffold(question.choices.length, correctIdx);
     const prof = getProfessionById(question.professionId);
     const tool = getToolById(question.toolId);
     const promptHeading =
@@ -646,8 +653,8 @@ export function mountProfessions(container) {
 
     const choicesHtml = question.choices
       .map(
-        (choice) => `
-          <button type="button" class="quiz-choice-btn prof-quiz-choice" data-prof-choice="${choice.id}">
+        (choice, idx) => `
+          <button type="button" class="quiz-choice-btn prof-quiz-choice" data-prof-choice="${choice.id}" data-prof-idx="${idx}">
             ${choice.svg}
             <span>${t(choice.labelKey)}</span>
           </button>`,
@@ -660,6 +667,7 @@ export function mountProfessions(container) {
         <div class="prof-quiz-prompt-visual">${promptVisual}</div>
         <h2 class="quiz-question">${promptHeading}</h2>
         <button type="button" id="btn-prof-quiz-listen" class="pill-btn secondary-btn" style="margin-bottom:16px;">${t('common.listen')}</button>
+        <div id="prof-scaffold-hint" class="scaffold-hint-pill" role="status" hidden>💡 ${t('scaffolding.tryRemaining')}</div>
         <div class="quiz-choices">${choicesHtml}</div>
         <div id="prof-quiz-feedback" class="feedback-banner" aria-live="polite"></div>
       </div>
@@ -674,12 +682,17 @@ export function mountProfessions(container) {
 
     host.querySelectorAll('.prof-quiz-choice[data-prof-choice]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (quizLocked) return;
+        if (quizLocked || btn.disabled) return;
         const picked = btn.getAttribute('data-prof-choice');
+        const pickedIdx = Number(btn.getAttribute('data-prof-idx'));
         const result = checkProfessionAnswer(question, picked);
         const fb = host.querySelector('#prof-quiz-feedback');
         if (result.correct) {
           quizLocked = true;
+          const { wasAssisted } = questionScaffold.recordSuccess();
+          if (wasAssisted) {
+            roundAssistedCount += 1;
+          }
           btn.classList.add('correct');
           playSuccess();
           if (fb) {
@@ -695,6 +708,7 @@ export function mountProfessions(container) {
             } else {
               quizFinished = true;
               playCelebration();
+              recordModuleMastery('professions', roundAssistedCount);
               awardActivityStar('professions', 1);
               renderQuiz(host);
               void speakKey('learn.professions.roundWin', t('learn.professions.roundWin'), getLang());
@@ -702,10 +716,24 @@ export function mountProfessions(container) {
           }, 1150);
         } else {
           btn.classList.add('wrong');
+          const snap = questionScaffold.recordError(pickedIdx);
+          if (snap.hintActive) {
+            const hintEl = host.querySelector('#prof-scaffold-hint');
+            if (hintEl) hintEl.hidden = false;
+            host.querySelectorAll('.prof-quiz-choice[data-prof-idx]').forEach((choiceBtn) => {
+              const cIdx = Number(choiceBtn.getAttribute('data-prof-idx'));
+              if (snap.eliminatedIndices.includes(cIdx)) {
+                choiceBtn.classList.add('is-scaffold-dimmed');
+                choiceBtn.disabled = true;
+              }
+            });
+          }
           playGentleTryAgain();
           if (fb) {
             fb.className = 'feedback-banner try';
-            fb.textContent = t('learn.professions.quizTryAgain');
+            fb.textContent = snap.hintActive
+              ? t('scaffolding.tryRemaining')
+              : t('learn.professions.quizTryAgain');
           }
         }
       });
@@ -738,6 +766,7 @@ export function mountProfessions(container) {
         if (submode === 'quiz') {
           quizRound = 0;
           quizFinished = false;
+          roundAssistedCount = 0;
         }
         renderShell();
       });
