@@ -15,7 +15,7 @@
 
 importScripts('./js/core/sw_range.js');
 
-const CACHE_NAME = 'kidnet-offline-v20';
+const CACHE_NAME = 'kidnet-offline-v21';
 const AUDIO_PRECACHE_CONCURRENCY = 5;
 const PROGRESS_BROADCAST_INTERVAL = 8;
 

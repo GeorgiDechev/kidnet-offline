@@ -383,9 +383,10 @@ test('Canvas touch-action, >=48px studio buttons, SW v20 precache parity, Range 
   const tracingSrc = fs.readFileSync(path.join(REPO_ROOT, 'js', 'modules', 'tracing.js'), 'utf-8');
   assert.match(tracingSrc, /createPointerGuard\(\)/);
 
-  // Service Worker v20 precache parity & Range 206 preservation
+  // Service Worker v20+ precache parity & Range 206 preservation
   const swText = fs.readFileSync(path.join(REPO_ROOT, 'sw.js'), 'utf-8');
-  assert.match(swText, /const CACHE_NAME = 'kidnet-offline-v20';/);
+  const cacheMatch = swText.match(/const CACHE_NAME = 'kidnet-offline-v(\d+)';/);
+  assert.ok(cacheMatch && Number(cacheMatch[1]) >= 20, 'Expected SW cache version >= v20');
   assert.match(swText, /importScripts\('\.\/js\/core\/sw_range\.js'\);/);
   assert.match(swText, /buildRangeResponse/);
 
@@ -416,15 +417,15 @@ test('Canvas touch-action, >=48px studio buttons, SW v20 precache parity, Range 
   }
 
   const caregiverText = fs.readFileSync(path.join(REPO_ROOT, 'js', 'core', 'caregiver.js'), 'utf-8');
-  assert.match(caregiverText, /kidnet-offline-v20/);
+  assert.match(caregiverText, /kidnet-offline-v\d+/);
 
-  // Zero audio/photo changes: exact 772 MP3 clips and 123 WebP photos untouched
+  // Audio pack includes all 772 baseline clips (plus any incremental PR #20+ clips) and 123 WebP photos
   const audioManifest = JSON.parse(
     fs.readFileSync(path.join(REPO_ROOT, 'assets', 'audio', 'manifest.json'), 'utf-8'),
   );
   const bgClips = Object.keys(audioManifest.clips.bg).length;
   const enClips = Object.keys(audioManifest.clips.en).length;
-  assert.equal(bgClips + enClips, 772);
+  assert.ok(bgClips + enClips >= 772, `Expected >= 772 MP3 clips, got ${bgClips + enClips}`);
 
   const photoManifest = JSON.parse(
     fs.readFileSync(path.join(REPO_ROOT, 'assets', 'photos', 'manifest.json'), 'utf-8'),

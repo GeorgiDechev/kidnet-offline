@@ -2574,6 +2574,18 @@ export default {
         "darkRed": "Dark red",
         "darkBlue": "Dark blue"
       }
+    },
+    "palette": {
+      "colors": {
+        "light_green": "Light green",
+        "dark_green": "Dark green",
+        "teal": "Teal",
+        "sky_blue": "Sky blue",
+        "blue": "Blue",
+        "peach": "Peach",
+        "light_brown": "Light brown",
+        "rainbow": "Rainbow"
+      }
     }
   },
   "media": {

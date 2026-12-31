@@ -308,9 +308,13 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 "explore.bedtimeStories.stories.magic_dino.scenes.ending_b",
                 "play.tangram.prompt",
                 "create.colorLab.prompt",
+                "create.colorLab.colors.red",
                 "create.colorLab.colors.orange",
                 "create.colorLab.colors.lightBlue",
                 "create.colorLab.colors.gray",
+                "create.palette.colors.light_green",
+                "create.palette.colors.teal",
+                "create.palette.colors.rainbow",
                 "learn.phonics.promptInitial",
                 "learn.phonics.promptTrain",
                 "learn.phonics.roundWin",
@@ -352,10 +356,10 @@ class TestOfflineAuditAndServer(unittest.TestCase):
             server.server_close()
             thread.join(timeout=5)
 
-    def test_sw_v20_precache_manifest_matches_disk(self) -> None:
-        """Verify SW v20 precache manifest lists every core asset on disk and keeps Range 206."""
+    def test_sw_v21_precache_manifest_matches_disk(self) -> None:
+        """Verify SW v21 precache manifest lists every core asset on disk and keeps Range 206."""
         sw_text = (REPO_ROOT / "sw.js").read_text(encoding="utf-8")
-        self.assertIn("const CACHE_NAME = 'kidnet-offline-v20';", sw_text)
+        self.assertIn("const CACHE_NAME = 'kidnet-offline-v21';", sw_text)
         self.assertIn("importScripts('./js/core/sw_range.js');", sw_text)
         self.assertIn("buildRangeResponse", sw_text)
 

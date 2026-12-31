@@ -13,6 +13,7 @@ import {
   playPop,
   playSuccess,
   playGentleError,
+  announceColorSwatch,
   speakKey,
   stopSpeech,
 } from '../core/audio.js';
@@ -20,6 +21,7 @@ import { saveDrawing, listDrawings, deleteDrawing } from '../core/state.js';
 import {
   SHARED_COLOR_PALETTE,
   SHARED_PALETTE_HEXES,
+  getColorAudioSpec,
   resolveSafePaletteHex,
   sanitizeSavedFillHex,
   renderPaletteSwatchesHtml,
@@ -432,11 +434,17 @@ export function mountColoring(container) {
 
     container.querySelectorAll('.color-swatch[data-fill-color]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        playPop();
         selectedColor = resolveSafePaletteHex(btn.getAttribute('data-fill-color'), {
           fallbackHex: COLORING_PALETTE[0],
         });
         syncPaletteSwatchSelection(container, 'data-fill-color', selectedColor, true);
+        const lang = getLang();
+        const colorAudio = getColorAudioSpec(selectedColor, lang);
+        if (colorAudio) {
+          void announceColorSwatch(colorAudio.audioKey, colorAudio.label, lang);
+        } else {
+          playPop();
+        }
       });
     });
 

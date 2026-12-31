@@ -456,6 +456,28 @@ def extract_spoken_strings(i18n_data: dict[str, Any], lang: str) -> dict[str, st
             robot_coder, rc_key, f"{lang}.play.robotCoder"
         )
 
+    # 24. PR 20 — Bilingual TTS for 16-Color Shared Palette + Magic Rainbow (13 new clips/lang = 26 total;
+    # reuses existing create.colorLab.colors.{orange,purple,pink,gray} with zero duplicate MP3s)
+    for color_key in ("red", "yellow", "brown", "black", "white"):
+        clips[f"create.colorLab.colors.{color_key}"] = _require_str(
+            color_lab_colors, color_key, f"{lang}.create.colorLab.colors"
+        )
+    palette = _require_dict(create, "palette", f"{lang}.create")
+    palette_colors = _require_dict(palette, "colors", f"{lang}.create.palette")
+    for p_key in (
+        "light_green",
+        "dark_green",
+        "teal",
+        "sky_blue",
+        "blue",
+        "peach",
+        "light_brown",
+        "rainbow",
+    ):
+        clips[f"create.palette.colors.{p_key}"] = _require_str(
+            palette_colors, p_key, f"{lang}.create.palette.colors"
+        )
+
     return dict(sorted(clips.items()))
 
 

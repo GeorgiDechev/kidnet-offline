@@ -18,6 +18,7 @@ import {
   playSuccess,
   playGentleError,
   playXylophoneNote,
+  announceColorSwatch,
   speakKey,
   stopSpeech,
 } from '../core/audio.js';
@@ -31,6 +32,8 @@ import { playTap } from '../core/sfx.js';
 import {
   SHARED_COLOR_PALETTE,
   SHARED_PALETTE_HEXES,
+  RAINBOW_COLOR_ENTRY,
+  getColorAudioSpec,
   resolveSafePaletteHex,
   renderPaletteSwatchesHtml,
   syncPaletteSwatchSelection,
@@ -843,16 +846,32 @@ export function mountCreate(container, options = {}) {
 
     container.querySelectorAll('.color-swatch[data-color]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        playPop();
         sketchTool = selectSketchColor(sketchTool, btn.getAttribute('data-color'));
         syncSketchToolStates();
+        const lang = getLang();
+        const colorAudio = getColorAudioSpec(sketchTool.brushColor, lang);
+        if (colorAudio) {
+          void announceColorSwatch(colorAudio.audioKey, colorAudio.label, lang);
+        } else {
+          playPop();
+        }
       });
     });
 
     container.querySelector('#btn-rainbow')?.addEventListener('click', () => {
-      playPop();
       sketchTool = toggleRainbowTool(sketchTool);
       syncSketchToolStates();
+      if (sketchTool.toolMode === 'rainbow') {
+        const lang = getLang();
+        const rainbowAudio = getColorAudioSpec(RAINBOW_COLOR_ENTRY.id, lang);
+        if (rainbowAudio) {
+          void announceColorSwatch(rainbowAudio.audioKey, rainbowAudio.label, lang);
+        } else {
+          playPop();
+        }
+      } else {
+        playPop();
+      }
     });
 
     container.querySelector('#btn-eraser')?.addEventListener('click', () => {
