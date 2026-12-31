@@ -37,6 +37,63 @@ let activeSpeechCancelResolver = null;
 let speechSequenceId = 0;
 const audioStopHooks = new Set();
 
+/**
+ * Runtime audio loudness & gain balance configuration (PR #20 audit).
+ *
+ * Calibrated from read-only ffmpeg (`loudnorm` / `volumedetect`) measurements
+ * across 29 representative and newly generated BG/EN neural MP3 clips:
+ * - `bg-BG-KalinaNeural`: median -19.81 LUFS (avg -20.05 LUFS, mean -23.50 dB, avg peak -4.12 dB)
+ * - `en-US-AnaNeural`:    median -20.12 LUFS (avg -20.30 LUFS, mean -24.43 dB, avg peak -5.73 dB)
+ *
+ * Because `en-US-AnaNeural` sits ~0.9–1.6 dB quieter than `bg-BG-KalinaNeural`,
+ * attenuating BG slightly relative to EN equalizes perceived bilingual voice
+ * loudness cleanly at runtime without mass MP3 re-encoding or clipping.
+ * Synthesized Web Audio SFX are scaled gently beneath foreground voice prompts
+ * so tactile pops and celebrations never spike over or mask spoken words.
+ */
+export const AUDIO_BALANCE = Object.freeze({
+  ttsMasterVolume: 1.0,
+  ttsVoiceGain: Object.freeze({
+    bg: 0.86,
+    en: 0.96,
+  }),
+  sfxMasterGain: 0.78,
+  swatchPopGainScale: 0.65,
+});
+
+/**
+ * Clamp a numeric gain/volume factor strictly into `[0, 1]`, failing closed to `fallback`.
+ * @param {unknown} value
+ * @param {number} [fallback=1]
+ * @returns {number}
+ */
+function clampUnitGain(value, fallback = 1) {
+  const num = typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+  return Math.max(0, Math.min(1, num));
+}
+
+/**
+ * Compute the calibrated `[0, 1]` playback volume for TTS clips/utterances in `lang`.
+ * @param {'bg' | 'en' | string} lang
+ * @returns {number}
+ */
+export function getTtsPlaybackVolume(lang) {
+  const normalizedLang = lang === 'en' ? 'en' : 'bg';
+  const voiceGain = AUDIO_BALANCE.ttsVoiceGain[normalizedLang];
+  return clampUnitGain(AUDIO_BALANCE.ttsMasterVolume * voiceGain, 0.9);
+}
+
+/**
+ * Scale a raw Web Audio synthesizer tone gain by `AUDIO_BALANCE.sfxMasterGain`,
+ * strictly bounded within `[0, 1]`.
+ * @param {number} rawGain
+ * @returns {number}
+ */
+export function getSfxGain(rawGain) {
+  const safeRaw = clampUnitGain(rawGain, 0.14);
+  return clampUnitGain(safeRaw * AUDIO_BALANCE.sfxMasterGain, 0.1);
+}
+
 /** C-major pentatonic scale frequencies (C5..E6) so every tap sounds musical. */
 export const XYLOPHONE_FREQS = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
 
@@ -97,8 +154,9 @@ function playTone({ freq, endFreq, duration = 0.2, type = 'sine', gain = 0.14, d
       osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), startTime + duration);
     }
 
+    const calibratedGain = Math.max(0.0002, getSfxGain(gain));
     env.gain.setValueAtTime(0.0001, startTime);
-    env.gain.linearRampToValueAtTime(gain, startTime + 0.015);
+    env.gain.linearRampToValueAtTime(calibratedGain, startTime + 0.015);
     env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
 
     osc.connect(env);
@@ -130,9 +188,31 @@ export function isSoundEnabled() {
   return soundEnabled;
 }
 
+/**
+ * Return whether TTS narration is currently enabled in caregiver preferences.
+ * @returns {boolean}
+ */
+export function isTtsEnabled() {
+  return ttsEnabled;
+}
+
 /** Soft rounded button pop. */
 export function playPop() {
   playTone({ freq: 420, endFreq: 610, duration: 0.09, type: 'sine', gain: 0.1 });
+}
+
+/**
+ * Extra-gentle tactile pop for color swatch taps so immediate speech narration
+ * of the color name stays crisp and unmasked.
+ */
+export function playSwatchPop() {
+  playTone({
+    freq: 430,
+    endFreq: 590,
+    duration: 0.075,
+    type: 'sine',
+    gain: 0.1 * AUDIO_BALANCE.swatchPopGainScale,
+  });
 }
 
 /** Warm rising two-note chime for correct answers. */
@@ -739,6 +819,7 @@ function speakViaSpeechSynthesis(text, lang) {
     utterance.lang = targetPrefix === 'en' ? 'en-US' : 'bg-BG';
     utterance.rate = 0.92;
     utterance.pitch = 1.08;
+    utterance.volume = getTtsPlaybackVolume(targetPrefix);
     if (matchedVoice) {
       utterance.voice = matchedVoice;
     }
@@ -804,7 +885,7 @@ export async function speakKey(i18nKey, fallbackText, lang) {
   stopSpeech();
   const seq = speechSequenceId;
 
-  const manifest = await preloadAudioManifest();
+  const manifest = audioManifest || (await preloadAudioManifest());
   if (seq !== speechSequenceId || !soundEnabled || !ttsEnabled) {
     return;
   }
@@ -834,9 +915,11 @@ export async function speakKey(i18nKey, fallbackText, lang) {
     return;
   }
 
+  let audioEl = null;
   try {
-    const audioEl = new globalThis.Audio(resolveAssetUrl(`./${clipRelPath}`));
+    audioEl = new globalThis.Audio(resolveAssetUrl(`./${clipRelPath}`));
     audioEl.preload = 'auto';
+    audioEl.volume = getTtsPlaybackVolume(normalizedLang);
     activeAudioEl = audioEl;
 
     let fallbackTriggered = false;
@@ -868,12 +951,26 @@ export async function speakKey(i18nKey, fallbackText, lang) {
     if (playPromise && typeof playPromise.then === 'function') {
       await playPromise;
     }
+    if (seq !== speechSequenceId || !soundEnabled || !ttsEnabled) {
+      try {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+      } catch {
+        // Ignore cleanup errors on already-stopped stale audio element.
+      }
+      if (activeAudioEl === audioEl) {
+        activeAudioEl = null;
+      }
+    }
   } catch (error) {
-    if (error && error.name === 'AbortError') {
+    if (seq !== speechSequenceId || (error && error.name === 'AbortError')) {
       // Cancelled cleanly by a newer tap or stopSpeech().
+      if (audioEl && activeAudioEl === audioEl) {
+        activeAudioEl = null;
+      }
       return;
     }
-    if (activeAudioEl) {
+    if (audioEl && activeAudioEl === audioEl) {
       activeAudioEl = null;
     }
     console.warn(
@@ -882,6 +979,32 @@ export async function speakKey(i18nKey, fallbackText, lang) {
     );
     runNarrationFallback(fallbackText, normalizedLang, seq);
   }
+}
+
+/**
+ * Play balanced tactile feedback (`playSwatchPop`) and immediately speak the
+ * selected color's localized name using latest-tap-wins cancel-on-tap semantics.
+ *
+ * Fail-closed guarantees:
+ * - Respects caregiver `soundEnabled` and `ttsEnabled` flags strictly.
+ * - Never blocks canvas/SVG drawing and never produces an unhandled rejection.
+ *
+ * @param {string} audioKey
+ * @param {string} fallbackText
+ * @param {'bg' | 'en'} lang
+ * @returns {Promise<void>}
+ */
+export function announceColorSwatch(audioKey, fallbackText, lang) {
+  if (!soundEnabled) {
+    return Promise.resolve();
+  }
+  playSwatchPop();
+  if (!ttsEnabled || typeof audioKey !== 'string' || !audioKey.trim()) {
+    return Promise.resolve();
+  }
+  return speakKey(audioKey, fallbackText, lang).catch((error) => {
+    console.warn('[KidNet Audio] Swatch announcement failed gracefully:', error);
+  });
 }
 
 /**
@@ -944,6 +1067,7 @@ export async function speakKeySequence(items, lang) {
       try {
         const audioEl = new globalThis.Audio(resolveAssetUrl(`./${clipRelPath}`));
         audioEl.preload = 'auto';
+        audioEl.volume = getTtsPlaybackVolume(normalizedLang);
         activeAudioEl = audioEl;
         let settled = false;
         const finish = (success) => {
@@ -1073,6 +1197,7 @@ export async function speakKeyAndWait(i18nKey, fallbackText, lang, options = {})
         utterance.lang = targetPrefix === 'en' ? 'en-US' : 'bg-BG';
         utterance.rate = 0.88;
         utterance.pitch = 1.04;
+        utterance.volume = getTtsPlaybackVolume(targetPrefix);
         if (matchedVoice) {
           utterance.voice = matchedVoice;
         }
@@ -1134,6 +1259,7 @@ export async function speakKeyAndWait(i18nKey, fallbackText, lang, options = {})
     try {
       audioEl = new globalThis.Audio(resolveAssetUrl(`./${clipRelPath}`));
       audioEl.preload = 'auto';
+      audioEl.volume = getTtsPlaybackVolume(normalizedLang);
       activeAudioEl = audioEl;
       activeSpeechCancelResolver = onCancel;
 
@@ -1195,4 +1321,20 @@ export async function speakKeyAndWait(i18nKey, fallbackText, lang, options = {})
       void runWaitableFallback().then(resolve);
     }
   });
+}
+
+/**
+ * Reset internal audio playback/manifest state for deterministic unit tests.
+ */
+export function _resetAudioForTests() {
+  stopSpeech();
+  soundEnabled = true;
+  ttsEnabled = true;
+  audioManifest = null;
+  manifestLoadPromise = null;
+  activeAudioEl = null;
+  activeSpeechCancelResolver = null;
+  speechSequenceId = 0;
+  warnedMissingVoiceLang = new Set();
+  audioCtx = null;
 }

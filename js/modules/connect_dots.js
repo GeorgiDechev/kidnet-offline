@@ -30,6 +30,7 @@ import {
   playSuccess,
   playGentleError,
   playCelebrate,
+  announceColorSwatch,
   speakKey,
   stopSpeech,
 } from '../core/audio.js';
@@ -37,6 +38,7 @@ import { awardActivityStar } from '../core/state.js';
 import {
   TRACING_COLOR_PALETTE,
   TRACING_PALETTE_HEXES,
+  getColorAudioSpec,
   resolveSafePaletteHex,
   renderPaletteSwatchesHtml,
   syncPaletteSwatchSelection,
@@ -1338,12 +1340,18 @@ export function mountConnectDots(container) {
 
     container.querySelectorAll('[data-dots-color]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        playPop();
         activeCrayonColor = resolveSafePaletteHex(btn.getAttribute('data-dots-color'), {
           tracingOnly: true,
           fallbackHex: COLORING_SWATCHES[0],
         });
         syncPaletteSwatchSelection(container, 'data-dots-color', activeCrayonColor, true);
+        const lang = getLang();
+        const colorAudio = getColorAudioSpec(activeCrayonColor, lang);
+        if (colorAudio) {
+          void announceColorSwatch(colorAudio.audioKey, colorAudio.label, lang);
+        } else {
+          playPop();
+        }
       });
     });
 

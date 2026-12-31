@@ -17,6 +17,7 @@ import { getLang, t } from '../core/i18n.js';
 import {
   playPop,
   playCelebrate,
+  announceColorSwatch,
   speakKey,
   stopSpeech,
 } from '../core/audio.js';
@@ -24,6 +25,7 @@ import { awardActivityStar } from '../core/state.js';
 import {
   TRACING_COLOR_PALETTE,
   TRACING_PALETTE_HEXES,
+  getColorAudioSpec,
   resolveSafePaletteHex,
   renderPaletteSwatchesHtml,
   syncPaletteSwatchSelection,
@@ -1509,12 +1511,18 @@ export function mountTracing(container) {
     // Wire crayon colors
     container.querySelectorAll('[data-trace-color]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        playPop();
         activeColor = resolveSafePaletteHex(btn.getAttribute('data-trace-color'), {
           tracingOnly: true,
           fallbackHex: CRAYON_COLORS[0],
         });
         syncPaletteSwatchSelection(container, 'data-trace-color', activeColor, true);
+        const lang = getLang();
+        const colorAudio = getColorAudioSpec(activeColor, lang);
+        if (colorAudio) {
+          void announceColorSwatch(colorAudio.audioKey, colorAudio.label, lang);
+        } else {
+          playPop();
+        }
       });
     });
 

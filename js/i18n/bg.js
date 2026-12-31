@@ -2606,6 +2606,18 @@ export default {
         "darkRed": "Тъмночервено",
         "darkBlue": "Тъмносиньо"
       }
+    },
+    "palette": {
+      "colors": {
+        "light_green": "Светлозелено",
+        "dark_green": "Тъмнозелено",
+        "teal": "Тюркоаз",
+        "sky_blue": "Светлосиньо",
+        "blue": "Тъмносиньо",
+        "peach": "Прасковено",
+        "light_brown": "Светлокафяво",
+        "rainbow": "Дъга"
+      }
     }
   },
   "media": {

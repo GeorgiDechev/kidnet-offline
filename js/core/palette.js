@@ -162,6 +162,46 @@ export const TRACING_COLOR_PALETTE = Object.freeze(
   SHARED_COLOR_PALETTE.filter((entry) => entry.tracingAllowed === true),
 );
 
+/** Ergonomic alias for the canonical 16-color shared palette. */
+export const COLOR_PALETTE = SHARED_COLOR_PALETTE;
+
+/**
+ * Canonical metadata for the Magic Rainbow Brush (`#btn-rainbow` in Free Sketchpad)
+ * used for localized labels and bilingual offline TTS narration.
+ */
+export const RAINBOW_COLOR_ENTRY = Object.freeze({
+  id: 'rainbow',
+  bg: 'Дъга',
+  en: 'Rainbow',
+  audioKey: 'create.palette.colors.rainbow',
+});
+
+/**
+ * Mapping from canonical color ID (all 16 palette colors + `'rainbow'`) to its
+ * offline neural TTS manifest clip ID. Reuses existing Color Lab clips where
+ * BG/EN text matches identically so zero duplicate MP3 assets are created.
+ * @type {Readonly<Record<string, string>>}
+ */
+export const PALETTE_COLOR_AUDIO_KEYS = Object.freeze({
+  red: 'create.colorLab.colors.red',
+  orange: 'create.colorLab.colors.orange',
+  yellow: 'create.colorLab.colors.yellow',
+  light_green: 'create.palette.colors.light_green',
+  dark_green: 'create.palette.colors.dark_green',
+  teal: 'create.palette.colors.teal',
+  sky_blue: 'create.palette.colors.sky_blue',
+  blue: 'create.palette.colors.blue',
+  purple: 'create.colorLab.colors.purple',
+  pink: 'create.colorLab.colors.pink',
+  peach: 'create.palette.colors.peach',
+  light_brown: 'create.palette.colors.light_brown',
+  brown: 'create.colorLab.colors.brown',
+  gray: 'create.colorLab.colors.gray',
+  black: 'create.colorLab.colors.black',
+  white: 'create.colorLab.colors.white',
+  rainbow: 'create.palette.colors.rainbow',
+});
+
 /** Ordered uppercase `#RRGGBB` hex list for full 16-color activities. */
 export const SHARED_PALETTE_HEXES = Object.freeze(
   SHARED_COLOR_PALETTE.map((entry) => entry.hex),
@@ -173,6 +213,7 @@ export const TRACING_PALETTE_HEXES = Object.freeze(
 );
 
 const PALETTE_BY_HEX = new Map(SHARED_COLOR_PALETTE.map((entry) => [entry.hex, entry]));
+const PALETTE_BY_ID = new Map(SHARED_COLOR_PALETTE.map((entry) => [entry.id, entry]));
 const SHARED_HEX_SET = new Set(SHARED_PALETTE_HEXES);
 const TRACING_HEX_SET = new Set(TRACING_PALETTE_HEXES);
 const ALLOWED_DATA_ATTR_RE = /^data-[a-z][a-z0-9-]*$/;
@@ -209,6 +250,51 @@ export function getPaletteEntryByHex(hex) {
     return null;
   }
   return PALETTE_BY_HEX.get(normalized) || null;
+}
+
+/**
+ * Look up a canonical palette entry (or `'rainbow'`) by its stable ID.
+ * @param {unknown} id
+ * @returns {object | null}
+ */
+export function getPaletteEntryById(id) {
+  if (typeof id !== 'string') {
+    return null;
+  }
+  const trimmed = id.trim();
+  if (trimmed === RAINBOW_COLOR_ENTRY.id) {
+    return RAINBOW_COLOR_ENTRY;
+  }
+  return PALETTE_BY_ID.get(trimmed) || null;
+}
+
+/**
+ * Resolve the offline neural TTS clip ID and localized label for any canonical
+ * palette color (by hex, ID, `'rainbow'`, or entry object). Fails closed to
+ * `null` on unknown or malformed values.
+ * @param {{ id?: string, hex?: string, bg?: string, en?: string } | string} entryOrHexOrId
+ * @param {string} [lang='bg']
+ * @returns {{ id: string, audioKey: string, label: string } | null}
+ */
+export function getColorAudioSpec(entryOrHexOrId, lang = 'bg') {
+  let entry = null;
+  if (typeof entryOrHexOrId === 'string') {
+    entry = getPaletteEntryById(entryOrHexOrId) || getPaletteEntryByHex(entryOrHexOrId);
+  } else if (entryOrHexOrId && typeof entryOrHexOrId === 'object') {
+    entry =
+      (typeof entryOrHexOrId.id === 'string' && getPaletteEntryById(entryOrHexOrId.id)) ||
+      (typeof entryOrHexOrId.hex === 'string' && getPaletteEntryByHex(entryOrHexOrId.hex)) ||
+      null;
+  }
+  if (!entry) {
+    return null;
+  }
+  const audioKey = PALETTE_COLOR_AUDIO_KEYS[entry.id];
+  if (typeof audioKey !== 'string' || !audioKey) {
+    return null;
+  }
+  const label = lang === 'en' ? entry.en : entry.bg;
+  return { id: entry.id, audioKey, label };
 }
 
 /**
