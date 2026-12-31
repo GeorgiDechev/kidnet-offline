@@ -4379,6 +4379,7 @@ button:disabled {
   background: #fffdf7;
   box-shadow: var(--shadow-md);
   overflow: hidden;
+  touch-action: none;
 }
 
 .tracing-canvas {
@@ -9533,5 +9534,134 @@ body.pre-reader-mode .activity-card-visual {
     min-width: 60px;
     min-height: 54px;
     padding: 6px 12px;
+  }
+}
+
+/* ==========================================================================
+   PR #19: Stylus Palm Rejection, Creative Brush Studio, Rainbow & Undo
+   ========================================================================== */
+
+.palette-with-rainbow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-width: 100%;
+}
+
+.rainbow-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  background: conic-gradient(
+    from 0deg,
+    #e53935,
+    #fb8c00,
+    #fdd835,
+    #43a047,
+    #00acc1,
+    #1e88e5,
+    #8e24aa,
+    #ec407a,
+    #e53935
+  );
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.2);
+  flex: 0 0 auto;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.rainbow-btn:hover {
+  transform: scale(1.06);
+}
+
+.rainbow-btn.active {
+  outline: 3.5px solid var(--primary-dark);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 6px var(--primary-dark);
+  transform: scale(1.1);
+}
+
+.rainbow-icon {
+  display: block;
+  filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.45));
+}
+
+.brush-size-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.size-btn.size-icon-btn {
+  width: 56px;
+  height: 56px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 6px;
+  border-radius: 50%;
+  color: #1e293b;
+}
+
+.size-btn.size-icon-btn.active {
+  color: var(--primary-dark);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4.5px var(--primary);
+}
+
+.brush-size-icon {
+  display: block;
+  width: 36px;
+  height: 36px;
+}
+
+.undo-btn {
+  min-width: 64px;
+  min-height: 56px;
+}
+
+.undo-btn.is-disabled,
+.undo-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.35);
+}
+
+.undo-icon {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.dots-color-bar {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.dots-color-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+@media (max-width: 540px) {
+  .rainbow-btn,
+  .size-btn.size-icon-btn {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+  }
+
+  .dots-color-swatches {
+    gap: 6px;
   }
 }

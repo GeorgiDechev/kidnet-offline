@@ -28,6 +28,7 @@ import {
   renderPaletteSwatchesHtml,
   syncPaletteSwatchSelection,
 } from '../core/palette.js';
+import { createPointerGuard } from '../core/pointer_guard.js';
 
 export const TRACING_CANVAS_W = 800;
 export const TRACING_CANVAS_H = 600;
@@ -1542,7 +1543,8 @@ export function mountTracing(container) {
     // Wire stylus/finger PointerEvent tracing on canvas (`touch-action: none`)
     const canvas = container.querySelector('#tracing-canvas');
     if (canvas) {
-      let activePointerId = null;
+      canvas.style.touchAction = 'none';
+      const pointerGuard = createPointerGuard();
       let currentStroke = null;
       let lastNormPt = null;
 
@@ -1591,11 +1593,15 @@ export function mountTracing(container) {
         }
       };
 
+      const onPenHover = (event) => {
+        pointerGuard.notePenActivity(event);
+      };
+      canvas.addEventListener('pointerenter', onPenHover);
+      canvas.addEventListener('pointerover', onPenHover);
+
       canvas.addEventListener('pointerdown', (event) => {
-        if (event.button !== 0 && event.pointerType === 'mouse') return;
-        if (activePointerId !== null) return;
+        if (!pointerGuard.handlePointerDown(event)) return;
         event.preventDefault();
-        activePointerId = event.pointerId;
         try {
           canvas.setPointerCapture(event.pointerId);
         } catch (error) {
@@ -1616,7 +1622,7 @@ export function mountTracing(container) {
       });
 
       canvas.addEventListener('pointermove', (event) => {
-        if (activePointerId !== event.pointerId || !currentStroke) return;
+        if (!pointerGuard.handlePointerMove(event) || !currentStroke) return;
         event.preventDefault();
         const pt = toCanvasAndNorm(event);
         const width = getBrushWidth(event);
@@ -1626,8 +1632,7 @@ export function mountTracing(container) {
       });
 
       const endStroke = (event) => {
-        if (activePointerId !== event.pointerId) return;
-        activePointerId = null;
+        if (!pointerGuard.handlePointerUp(event)) return;
         currentStroke = null;
         lastNormPt = null;
       };
