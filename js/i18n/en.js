@@ -2478,13 +2478,23 @@ export default {
       "winLines": "Great job! Super smooth line!",
       "winShapes": "Wonderful! You traced the shape!",
       "hint": "Start at the green dot and trace along the dashes with your stylus or finger!",
+      "hintGhost": "Follow the faint ghost guide and turn waypoints with your stylus!",
+      "stayOnPathHint": "Try staying a little closer to the guide!",
       "chooseItem": "Choose a guide",
+      "chooseDifficulty": "Choose difficulty",
+      "ghostGuideBadge": "Ghost Guide",
       "starsLabel": "Stars: {count}",
       "traceAgain": "Trace Again",
       "nextBtn": "Next!",
+      "tiers": {
+        "easy": "Easy (⭐)",
+        "medium": "Medium (⭐⭐)",
+        "hard": "Challenge — Ghost Guide (⭐⭐⭐)"
+      },
       "packs": {
         "lines": "Lines & Waves",
         "shapes": "Shapes",
+        "challenges": "Challenges",
         "numbers": "Numbers 1–10",
         "letters": "Letters"
       },
@@ -2502,6 +2512,21 @@ export default {
         "triangle": "Triangle",
         "star": "Star",
         "heart": "Heart"
+      },
+      "challenges": {
+        "spiral": "Spiral",
+        "figure_eight": "Figure Eight",
+        "sharp_zigzag": "Sharp Zigzag",
+        "double_wave": "Double Wave",
+        "loops": "Loops",
+        "castle_steps": "Castle Steps",
+        "hexagon": "Hexagon",
+        "diamond": "Diamond",
+        "crescent": "Crescent Moon",
+        "crown_trace": "Crown",
+        "house_trace": "House",
+        "rocket_trace": "Rocket",
+        "boat_trace": "Sailboat"
       }
     },
     "coloring": {
