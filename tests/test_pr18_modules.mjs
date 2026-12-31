@@ -205,14 +205,14 @@ test('Minimum 3 visible activities invariant prevents hiding all 24 via sanitize
 /* ---------- 3. Ages 3–4 Preset & Show All (24) Reset ---------- */
 
 test('Ages 3–4 preset and Show All (24) reset are strictly valid and partition all 24 activities', () => {
-  assert.equal(AGES_3_4_VISIBLE_ACTIVITIES.length, 12);
-  assert.equal(AGES_3_4_HIDDEN_ACTIVITIES.length, 12);
+  assert.equal(AGES_3_4_VISIBLE_ACTIVITIES.length, 13);
+  assert.equal(AGES_3_4_HIDDEN_ACTIVITIES.length, 11);
   assert.ok(AGES_3_4_VISIBLE_ACTIVITIES.length >= MIN_VISIBLE_ACTIVITIES);
 
   const visibleSet = new Set(AGES_3_4_VISIBLE_ACTIVITIES);
   const hiddenSet = new Set(AGES_3_4_HIDDEN_ACTIVITIES);
-  assert.equal(visibleSet.size, 12);
-  assert.equal(hiddenSet.size, 12);
+  assert.equal(visibleSet.size, 13);
+  assert.equal(hiddenSet.size, 11);
 
   // Every ID exists in DAILY_MISSION_CATALOG, sets are disjoint, and union = all 24
   for (const id of AGES_3_4_VISIBLE_ACTIVITIES) {
@@ -224,8 +224,9 @@ test('Ages 3–4 preset and Show All (24) reset are strictly valid and partition
   }
   assert.equal(visibleSet.size + hiddenSet.size, TOTAL_ACTIVITIES_COUNT);
 
-  // Advanced reading/phonics/math/coding activities are hidden in Ages 3–4 preset
-  for (const advancedId of ['word_builder', 'phonics_syllables', 'visual_math', 'robot_coder', 'connect_dots', 'logic_patterns']) {
+  // Connect-the-Dots is visible in Ages 3–4 preset (PR #22); advanced reading/phonics/math/coding stay hidden
+  assert.equal(visibleSet.has('connect_dots'), true, 'Expected connect_dots visible in Ages 3–4 preset');
+  for (const advancedId of ['word_builder', 'phonics_syllables', 'visual_math', 'robot_coder', 'logic_patterns']) {
     assert.equal(hiddenSet.has(advancedId), true, `Expected ${advancedId} hidden in Ages 3–4 preset`);
   }
 
@@ -276,12 +277,12 @@ test('Visual Home catalog covers all 24 activities with offline SVGs and auto-hi
   assert.equal(noExploreView.resolvedCategory, 'all');
   assert.equal(noExploreView.filteredActivities.length, 21);
 
-  // Ages 3–4 preset keeps all 4 categories non-empty (12 visible total)
+  // Ages 3–4 preset keeps all 4 categories non-empty (13 visible total including connect_dots)
   const preset34View = computeHomeMenuView({
     hiddenActivities: AGES_3_4_HIDDEN_ACTIVITIES,
     activeCategory: 'all',
   });
-  assert.equal(preset34View.allVisibleActivities.length, 12);
+  assert.equal(preset34View.allVisibleActivities.length, 13);
   assert.equal(preset34View.visibleCategories.length, 5);
 });
 

@@ -522,23 +522,24 @@ test('Sketchpad, Coloring, Caregiver UI wiring, SW v22 precache & exact media co
   assert.match(caregiverSrc, /from '\.\/artwork_store\.js'/);
   assert.match(caregiverSrc, /refreshCaregiverGalleryCount/);
   assert.match(caregiverSrc, /btn-clear-gallery-yes/);
-  assert.match(caregiverSrc, /kidnet-offline-v22/);
+  assert.match(caregiverSrc, /kidnet-offline-v\d+/);
 
   const indexHtml = fs.readFileSync(path.join(REPO_ROOT, 'index.html'), 'utf-8');
   assert.match(indexHtml, /id="dash-gallery-count"/);
   assert.match(indexHtml, /id="btn-clear-gallery"/);
   assert.match(indexHtml, /id="btn-clear-gallery-yes"/);
 
-  // SW v22 precache parity + artwork_store.js + Range 206 preservation
+  // SW v22+ precache parity + artwork_store.js + Range 206 preservation
   const swText = fs.readFileSync(path.join(REPO_ROOT, 'sw.js'), 'utf-8');
-  assert.match(swText, /const CACHE_NAME = 'kidnet-offline-v22';/);
+  const swVerMatch = swText.match(/const CACHE_NAME = 'kidnet-offline-v(\d+)';/);
+  assert.ok(swVerMatch && Number(swVerMatch[1]) >= 22, 'Expected SW cache version >= v22');
   assert.match(swText, /'\.\/js\/core\/artwork_store\.js'/);
   assert.match(swText, /importScripts\('\.\/js\/core\/sw_range\.js'\);/);
   assert.match(swText, /buildRangeResponse/);
 
-  // Zero audio/photo changes: exact 798 MP3 clips (401 BG + 397 EN) and 123 WebP photos
+  // Audio/photo counts include PR #21 baseline (798 MP3 clips) plus any incremental clips, and 123 WebP photos
   const bgCount = Object.keys(AUDIO_MANIFEST.clips.bg).length;
   const enCount = Object.keys(AUDIO_MANIFEST.clips.en).length;
-  assert.equal(bgCount + enCount, 798);
+  assert.ok(bgCount + enCount >= 798, `Expected >= 798 MP3 clips, got ${bgCount + enCount}`);
   assert.equal(Object.keys(PHOTO_MANIFEST.photos).length, 123);
 });

@@ -2393,6 +2393,7 @@ export default {
       "hintSpoken": "Look at the glowing number!",
       "controlsHint": "Drag with your stylus or finger from dot to dot, or tap the next number!",
       "chooseRange": "Choose number range",
+      "chooseMode": "Choose sequence mode",
       "chooseFigure": "Choose a figure",
       "canvasLabel": "Connect the dots drawing area",
       "mysteryFigure": "Mystery Picture",
@@ -2408,6 +2409,16 @@ export default {
         "easy_10": "Easy (1–10)",
         "medium_20": "Medium (1–20)"
       },
+      "tiers": {
+        "easy": "Easy",
+        "medium": "Medium",
+        "hard": "Hard"
+      },
+      "modes": {
+        "numbers": "Numbers 1-2-3",
+        "skip2": "Skip by 2s (2-4-6)",
+        "alphabet": "Alphabet A-B-C"
+      },
       "names": {
         "star": "Star",
         "house": "House",
@@ -2415,12 +2426,24 @@ export default {
         "heart": "Heart",
         "fish": "Fish",
         "crown": "Crown",
+        "tulip": "Tulip",
         "rocket": "Rocket",
         "butterfly": "Butterfly",
         "pine_tree": "Pine Tree",
         "dinosaur": "Dinosaur",
         "car": "Car",
-        "cat": "Cat"
+        "cat": "Cat",
+        "owl": "Owl",
+        "airplane": "Airplane",
+        "whale": "Whale",
+        "train": "Train",
+        "elephant": "Elephant",
+        "tractor": "Tractor",
+        "helicopter": "Helicopter",
+        "trex": "T-Rex",
+        "castle": "Castle",
+        "robot": "Robot",
+        "octopus": "Octopus"
       },
       "figures": {
         "star": "Hooray! You drew a star!",
@@ -2429,12 +2452,24 @@ export default {
         "heart": "Hooray! You drew a heart!",
         "fish": "Hooray! You drew a fish!",
         "crown": "Hooray! You drew a crown!",
+        "tulip": "Hooray! You drew a tulip!",
         "rocket": "Hooray! You drew a rocket!",
         "butterfly": "Hooray! You drew a butterfly!",
         "pine_tree": "Hooray! You drew a pine tree!",
         "dinosaur": "Hooray! You drew a dinosaur!",
         "car": "Hooray! You drew a car!",
-        "cat": "Hooray! You drew a cat!"
+        "cat": "Hooray! You drew a cat!",
+        "owl": "Hooray! You drew an owl!",
+        "airplane": "Hooray! You drew an airplane!",
+        "whale": "Hooray! You drew a whale!",
+        "train": "Hooray! You drew a train!",
+        "elephant": "Hooray! You drew an elephant!",
+        "tractor": "Hooray! You drew a tractor!",
+        "helicopter": "Hooray! You drew a helicopter!",
+        "trex": "Hooray! You drew a T-Rex!",
+        "castle": "Hooray! You drew a castle!",
+        "robot": "Hooray! You drew a robot!",
+        "octopus": "Hooray! You drew an octopus!"
       }
     },
     "tracing": {
