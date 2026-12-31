@@ -34,6 +34,14 @@ import {
   stopSpeech,
 } from '../core/audio.js';
 import { awardActivityStar } from '../core/state.js';
+import {
+  TRACING_COLOR_PALETTE,
+  TRACING_PALETTE_HEXES,
+  resolveSafePaletteHex,
+  renderPaletteSwatchesHtml,
+  syncPaletteSwatchSelection,
+} from '../core/palette.js';
+import { createPointerGuard } from '../core/pointer_guard.js';
 
 export const DOTS_CANVAS_W = 800;
 export const DOTS_CANVAS_H = 600;
@@ -45,16 +53,9 @@ export const CONNECT_DOT_RANGES = [
   { id: 'medium_20', min: 1, max: 20, labelKey: 'create.connectDots.ranges.medium_20' },
 ];
 
-const COLORING_SWATCHES = [
-  '#FDE047', // sunny yellow
-  '#FB7185', // coral pink
-  '#60A5FA', // sky blue
-  '#4ADE80', // mint green
-  '#FDBA74', // warm orange
-  '#C084FC', // lavender
-  '#FCA5A5', // soft red
-  '#2DD4BF', // turquoise
-];
+/** High-contrast canonical palette shared with Tracing Studio for clear dot-to-dot coloring. */
+export const CONNECT_DOTS_PALETTE = TRACING_PALETTE_HEXES;
+const COLORING_SWATCHES = CONNECT_DOTS_PALETTE;
 
 /**
  * Helper to create sequentially numbered dots (`1..N`) from `[x, y]` pairs.
@@ -748,13 +749,16 @@ export function mountConnectDots(container) {
   let dotState = null;
   let activeFillColor = null;
   let coloringMode = false;
-  let activeCrayonColor = COLORING_SWATCHES[1];
+  let activeCrayonColor = resolveSafePaletteHex(COLORING_SWATCHES[0], {
+    tracingOnly: true,
+    fallbackHex: COLORING_SWATCHES[0],
+  });
   /** @type {Array<{ color: string, width: number, points: Array<{ x: number, y: number }> }>} */
   let userDoodleStrokes = [];
   let revealProgress = 0; // 0..1 animated fill reveal on completion
   let revealStartMs = 0;
   let animRafId = null;
-  let activePointerId = null;
+  const pointerGuard = createPointerGuard();
   let dragCursorNorm = null;
   let wrongFlashUntilMs = 0;
   let mounted = true;
@@ -785,7 +789,7 @@ export function mountConnectDots(container) {
     userDoodleStrokes = [];
     revealProgress = 0;
     revealStartMs = 0;
-    activePointerId = null;
+    pointerGuard.reset();
     dragCursorNorm = null;
     wrongFlashUntilMs = 0;
   };
@@ -1040,7 +1044,7 @@ export function mountConnectDots(container) {
       revealProgress = prefersReducedMotion() ? 1 : 0.02;
       revealStartMs = performance.now();
       dragCursorNorm = null;
-      activePointerId = null;
+      pointerGuard.releaseActivePointer();
       playCelebrate();
       awardActivityStar('connect_dots', 1);
       // Announce the revealed figure name!
@@ -1068,6 +1072,7 @@ export function mountConnectDots(container) {
   const wireCanvas = () => {
     const canvas = container.querySelector('#connect-dots-canvas');
     if (!canvas) return;
+    canvas.style.touchAction = 'none';
     const tpl = getCurrentTemplate();
 
     const toNormPoint = (event) => {
@@ -1078,11 +1083,15 @@ export function mountConnectDots(container) {
       };
     };
 
+    const onPenHover = (event) => {
+      pointerGuard.notePenActivity(event);
+    };
+    canvas.addEventListener('pointerenter', onPenHover);
+    canvas.addEventListener('pointerover', onPenHover);
+
     canvas.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0 && event.pointerType === 'mouse') return;
-      if (activePointerId !== null) return; // Palm-safe single active pointer
+      if (!pointerGuard.handlePointerDown(event)) return;
       event.preventDefault();
-      activePointerId = event.pointerId;
       try {
         canvas.setPointerCapture(event.pointerId);
       } catch (error) {
@@ -1106,7 +1115,7 @@ export function mountConnectDots(container) {
       }
 
       if (dotState.completed) {
-        activePointerId = null;
+        pointerGuard.releaseActivePointer();
         return;
       }
 
@@ -1119,7 +1128,7 @@ export function mountConnectDots(container) {
     });
 
     canvas.addEventListener('pointermove', (event) => {
-      if (activePointerId !== event.pointerId) return;
+      if (!pointerGuard.handlePointerMove(event)) return;
       event.preventDefault();
       const pt = toNormPoint(event);
 
@@ -1146,8 +1155,7 @@ export function mountConnectDots(container) {
     });
 
     const endPointer = (event) => {
-      if (activePointerId !== event.pointerId) return;
-      activePointerId = null;
+      if (!pointerGuard.handlePointerUp(event)) return;
       dragCursorNorm = null;
       drawCanvas(canvas, performance.now());
     };
@@ -1191,21 +1199,20 @@ export function mountConnectDots(container) {
       )
       .join('');
 
+    const dotsSwatchesHtml = renderPaletteSwatchesHtml(TRACING_COLOR_PALETTE, {
+      selectedHex: activeCrayonColor,
+      dataAttr: 'data-dots-color',
+      lang: getLang(),
+    });
+
     const coloringBarHtml =
       dotState.completed && coloringMode
         ? `
           <div class="dots-color-bar" role="group" aria-label="${t('create.connectDots.colorPalette')}">
             <span class="dots-color-label">${t('create.connectDots.pickFillColor')}:</span>
-            ${COLORING_SWATCHES.map(
-              (hex) => `
-                <button
-                  type="button"
-                  class="color-swatch ${activeCrayonColor === hex ? 'active' : ''}"
-                  data-dots-color="${hex}"
-                  style="background:${hex};"
-                  aria-label="${hex}"
-                ></button>`,
-            ).join('')}
+            <div class="dots-color-swatches">
+              ${dotsSwatchesHtml}
+            </div>
             <button type="button" id="btn-dots-apply-fill" class="pill-btn accent-btn">${t('create.connectDots.fillShapeBtn')}</button>
           </div>`
         : '';
@@ -1332,10 +1339,11 @@ export function mountConnectDots(container) {
     container.querySelectorAll('[data-dots-color]').forEach((btn) => {
       btn.addEventListener('click', () => {
         playPop();
-        const hex = btn.getAttribute('data-dots-color');
-        if (!hex) return;
-        activeCrayonColor = hex;
-        render();
+        activeCrayonColor = resolveSafePaletteHex(btn.getAttribute('data-dots-color'), {
+          tracingOnly: true,
+          fallbackHex: COLORING_SWATCHES[0],
+        });
+        syncPaletteSwatchSelection(container, 'data-dots-color', activeCrayonColor, true);
       });
     });
 

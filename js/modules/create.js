@@ -35,6 +35,7 @@ import {
   renderPaletteSwatchesHtml,
   syncPaletteSwatchSelection,
 } from '../core/palette.js';
+import { createPointerGuard } from '../core/pointer_guard.js';
 import { mountColoring } from './coloring.js';
 import { mountTracing } from './tracing.js';
 import { mountConnectDots } from './connect_dots.js';
@@ -44,32 +45,238 @@ import { mountColorLab } from './color_lab.js';
 
 const CANVAS_W = 1200;
 const CANVAS_H = 750;
-const MAX_UNDO_STEPS = 15;
+export const MAX_UNDO_STEPS = 15;
+export const RAINBOW_HUE_DEGREES_PER_PX = 0.45;
 
 export const SKETCH_PALETTE = SHARED_PALETTE_HEXES;
 const PALETTE = SKETCH_PALETTE;
 export const DEFAULT_SKETCH_BRUSH_HEX = '#1565C0';
 
 /**
+ * Normalize any numeric hue angle into `[0, 360)`.
+ * @param {unknown} hue
+ * @returns {number}
+ */
+function normalizeHue(hue) {
+  const num = typeof hue === 'number' && Number.isFinite(hue) ? hue : 0;
+  return ((num % 360) + 360) % 360;
+}
+
+/**
+ * Advance the Magic Rainbow Brush HSL hue smoothly by stroke distance in canvas px.
+ * @param {number} currentHue
+ * @param {number} distancePx
+ * @param {number} [degreesPerPx=RAINBOW_HUE_DEGREES_PER_PX]
+ * @returns {number}
+ */
+export function advanceRainbowHue(
+  currentHue,
+  distancePx,
+  degreesPerPx = RAINBOW_HUE_DEGREES_PER_PX,
+) {
+  const safeHue = normalizeHue(currentHue);
+  const safeDist =
+    typeof distancePx === 'number' && Number.isFinite(distancePx) && distancePx > 0
+      ? distancePx
+      : 0;
+  const safeRate =
+    typeof degreesPerPx === 'number' && Number.isFinite(degreesPerPx) && degreesPerPx > 0
+      ? degreesPerPx
+      : RAINBOW_HUE_DEGREES_PER_PX;
+  return normalizeHue(safeHue + safeDist * safeRate);
+}
+
+/**
+ * Format an HSL color string (`hsl(hue, 90%, 55%)`) for the Magic Rainbow Brush.
+ * @param {number} hue
+ * @returns {string}
+ */
+export function formatRainbowColor(hue) {
+  const rounded = Math.round(normalizeHue(hue)) % 360;
+  return `hsl(${rounded}, 90%, 55%)`;
+}
+
+/**
  * Resolve the effective Canvas2D stroke/fill hex color for Free Sketchpad.
  * Keeps the dedicated eraser mode separate while allowing `#FFFFFF` as a normal
  * white brush over colored strokes/fills, failing closed on invalid inputs.
- * @param {'brush'|'eraser'|'stamp'} mode
+ * @param {'brush'|'rainbow'|'eraser'|'stamp'} mode
  * @param {unknown} selectedHex
+ * @param {number} [rainbowHue=0]
  * @returns {string}
  */
-export function resolveSketchStrokeColor(mode, selectedHex) {
+export function resolveSketchStrokeColor(mode, selectedHex, rainbowHue = 0) {
   if (mode === 'eraser') {
     return '#FFFFFF';
+  }
+  if (mode === 'rainbow') {
+    return formatRainbowColor(rainbowHue);
   }
   return resolveSafePaletteHex(selectedHex, { fallbackHex: DEFAULT_SKETCH_BRUSH_HEX });
 }
 
-const BRUSH_SIZES = [
-  { id: 's', labelKey: 'create.sizeS', px: 8 },
-  { id: 'm', labelKey: 'create.sizeM', px: 18 },
-  { id: 'l', labelKey: 'create.sizeL', px: 34 },
-];
+/**
+ * Three tactile brush sizes tuned proportionally for the 1200x750 logical canvas
+ * (corresponding to ~6px, ~14px, ~26px CSS px on tablet viewports) with concentric
+ * visual dot radii for zero-reading icon buttons.
+ */
+export const SKETCH_BRUSH_SIZES = Object.freeze([
+  Object.freeze({ id: 's', labelKey: 'create.brushSizeSmall', shortKey: 'create.sizeS', px: 8, iconRadius: 5 }),
+  Object.freeze({ id: 'm', labelKey: 'create.brushSizeMedium', shortKey: 'create.sizeM', px: 18, iconRadius: 9 }),
+  Object.freeze({ id: 'l', labelKey: 'create.brushSizeLarge', shortKey: 'create.sizeL', px: 34, iconRadius: 14 }),
+]);
+
+const BRUSH_SIZES = SKETCH_BRUSH_SIZES;
+const DEFAULT_BRUSH_SIZE_PX = SKETCH_BRUSH_SIZES[1].px;
+
+/**
+ * Fail-closed resolver ensuring brush size stays strictly within `SKETCH_BRUSH_SIZES`.
+ * @param {unknown} candidatePx
+ * @returns {number}
+ */
+export function resolveSafeBrushSizePx(candidatePx) {
+  const num = Number(candidatePx);
+  const found = SKETCH_BRUSH_SIZES.find((entry) => entry.px === num);
+  return found ? found.px : DEFAULT_BRUSH_SIZE_PX;
+}
+
+/**
+ * Bounded multi-step Undo stack (default cap 15 snapshots) that safely drops
+ * oldest snapshots when full and handles empty pops without throwing.
+ * @template T
+ * @param {number} [maxSteps=MAX_UNDO_STEPS]
+ */
+export function createUndoStack(maxSteps = MAX_UNDO_STEPS) {
+  const cap =
+    typeof maxSteps === 'number' && Number.isInteger(maxSteps) && maxSteps > 0
+      ? maxSteps
+      : MAX_UNDO_STEPS;
+  /** @type {T[]} */
+  const entries = [];
+
+  return {
+    maxSteps: cap,
+    /** @param {T} snapshot */
+    push(snapshot) {
+      if (snapshot === null || snapshot === undefined) {
+        return entries.length;
+      }
+      entries.push(snapshot);
+      if (entries.length > cap) {
+        entries.shift();
+      }
+      return entries.length;
+    },
+    /** @returns {T | null} */
+    pop() {
+      if (entries.length === 0) {
+        return null;
+      }
+      return entries.pop() ?? null;
+    },
+    canUndo() {
+      return entries.length > 0;
+    },
+    size() {
+      return entries.length;
+    },
+    clear() {
+      entries.length = 0;
+    },
+  };
+}
+
+/**
+ * Create a clean initial tool state for Free Sketchpad.
+ * @returns {{
+ *   toolMode: 'brush'|'rainbow'|'eraser'|'stamp',
+ *   brushColor: string,
+ *   brushSizePx: number,
+ *   activeStamp: string,
+ *   rainbowHue: number
+ * }}
+ */
+export function createSketchToolState() {
+  return {
+    toolMode: 'brush',
+    brushColor: resolveSafePaletteHex(DEFAULT_SKETCH_BRUSH_HEX, {
+      fallbackHex: DEFAULT_SKETCH_BRUSH_HEX,
+    }),
+    brushSizePx: DEFAULT_BRUSH_SIZE_PX,
+    activeStamp: 'star',
+    rainbowHue: 0,
+  };
+}
+
+/**
+ * Select a solid palette color swatch, cleanly exiting Rainbow or Eraser mode.
+ * @param {ReturnType<typeof createSketchToolState>} state
+ * @param {unknown} hex
+ */
+export function selectSketchColor(state, hex) {
+  const nextColor = resolveSafePaletteHex(hex, { fallbackHex: DEFAULT_SKETCH_BRUSH_HEX });
+  const nextMode =
+    state.toolMode === 'eraser' || state.toolMode === 'rainbow' ? 'brush' : state.toolMode;
+  return {
+    ...state,
+    brushColor: nextColor,
+    toolMode: nextMode,
+  };
+}
+
+/**
+ * Toggle the Magic Rainbow Brush on/off, mutually exclusive with Eraser, solid swatches & Stamps.
+ * @param {ReturnType<typeof createSketchToolState>} state
+ */
+export function toggleRainbowTool(state) {
+  return {
+    ...state,
+    toolMode: state.toolMode === 'rainbow' ? 'brush' : 'rainbow',
+  };
+}
+
+/**
+ * Toggle the Eraser on/off, mutually exclusive with Rainbow Brush, solid swatches & Stamps.
+ * @param {ReturnType<typeof createSketchToolState>} state
+ */
+export function toggleEraserTool(state) {
+  return {
+    ...state,
+    toolMode: state.toolMode === 'eraser' ? 'brush' : 'eraser',
+  };
+}
+
+/**
+ * Update the active brush size bounded safely to `SKETCH_BRUSH_SIZES`.
+ * @param {ReturnType<typeof createSketchToolState>} state
+ * @param {unknown} sizePx
+ */
+export function selectBrushSize(state, sizePx) {
+  return {
+    ...state,
+    brushSizePx: resolveSafeBrushSizePx(sizePx),
+  };
+}
+
+/**
+ * Toggle a stamp tool cleanly, exiting Rainbow or Eraser mode when activated.
+ * @param {ReturnType<typeof createSketchToolState>} state
+ * @param {string} stampId
+ */
+export function toggleStampTool(state, stampId) {
+  const validStamp = STAMPS.some((st) => st.id === stampId) ? stampId : state.activeStamp;
+  if (state.toolMode === 'stamp' && state.activeStamp === validStamp) {
+    return {
+      ...state,
+      toolMode: 'brush',
+    };
+  }
+  return {
+    ...state,
+    toolMode: 'stamp',
+    activeStamp: validStamp,
+  };
+}
 
 const STAMPS = [
   { id: 'star', labelKey: 'create.stampStar' },
@@ -198,12 +405,7 @@ export function mountCreate(container, options = {}) {
       ? 'xylophone'
       : resolveSafeSubtab('create', options.initialSubtab, createTabIds, getAgeProfile()); // 'sketch' | 'tracing' | 'connectDots' | 'musicStudio' | 'coloring' | 'stickerSandbox' | 'xylophone'
   let unmountSub = null;
-  let brushColor = resolveSafePaletteHex(DEFAULT_SKETCH_BRUSH_HEX, {
-    fallbackHex: DEFAULT_SKETCH_BRUSH_HEX,
-  });
-  let brushSizePx = BRUSH_SIZES[1].px;
-  let toolMode = 'brush'; // 'brush' | 'eraser' | 'stamp'
-  let activeStamp = 'star';
+  let sketchTool = createSketchToolState();
 
   const cleanupSub = () => {
     if (unmountSub) {
@@ -220,17 +422,24 @@ export function mountCreate(container, options = {}) {
   bufferCtx.fillStyle = '#FFFFFF';
   bufferCtx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-  /** @type {ImageData[]} */
-  let undoStack = [];
+  /** @type {ReturnType<typeof createUndoStack<ImageData>>} */
+  const undoStack = createUndoStack(MAX_UNDO_STEPS);
   let keyListener = null;
+
+  const syncUndoButtonState = () => {
+    const undoBtn = container.querySelector('#btn-undo');
+    if (!undoBtn) return;
+    const enabled = undoStack.canUndo();
+    undoBtn.disabled = !enabled;
+    undoBtn.setAttribute('aria-disabled', enabled ? 'false' : 'true');
+    undoBtn.classList.toggle('is-disabled', !enabled);
+  };
 
   const pushUndoSnapshot = () => {
     try {
       const snap = bufferCtx.getImageData(0, 0, CANVAS_W, CANVAS_H);
       undoStack.push(snap);
-      if (undoStack.length > MAX_UNDO_STEPS) {
-        undoStack.shift();
-      }
+      syncUndoButtonState();
     } catch (error) {
       console.error('[KidNet Create] Failed to push undo snapshot:', error);
     }
@@ -316,40 +525,88 @@ export function mountCreate(container, options = {}) {
   };
 
   const renderSketch = () => {
+    const isSolidSwatchActive =
+      sketchTool.toolMode === 'brush' || sketchTool.toolMode === 'stamp';
+    const isRainbowActive = sketchTool.toolMode === 'rainbow';
+    const isEraserActive = sketchTool.toolMode === 'eraser';
+    const canUndo = undoStack.canUndo();
+
     const swatchesHtml = renderPaletteSwatchesHtml(SHARED_COLOR_PALETTE, {
-      selectedHex: brushColor,
-      isToolActive: toolMode !== 'eraser',
+      selectedHex: sketchTool.brushColor,
+      isToolActive: isSolidSwatchActive,
       dataAttr: 'data-color',
       lang: getLang(),
     });
 
-    const sizesHtml = BRUSH_SIZES.map(
-      (s) => `
-        <button type="button" class="size-btn ${brushSizePx === s.px ? 'active' : ''}" data-size="${s.px}">
-          ${t(s.labelKey)}
-        </button>`,
-    ).join('');
+    const sizesHtml = BRUSH_SIZES.map((s) => {
+      const isSelected = sketchTool.brushSizePx === s.px;
+      const ariaLabel = t(s.labelKey);
+      return `
+        <button
+          type="button"
+          class="size-btn size-icon-btn ${isSelected ? 'active' : ''}"
+          data-size="${s.px}"
+          data-size-id="${s.id}"
+          aria-label="${ariaLabel}"
+          aria-pressed="${isSelected ? 'true' : 'false'}"
+          title="${ariaLabel}"
+        >
+          <svg class="brush-size-icon" viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+            <circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2" stroke-opacity="0.28" />
+            <circle cx="20" cy="20" r="${s.iconRadius}" fill="currentColor" />
+          </svg>
+        </button>`;
+    }).join('');
 
-    const stampsHtml = STAMPS.map(
-      (st) => `
-        <button type="button" class="stamp-btn ${toolMode === 'stamp' && activeStamp === st.id ? 'active' : ''}" data-stamp="${st.id}">
+    const stampsHtml = STAMPS.map((st) => {
+      const isSelected = sketchTool.toolMode === 'stamp' && sketchTool.activeStamp === st.id;
+      return `
+        <button
+          type="button"
+          class="stamp-btn ${isSelected ? 'active' : ''}"
+          data-stamp="${st.id}"
+          aria-pressed="${isSelected ? 'true' : 'false'}"
+        >
           ${t(st.labelKey)}
-        </button>`,
-    ).join('');
+        </button>`;
+    }).join('');
+
+    const rainbowLabel = t('create.rainbowBrush');
+    const undoAriaLabel = t('create.undoLabel');
 
     return `
       <div class="studio-toolbar">
-        <div class="palette-grid" role="group" aria-label="${t('create.connectDots.colorPalette')}">
-          ${swatchesHtml}
+        <div class="palette-with-rainbow">
+          <div class="palette-grid" role="group" aria-label="${t('create.connectDots.colorPalette')}">
+            ${swatchesHtml}
+          </div>
+          <button
+            type="button"
+            id="btn-rainbow"
+            class="rainbow-btn ${isRainbowActive ? 'active' : ''}"
+            aria-label="${rainbowLabel}"
+            aria-pressed="${isRainbowActive ? 'true' : 'false'}"
+            title="${rainbowLabel}"
+          >
+            <svg class="rainbow-icon" viewBox="0 0 40 40" width="30" height="30" aria-hidden="true">
+              <path d="M7 27 A13 13 0 0 1 33 27" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+              <path d="M12 27 A8 8 0 0 1 28 27" fill="none" stroke="#FEF08A" stroke-width="3.5" stroke-linecap="round" />
+              <circle cx="20" cy="12" r="2.2" fill="#FFFFFF" />
+              <circle cx="31" cy="16" r="1.8" fill="#FFFFFF" />
+              <circle cx="9" cy="16" r="1.8" fill="#FFFFFF" />
+            </svg>
+          </button>
         </div>
         <div class="tool-group">
           <button
             type="button"
             id="btn-eraser"
-            class="studio-action-btn ${toolMode === 'eraser' ? 'active' : ''}"
-            aria-pressed="${toolMode === 'eraser' ? 'true' : 'false'}"
+            class="studio-action-btn ${isEraserActive ? 'active' : ''}"
+            aria-pressed="${isEraserActive ? 'true' : 'false'}"
           >${t('create.eraser')}</button>
-          ${sizesHtml}
+          <div class="brush-size-group" role="group" aria-label="${t('create.brushSizesGroup')}">
+            ${sizesHtml}
+          </div>
         </div>
       </div>
       <div class="studio-toolbar">
@@ -358,7 +615,21 @@ export function mountCreate(container, options = {}) {
           ${stampsHtml}
         </div>
         <div class="tool-group">
-          <button type="button" id="btn-undo" class="studio-action-btn">${t('create.undo')}</button>
+          <button
+            type="button"
+            id="btn-undo"
+            class="studio-action-btn undo-btn ${canUndo ? '' : 'is-disabled'}"
+            aria-label="${undoAriaLabel}"
+            aria-disabled="${canUndo ? 'false' : 'true'}"
+            title="${undoAriaLabel}"
+            ${canUndo ? '' : 'disabled'}
+          >
+            <svg class="undo-icon" viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
+              <path d="M11 7 L5 13 L11 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M6 13 H16 A7 7 0 1 1 16 25 H12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+            </svg>
+            <span>${t('create.undo')}</span>
+          </button>
           <button type="button" id="btn-clear" class="studio-action-btn danger-btn">${t('create.clear')}</button>
           <button type="button" id="btn-save-gallery" class="pill-btn accent-btn">${t('create.saveGallery')}</button>
           <button type="button" id="btn-download-png" class="pill-btn primary-btn">${t('create.downloadPng')}</button>
@@ -401,10 +672,12 @@ export function mountCreate(container, options = {}) {
   const wireSketch = () => {
     const canvas = container.querySelector('#sketch-canvas');
     if (!canvas) return;
+    canvas.style.touchAction = 'none';
     const ctx = canvas.getContext('2d');
     syncBufferToVisible(ctx);
+    syncUndoButtonState();
 
-    let activePointerId = null;
+    const pointerGuard = createPointerGuard();
     let lastX = 0;
     let lastY = 0;
 
@@ -419,16 +692,20 @@ export function mountCreate(container, options = {}) {
     const getStrokeWidth = (event) => {
       // Stylus pressure scales stroke naturally while keeping finger strokes steady.
       if (event.pointerType === 'pen' && typeof event.pressure === 'number' && event.pressure > 0) {
-        return Math.max(4, brushSizePx * (0.45 + event.pressure * 1.1));
+        return Math.max(4, sketchTool.brushSizePx * (0.45 + event.pressure * 1.1));
       }
-      return brushSizePx;
+      return sketchTool.brushSizePx;
     };
 
+    const onPenHover = (event) => {
+      pointerGuard.notePenActivity(event);
+    };
+    canvas.addEventListener('pointerenter', onPenHover);
+    canvas.addEventListener('pointerover', onPenHover);
+
     canvas.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0 && event.pointerType === 'mouse') return;
-      if (activePointerId !== null) return; // Palm/secondary finger rejection
+      if (!pointerGuard.handlePointerDown(event)) return;
       event.preventDefault();
-      activePointerId = event.pointerId;
       try {
         canvas.setPointerCapture(event.pointerId);
       } catch (error) {
@@ -438,18 +715,34 @@ export function mountCreate(container, options = {}) {
       const pt = toCanvasPoint(event);
       pushUndoSnapshot();
 
-      if (toolMode === 'stamp') {
-        const scale = brushSizePx === 8 ? 0.75 : brushSizePx === 34 ? 1.45 : 1.05;
-        drawStamp(bufferCtx, activeStamp, pt.x, pt.y, resolveSketchStrokeColor('stamp', brushColor), scale);
+      if (sketchTool.toolMode === 'stamp') {
+        const scale =
+          sketchTool.brushSizePx === SKETCH_BRUSH_SIZES[0].px
+            ? 0.75
+            : sketchTool.brushSizePx === SKETCH_BRUSH_SIZES[2].px
+              ? 1.45
+              : 1.05;
+        drawStamp(
+          bufferCtx,
+          sketchTool.activeStamp,
+          pt.x,
+          pt.y,
+          resolveSketchStrokeColor('stamp', sketchTool.brushColor),
+          scale,
+        );
         syncBufferToVisible(ctx);
         playPop();
-        activePointerId = null;
+        pointerGuard.releaseActivePointer();
         return;
       }
 
       lastX = pt.x;
       lastY = pt.y;
-      const strokeColor = resolveSketchStrokeColor(toolMode, brushColor);
+      const strokeColor = resolveSketchStrokeColor(
+        sketchTool.toolMode,
+        sketchTool.brushColor,
+        sketchTool.rainbowHue,
+      );
       const width = getStrokeWidth(event);
       bufferCtx.fillStyle = strokeColor;
       bufferCtx.beginPath();
@@ -459,93 +752,141 @@ export function mountCreate(container, options = {}) {
     });
 
     canvas.addEventListener('pointermove', (event) => {
-      if (activePointerId !== event.pointerId || toolMode === 'stamp') return;
+      if (!pointerGuard.handlePointerMove(event) || sketchTool.toolMode === 'stamp') return;
       event.preventDefault();
       const pt = toCanvasPoint(event);
-      const strokeColor = resolveSketchStrokeColor(toolMode, brushColor);
-      bufferCtx.strokeStyle = strokeColor;
-      bufferCtx.lineWidth = getStrokeWidth(event);
+      const width = getStrokeWidth(event);
+      bufferCtx.lineWidth = width;
       bufferCtx.lineCap = 'round';
       bufferCtx.lineJoin = 'round';
-      bufferCtx.beginPath();
-      bufferCtx.moveTo(lastX, lastY);
-      bufferCtx.lineTo(pt.x, pt.y);
-      bufferCtx.stroke();
+
+      if (sketchTool.toolMode === 'rainbow') {
+        const dist = Math.hypot(pt.x - lastX, pt.y - lastY);
+        const steps = Math.max(1, Math.ceil(dist / 16));
+        let segX = lastX;
+        let segY = lastY;
+        const stepDist = dist / steps;
+        for (let s = 1; s <= steps; s += 1) {
+          const frac = s / steps;
+          const nextX = lastX + (pt.x - lastX) * frac;
+          const nextY = lastY + (pt.y - lastY) * frac;
+          sketchTool = {
+            ...sketchTool,
+            rainbowHue: advanceRainbowHue(sketchTool.rainbowHue, stepDist),
+          };
+          bufferCtx.strokeStyle = resolveSketchStrokeColor(
+            'rainbow',
+            sketchTool.brushColor,
+            sketchTool.rainbowHue,
+          );
+          bufferCtx.beginPath();
+          bufferCtx.moveTo(segX, segY);
+          bufferCtx.lineTo(nextX, nextY);
+          bufferCtx.stroke();
+          segX = nextX;
+          segY = nextY;
+        }
+      } else {
+        bufferCtx.strokeStyle = resolveSketchStrokeColor(
+          sketchTool.toolMode,
+          sketchTool.brushColor,
+        );
+        bufferCtx.beginPath();
+        bufferCtx.moveTo(lastX, lastY);
+        bufferCtx.lineTo(pt.x, pt.y);
+        bufferCtx.stroke();
+      }
+
       lastX = pt.x;
       lastY = pt.y;
       syncBufferToVisible(ctx);
     });
 
     const endStroke = (event) => {
-      if (activePointerId !== event.pointerId) return;
-      activePointerId = null;
+      pointerGuard.handlePointerUp(event);
     };
     canvas.addEventListener('pointerup', endStroke);
     canvas.addEventListener('pointercancel', endStroke);
 
     const syncSketchToolStates = () => {
-      syncPaletteSwatchSelection(container, 'data-color', brushColor, toolMode !== 'eraser');
+      const isSolidActive = sketchTool.toolMode === 'brush' || sketchTool.toolMode === 'stamp';
+      syncPaletteSwatchSelection(container, 'data-color', sketchTool.brushColor, isSolidActive);
+
+      const rainbowBtn = container.querySelector('#btn-rainbow');
+      if (rainbowBtn) {
+        const isRainbow = sketchTool.toolMode === 'rainbow';
+        rainbowBtn.classList.toggle('active', isRainbow);
+        rainbowBtn.setAttribute('aria-pressed', isRainbow ? 'true' : 'false');
+      }
+
       const eraserBtn = container.querySelector('#btn-eraser');
       if (eraserBtn) {
-        const isEraser = toolMode === 'eraser';
+        const isEraser = sketchTool.toolMode === 'eraser';
         eraserBtn.classList.toggle('active', isEraser);
         eraserBtn.setAttribute('aria-pressed', isEraser ? 'true' : 'false');
       }
+
+      container.querySelectorAll('.size-btn[data-size]').forEach((sizeBtn) => {
+        const isSelected = Number(sizeBtn.getAttribute('data-size')) === sketchTool.brushSizePx;
+        sizeBtn.classList.toggle('active', isSelected);
+        sizeBtn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      });
+
       container.querySelectorAll('.stamp-btn[data-stamp]').forEach((stBtn) => {
-        stBtn.classList.toggle(
-          'active',
-          toolMode === 'stamp' && stBtn.getAttribute('data-stamp') === activeStamp,
-        );
+        const isSelected =
+          sketchTool.toolMode === 'stamp' &&
+          stBtn.getAttribute('data-stamp') === sketchTool.activeStamp;
+        stBtn.classList.toggle('active', isSelected);
+        stBtn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
       });
     };
 
     container.querySelectorAll('.color-swatch[data-color]').forEach((btn) => {
       btn.addEventListener('click', () => {
         playPop();
-        brushColor = resolveSafePaletteHex(btn.getAttribute('data-color'), {
-          fallbackHex: DEFAULT_SKETCH_BRUSH_HEX,
-        });
-        if (toolMode === 'eraser') {
-          toolMode = 'brush';
-        }
+        sketchTool = selectSketchColor(sketchTool, btn.getAttribute('data-color'));
         syncSketchToolStates();
       });
     });
 
+    container.querySelector('#btn-rainbow')?.addEventListener('click', () => {
+      playPop();
+      sketchTool = toggleRainbowTool(sketchTool);
+      syncSketchToolStates();
+    });
+
     container.querySelector('#btn-eraser')?.addEventListener('click', () => {
       playPop();
-      toolMode = toolMode === 'eraser' ? 'brush' : 'eraser';
+      sketchTool = toggleEraserTool(sketchTool);
       syncSketchToolStates();
     });
 
     container.querySelectorAll('.size-btn[data-size]').forEach((btn) => {
       btn.addEventListener('click', () => {
         playPop();
-        brushSizePx = Number(btn.getAttribute('data-size'));
-        render();
+        sketchTool = selectBrushSize(sketchTool, btn.getAttribute('data-size'));
+        syncSketchToolStates();
       });
     });
 
     container.querySelectorAll('.stamp-btn[data-stamp]').forEach((btn) => {
       btn.addEventListener('click', () => {
         playPop();
-        const id = btn.getAttribute('data-stamp');
-        if (toolMode === 'stamp' && activeStamp === id) {
-          toolMode = 'brush';
-        } else {
-          toolMode = 'stamp';
-          activeStamp = id;
-        }
-        render();
+        sketchTool = toggleStampTool(sketchTool, btn.getAttribute('data-stamp') || '');
+        syncSketchToolStates();
       });
     });
 
     container.querySelector('#btn-undo')?.addEventListener('click', () => {
-      if (undoStack.length === 0) return;
-      playPop();
       const prev = undoStack.pop();
+      if (!prev) {
+        syncUndoButtonState();
+        return;
+      }
+      playPop();
       bufferCtx.putImageData(prev, 0, 0);
       syncBufferToVisible(ctx);
+      syncUndoButtonState();
     });
 
     container.querySelector('#btn-clear')?.addEventListener('click', () => {

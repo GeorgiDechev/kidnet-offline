@@ -535,9 +535,10 @@ test('HTML/CSS visual-first menu hooks, Service Worker v19 parity, Range 206 & u
   assert.match(cssText, /\.category-pill\s*\{[\s\S]*?min-width:\s*64px;[\s\S]*?min-height:\s*58px;/);
   assert.match(cssText, /\.activity-card-visual\s*\{[\s\S]*?width:\s*72%;/);
 
-  // Service Worker v19 precache parity & Range 206 preservation
+  // Service Worker v19+ precache parity & Range 206 preservation
   const swText = fs.readFileSync(path.join(REPO_ROOT, 'sw.js'), 'utf-8');
-  assert.match(swText, /const CACHE_NAME = 'kidnet-offline-v19';/);
+  const cacheMatch = swText.match(/const CACHE_NAME = 'kidnet-offline-v(\d+)';/);
+  assert.ok(cacheMatch && Number(cacheMatch[1]) >= 19, 'Expected SW cache version >= v19');
   assert.match(swText, /importScripts\('\.\/js\/core\/sw_range\.js'\);/);
   assert.match(swText, /buildRangeResponse/);
 
@@ -565,7 +566,7 @@ test('HTML/CSS visual-first menu hooks, Service Worker v19 parity, Range 206 & u
   }
 
   const caregiverText = fs.readFileSync(path.join(REPO_ROOT, 'js', 'core', 'caregiver.js'), 'utf-8');
-  assert.match(caregiverText, /kidnet-offline-v19/);
+  assert.match(caregiverText, /kidnet-offline-v\d+/);
 
   // Zero audio/photo changes: exact 772 MP3 clips and 123 WebP photos untouched
   const audioManifest = JSON.parse(

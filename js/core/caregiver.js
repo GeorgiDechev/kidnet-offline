@@ -205,7 +205,7 @@ export function renderOfflineReadiness() {
   metaEl.textContent = t('caregiver.offlineMeta', {
     cachedCore,
     totalCore,
-    version: status.cacheVersion || 'kidnet-offline-v19',
+    version: status.cacheVersion || 'kidnet-offline-v20',
   });
 
   syncBtn.disabled = isBusy;
