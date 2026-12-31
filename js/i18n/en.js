@@ -192,9 +192,11 @@ export default {
     "menuFilterDesc": "Hide menu text for pre-readers and choose which activities appear on the home screen and in Daily Missions.",
     "preReaderToggle": "Pre-Reader Mode (Hide Menu Text)",
     "presetAges34": "Ages 3–4",
+    "presetAdvancedPreReader": "Advanced (Pre-Reader)",
     "presetShowAll": "Show All (24)",
     "minVisibleError": "At least {min} activities must remain visible.",
     "presetApplied34": "Applied Ages 3–4 preset ({visible}/{total} visible activities).",
+    "presetAppliedAdvancedPreReader": "Applied Advanced (Pre-Reader) preset ({visible}/{total} visible activities, Pre-Reader Mode on).",
     "presetAppliedAll": "All {total} activities are now visible.",
     "galleryTitle": "My Gallery (Offline Artworks)",
     "galleryDesc": "Saved drawings are stored locally in IndexedDB on this device (up to 24 items) and never bloat JSON backups.",
@@ -2083,6 +2085,7 @@ export default {
       "prompt": "Find the matching photo pairs!",
       "peekSpoken": "Remember where the pictures are!",
       "chooseTheme": "Choose a memory theme",
+      "chooseDifficulty": "Choose memory difficulty",
       "themes": {
         "all": "All",
         "animals": "Animals",
@@ -2093,7 +2096,8 @@ export default {
       "levels": {
         "easy": "Easy (3×2)",
         "medium": "Medium (4×3)",
-        "hard": "Hard (4×4)"
+        "hard": "Hard (4×4)",
+        "expert": "Master (4×5)"
       },
       "pairsCounter": "Pairs: {found}/{total}",
       "peekBtn": "Peek (2s)",
@@ -2148,6 +2152,7 @@ export default {
       "peekSpoken": "Take a peek at the full picture!",
       "controlsHint": "Drag a piece onto the board or tap a piece and tap its spot!",
       "chooseCategory": "Choose a puzzle theme",
+      "chooseDifficulty": "Choose puzzle difficulty",
       "peekBtn": "Peek",
       "nextBtn": "Next Puzzle!",
       "starsLabel": "Stars: {count}",
@@ -2157,7 +2162,9 @@ export default {
       "levels": {
         "easy": "Easy (2×2)",
         "medium": "Medium (3×2)",
-        "hard": "Hard (3×3)"
+        "hard": "Hard (3×3)",
+        "challenge": "Challenge (4×4)",
+        "master": "Master (5×5)"
       },
       "categories": {
         "animals": "Animals",
@@ -2171,6 +2178,7 @@ export default {
       "prompt": "Help our friend reach the goal!",
       "controlsHint": "Trace along the path, tap a square, or use the big arrows!",
       "chooseTheme": "Choose adventure",
+      "chooseDifficulty": "Choose maze difficulty",
       "hintBtn": "Hint",
       "hintSpoken": "Follow the glowing steps!",
       "newMaze": "New Maze!",
@@ -2182,7 +2190,9 @@ export default {
       "levels": {
         "easy": "Easy (5×5)",
         "medium": "Medium (7×7)",
-        "hard": "Hard (9×9)"
+        "hard": "Hard (9×9)",
+        "challenge": "Challenge (11×11)",
+        "master": "Master (13×13)"
       },
       "themes": {
         "bunny": "Bunny → Carrot",
@@ -2302,6 +2312,11 @@ export default {
     "tangram": {
       "prompt": "Build the figure with the colorful shapes!",
       "chooseMode": "Choose mode",
+      "chooseDifficulty": "Choose tangram difficulty",
+      "tiers": {
+        "guided": "Guided",
+        "shadow": "Shadow-Only"
+      },
       "modes": {
         "build": "Build the Figure",
         "free": "Free Builder"
@@ -2330,7 +2345,11 @@ export default {
         "pine_tree": "Pine Tree",
         "boat": "Boat",
         "butterfly": "Butterfly",
-        "dinosaur": "Dinosaur"
+        "dinosaur": "Dinosaur",
+        "robot": "Robot",
+        "train": "Train",
+        "castle": "Castle",
+        "owl": "Owl"
       }
     },
     "robotCoder": {
@@ -2538,7 +2557,12 @@ export default {
         "whale": "Happy Whale",
         "firetruck": "Fire Truck",
         "butterfly": "Butterfly",
-        "castle": "Castle"
+        "castle": "Castle",
+        "space_adventure": "Space Adventure",
+        "underwater_reef": "Underwater Reef",
+        "dino_valley": "Dino Valley",
+        "medieval_castle": "Medieval Castle",
+        "express_train": "Express Train"
       }
     },
     "brushSize": "Brush",

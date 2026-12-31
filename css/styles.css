@@ -10373,3 +10373,181 @@ body.pre-reader-mode .tracing-thumb-svg {
   width: 44px;
   height: 33px;
 }
+
+/* ---------- PR 24: Multi-Activity Challenge Expansion (Puzzles, Maze, Memory, Tangram, Coloring) ---------- */
+
+.puzzle-tier-group,
+.maze-tier-group,
+.memory-tier-group,
+.tangram-tier-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tangram-tier-bar {
+  display: flex;
+  margin-bottom: 12px;
+}
+
+.puzzle-tier-btn,
+.maze-tier-btn,
+.memory-tier-btn,
+.tangram-tier-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 72px;
+  min-height: 48px;
+  padding: 8px 14px;
+  font-size: 0.96rem;
+}
+
+.tier-stars {
+  font-size: 1rem;
+  line-height: 1;
+  letter-spacing: 0.5px;
+}
+
+.tier-count {
+  font-weight: 900;
+  font-size: 0.92rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.tier-btn.active .tier-count {
+  background: rgba(120, 53, 15, 0.14);
+}
+
+/* Puzzles dense 4x4 & 5x5 tablet-fit scaling */
+.puzzle-board.puzzle-grid-dense {
+  gap: 3px;
+  padding: 5px;
+}
+
+.puzzle-board.puzzle-grid-dense .puzzle-slot {
+  min-width: 0;
+  min-height: 44px;
+  border-radius: 7px;
+}
+
+.puzzle-board.puzzle-grid-dense .puzzle-slot-num {
+  font-size: 1rem;
+}
+
+.puzzle-board.puzzle-grid-5x5 .puzzle-slot-num {
+  font-size: 0.85rem;
+}
+
+.puzzle-tray-wrap.puzzle-tray-wrap-dense {
+  max-height: 440px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.puzzle-tray-grid.puzzle-tray-dense {
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 8px;
+}
+
+.puzzle-tray-grid.puzzle-tray-5x5 {
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 7px;
+}
+
+.puzzle-tray-grid.puzzle-tray-dense .puzzle-tray-piece {
+  min-width: 56px;
+  min-height: 48px;
+  border-width: 2.5px;
+  border-radius: 9px;
+}
+
+/* Memory Match 4x5 (20 cards) clean viewport scaling */
+.memory-board.cols-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.memory-photo-board.cols-5 {
+  max-width: 860px;
+  gap: 10px;
+}
+
+.memory-photo-board.cols-5 .memory-photo-card {
+  min-height: 92px;
+}
+
+.memory-photo-board.cols-5 .memory-card-caption {
+  font-size: 0.78rem;
+}
+
+@media (max-width: 720px) {
+  .memory-board.cols-5 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .memory-photo-board.cols-5 {
+    gap: 8px;
+  }
+
+  .memory-photo-board.cols-5 .memory-photo-card {
+    min-height: 80px;
+  }
+}
+
+/* Tangram Shadow-Only Hard Mode styling */
+.tangram-board-wrap.is-shadow-mode {
+  background: #f8fafc;
+  border-color: #64748b;
+  box-shadow: inset 0 2px 12px rgba(15, 23, 42, 0.12);
+}
+
+/* Detailed Coloring Templates responsive selector grid (11 templates, zero horizontal overflow) */
+.coloring-tpl-bar {
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+}
+
+.coloring-tpl-btn {
+  position: relative;
+  min-height: 86px;
+}
+
+.coloring-tpl-btn.is-detailed {
+  border-color: #c4b5fd;
+  background: #f5f3ff;
+}
+
+.coloring-tpl-btn.is-detailed.active {
+  border-color: var(--accent-create);
+  background: #fdf2f8;
+}
+
+.coloring-tpl-stars {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 0.68rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Pre-Reader Mode: keep star icons & grid badges front-and-center while hiding text labels */
+body.pre-reader-mode .puzzle-tier-btn .tier-text-label,
+body.pre-reader-mode .maze-tier-btn .tier-text-label,
+body.pre-reader-mode .memory-tier-btn .tier-text-label,
+body.pre-reader-mode .tangram-tier-btn .tier-text-label,
+body.pre-reader-mode .coloring-tpl-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

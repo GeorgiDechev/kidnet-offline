@@ -119,7 +119,30 @@ export function undoRegionFill(fills, undoStack) {
 }
 
 /**
- * 6 multi-region inline SVG line-art templates (`viewBox="0 0 600 420"`).
+ * Extract unique non-empty `data-region` IDs from an inline SVG template string.
+ * @param {string} svg
+ * @returns {string[]}
+ */
+export function getColoringTemplateRegionIds(svg) {
+  if (typeof svg !== 'string') {
+    return [];
+  }
+  const seen = new Set();
+  const list = [];
+  for (const match of svg.matchAll(/data-region="([^"]+)"/g)) {
+    const id = match[1].trim();
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      list.push(id);
+    }
+  }
+  return list;
+}
+
+/**
+ * 11 multi-region inline SVG line-art templates (`viewBox="0 0 600 420"`):
+ * 6 original classic preschool templates preserved intact + 5 detailed
+ * multi-region (20–22 regions each) scenes designed for the 16-color palette.
  * Pure strings so template integrity can be validated directly in Node tests.
  */
 export const COLORING_TEMPLATES = [
@@ -213,18 +236,163 @@ export const COLORING_TEMPLATES = [
       <circle data-region="flag_window" cx="300" cy="176" r="24" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
     </svg>`,
   },
+  {
+    id: 'space_adventure',
+    tier: 'detailed',
+    svg: `<svg viewBox="0 0 600 420" class="coloring-svg" xmlns="http://www.w3.org/2000/svg">
+      <rect data-region="space_sky" x="0" y="0" width="600" height="420" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <path data-region="moon_surface" d="M0 326 Q300 282 600 326 L600 420 L0 420 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+      <ellipse data-region="moon_crater_1" cx="110" cy="368" rx="46" ry="20" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5"/>
+      <ellipse data-region="moon_crater_2" cx="485" cy="364" rx="52" ry="22" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5"/>
+      <circle data-region="earth_body" cx="104" cy="112" r="56" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <path data-region="earth_land_1" d="M72 88 Q96 76 110 98 Q120 116 96 126 Q72 132 72 88 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <path data-region="earth_land_2" d="M108 124 Q132 118 140 138 Q132 160 110 154 Q98 144 108 124 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <ellipse data-region="saturn_ring" cx="486" cy="124" rx="84" ry="24" transform="rotate(-16 486 124)" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <circle data-region="saturn_planet" cx="486" cy="124" r="44" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <polygon data-region="star_1" points="214,38 224,62 250,64 230,80 236,106 214,92 192,106 198,80 178,64 204,62" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <polygon data-region="star_2" points="532,208 542,230 566,232 548,248 554,272 532,258 510,272 516,248 498,232 522,230" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <polygon data-region="star_3" points="68,214 78,236 102,238 84,254 90,278 68,264 46,278 52,254 34,238 58,236" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <polygon data-region="rocket_flame_outer" points="262,270 300,358 338,270" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+      <polygon data-region="rocket_flame_inner" points="278,270 300,324 322,270" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <polygon data-region="rocket_fin_left" points="246,214 182,284 248,264" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+      <polygon data-region="rocket_fin_right" points="354,214 418,284 352,264" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+      <path data-region="rocket_body" d="M246 126 C264 90 282 64 300 46 C318 64 336 90 354 126 V270 H246 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="5.5" stroke-linejoin="round"/>
+      <rect data-region="rocket_stripe" x="246" y="226" width="108" height="32" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5"/>
+      <path data-region="rocket_nose" d="M246 126 C264 90 282 64 300 46 C318 64 336 90 354 126 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="5.5" stroke-linejoin="round"/>
+      <circle data-region="rocket_window" cx="300" cy="176" r="32" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+    </svg>`,
+  },
+  {
+    id: 'underwater_reef',
+    tier: 'detailed',
+    svg: `<svg viewBox="0 0 600 420" class="coloring-svg" xmlns="http://www.w3.org/2000/svg">
+      <rect data-region="water_top" x="0" y="0" width="600" height="176" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <rect data-region="water_deep" x="0" y="176" width="600" height="164" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <path data-region="sand_floor" d="M0 330 Q180 306 360 334 T600 324 L600 420 L0 420 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+      <path data-region="seaweed_left" d="M36 352 C20 296 66 266 44 210 C70 228 84 282 68 352 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <path data-region="seaweed_right" d="M530 344 C514 288 558 258 536 202 C562 222 578 276 560 344 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <path data-region="coral_left" d="M96 356 C78 302 98 264 122 284 C132 252 164 256 164 294 C186 276 202 308 176 356 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <path data-region="coral_right" d="M402 356 C384 304 406 272 428 292 C442 260 474 268 470 302 C494 286 508 318 482 356 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <path data-region="sub_periscope" d="M266 94 V52 H306 V74 H286 V94 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <rect data-region="sub_tower" x="230" y="92" width="90" height="44" rx="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <path data-region="sub_propeller" d="M138 148 L104 124 V166 L138 184 L104 202 V244 L138 220 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <rect data-region="sub_hull" x="136" y="132" width="248" height="106" rx="52" fill="#FFFFFF" stroke="#1E293B" stroke-width="5.5"/>
+      <rect data-region="sub_stripe" x="150" y="198" width="220" height="22" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5"/>
+      <circle data-region="sub_window_1" cx="212" cy="168" r="24" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5"/>
+      <circle data-region="sub_window_2" cx="304" cy="168" r="24" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5"/>
+      <polygon data-region="fish_tail" points="512,118 564,86 564,150" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <polygon data-region="fish_fin" points="454,84 484,54 498,92" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <ellipse data-region="fish_body" cx="468" cy="118" rx="52" ry="34" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <circle cx="440" cy="112" r="5" fill="#1E293B" pointer-events="none"/>
+      <path data-region="octopus_head" d="M240 326 C240 274 334 274 334 326 C352 344 336 376 312 362 C298 378 276 378 262 362 C238 376 222 344 240 326 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="272" cy="316" r="5" fill="#1E293B" pointer-events="none"/>
+      <circle cx="302" cy="316" r="5" fill="#1E293B" pointer-events="none"/>
+      <circle data-region="bubble_1" cx="88" cy="100" r="24" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5"/>
+      <circle data-region="bubble_2" cx="136" cy="64" r="18" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5"/>
+      <polygon data-region="starfish" points="496,342 506,364 530,366 512,382 518,406 496,392 474,406 480,382 462,366 486,364" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+    </svg>`,
+  },
+  {
+    id: 'dino_valley',
+    tier: 'detailed',
+    svg: `<svg viewBox="0 0 600 420" class="coloring-svg" xmlns="http://www.w3.org/2000/svg">
+      <rect data-region="sky" x="0" y="0" width="600" height="270" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <circle data-region="sun" cx="90" cy="76" r="40" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <path data-region="cloud_left" d="M168 94 h78 a22 22 0 0 0 2-44 a28 28 0 0 0 -52 -6 a22 22 0 0 0 -28 50 z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <path data-region="cloud_right" d="M446 88 h82 a22 22 0 0 0 2-44 a28 28 0 0 0 -54 -6 a22 22 0 0 0 -30 50 z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <path data-region="volcano_smoke" d="M266 106 h96 a26 26 0 0 0 2-50 a32 32 0 0 0 -64 -8 a26 26 0 0 0 -34 58 z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <polygon data-region="volcano_body" points="216,280 284,116 346,116 420,280" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+      <path data-region="volcano_lava" d="M284 116 H346 L362 172 L338 154 L318 196 L296 156 L270 172 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <path data-region="hill_back" d="M0 278 Q120 202 250 278 T600 264 L600 320 L0 320 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+      <rect data-region="ground" x="0" y="302" width="600" height="118" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <path data-region="palm_trunk" d="M492 316 Q506 246 492 184 L520 184 Q534 246 520 316 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <path data-region="palm_leaf_1" d="M504 186 Q456 152 418 186 Q464 198 504 186 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <path data-region="palm_leaf_2" d="M508 184 Q514 132 470 124 Q482 162 508 184 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <path data-region="palm_leaf_3" d="M510 186 Q558 148 588 188 Q544 198 510 186 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <polygon data-region="dino_plate_1" points="154,230 176,184 202,226" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <polygon data-region="dino_plate_2" points="204,224 230,178 256,226" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <polygon data-region="dino_tail" points="138,286 46,312 144,334" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+      <path data-region="dino_body" d="M134 282 C154 220 248 214 288 266 V368 H242 V334 H186 V368 H138 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="5.5" stroke-linejoin="round"/>
+      <ellipse data-region="dino_belly" cx="212" cy="306" rx="48" ry="26" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5"/>
+      <polygon data-region="dino_neck" points="266,266 296,184 334,198 302,288" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+      <ellipse data-region="dino_head" cx="334" cy="186" rx="44" ry="30" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <circle cx="348" cy="178" r="5" fill="#1E293B" pointer-events="none"/>
+      <path d="M332 198 Q348 206 364 196" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round" pointer-events="none"/>
+      <ellipse data-region="dino_egg" cx="424" cy="356" rx="34" ry="44" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+    </svg>`,
+  },
+  {
+    id: 'medieval_castle',
+    tier: 'detailed',
+    svg: `<svg viewBox="0 0 600 420" class="coloring-svg" xmlns="http://www.w3.org/2000/svg">
+      <rect data-region="sky" x="0" y="0" width="600" height="310" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <circle data-region="sun" cx="516" cy="70" r="38" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <path data-region="cloud_1" d="M46 92 h80 a20 20 0 0 0 2-40 a26 26 0 0 0 -52 -6 a20 20 0 0 0 -30 46 z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <path data-region="cloud_2" d="M366 86 h74 a18 18 0 0 0 2-36 a24 24 0 0 0 -48 -6 a18 18 0 0 0 -28 42 z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <path data-region="hill_left" d="M0 310 Q96 248 196 310 L196 420 L0 420 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+      <path data-region="hill_right" d="M404 310 Q504 248 600 310 L600 420 L404 420 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+      <rect data-region="moat" x="0" y="336" width="600" height="84" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <polygon data-region="flag_left" points="122,42 174,56 122,72" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <polygon data-region="flag_mid" points="300,20 356,36 300,52" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <polygon data-region="flag_right" points="478,42 530,56 478,72" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+      <polygon data-region="roof_left" points="74,164 122,78 170,164" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+      <polygon data-region="roof_mid" points="240,126 300,48 360,126" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+      <polygon data-region="roof_right" points="430,164 478,78 526,164" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+      <rect data-region="tower_left" x="82" y="164" width="80" height="176" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <rect data-region="tower_right" x="438" y="164" width="80" height="176" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <rect data-region="tower_mid" x="248" y="126" width="104" height="90" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <rect data-region="wall_main" x="162" y="204" width="276" height="136" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <rect data-region="window_left" x="104" y="204" width="36" height="52" rx="18" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5"/>
+      <rect data-region="window_right" x="460" y="204" width="36" height="52" rx="18" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5"/>
+      <path data-region="gate_arch" d="M254 340 V266 A46 46 0 0 1 346 266 V340 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <polygon data-region="drawbridge" points="258,340 342,340 374,412 226,412" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+    </svg>`,
+  },
+  {
+    id: 'express_train',
+    tier: 'detailed',
+    svg: `<svg viewBox="0 0 600 420" class="coloring-svg" xmlns="http://www.w3.org/2000/svg">
+      <rect data-region="sky" x="0" y="0" width="600" height="270" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <circle data-region="sun" cx="518" cy="68" r="38" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <polygon data-region="mountain_left" points="0,270 116,132 238,270" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+      <polygon data-region="mountain_right" points="210,270 348,118 492,270" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+      <rect data-region="meadow" x="0" y="270" width="600" height="84" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <rect data-region="track_bed" x="0" y="354" width="600" height="66" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <circle data-region="smoke_1" cx="136" cy="94" r="28" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5"/>
+      <circle data-region="smoke_2" cx="192" cy="70" r="34" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5"/>
+      <rect data-region="chimney" x="102" y="130" width="38" height="66" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <polygon data-region="loco_nose" points="46,298 92,226 92,298" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+      <rect data-region="loco_boiler" x="92" y="196" width="144" height="102" rx="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="5.5"/>
+      <rect data-region="loco_cab" x="236" y="148" width="96" height="150" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="5.5"/>
+      <rect data-region="loco_roof" x="224" y="124" width="120" height="26" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <rect data-region="loco_window" x="256" y="168" width="56" height="50" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5"/>
+      <rect data-region="car1_roof" x="356" y="164" width="212" height="26" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="5"/>
+      <rect data-region="car1_body" x="364" y="190" width="196" height="108" rx="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="5.5"/>
+      <rect data-region="car1_window_1" x="386" y="210" width="64" height="46" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5"/>
+      <rect data-region="car1_window_2" x="474" y="210" width="64" height="46" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5"/>
+      <circle data-region="wheel_1" cx="138" cy="316" r="38" fill="#FFFFFF" stroke="#1E293B" stroke-width="5.5"/>
+      <circle data-region="wheel_2" cx="278" cy="316" r="44" fill="#FFFFFF" stroke="#1E293B" stroke-width="5.5"/>
+      <circle data-region="wheel_3" cx="414" cy="316" r="36" fill="#FFFFFF" stroke="#1E293B" stroke-width="5.5"/>
+      <circle data-region="wheel_4" cx="514" cy="316" r="36" fill="#FFFFFF" stroke="#1E293B" stroke-width="5.5"/>
+    </svg>`,
+  },
 ];
+
+export const DETAILED_COLORING_TEMPLATE_IDS = Object.freeze(
+  COLORING_TEMPLATES.filter((tpl) => tpl.tier === 'detailed').map((tpl) => tpl.id),
+);
 
 /**
  * Validate coloring templates purely (Node-testable, zero DOM required).
- * Ensures exactly 6 templates, valid SVG root markup, and >= 5 unique `data-region` values each.
- * @param {Array<{ id: string, svg: string }>} [templates=COLORING_TEMPLATES]
+ * Ensures >= 6 templates, valid SVG root markup, unique IDs, >= 5 unique `data-region`
+ * values for classic templates, and >= 16 unique `data-region` values for detailed ones.
+ * @param {Array<{ id: string, svg: string, tier?: string }>} [templates=COLORING_TEMPLATES]
  * @returns {{ ok: boolean, errors: string[] }}
  */
 export function validateColoringTemplates(templates = COLORING_TEMPLATES) {
   const errors = [];
-  if (!Array.isArray(templates) || templates.length !== 6) {
-    errors.push(`Expected exactly 6 coloring templates, got ${Array.isArray(templates) ? templates.length : typeof templates}.`);
+  if (!Array.isArray(templates) || templates.length < 6) {
+    errors.push(`Expected at least 6 coloring templates, got ${Array.isArray(templates) ? templates.length : typeof templates}.`);
     return { ok: false, errors };
   }
 
@@ -244,11 +412,11 @@ export function validateColoringTemplates(templates = COLORING_TEMPLATES) {
       continue;
     }
 
-    const regionMatches = [...tpl.svg.matchAll(/data-region="([^"]+)"/g)].map((m) => m[1]);
-    const uniqueRegions = new Set(regionMatches);
-    if (uniqueRegions.size < 5) {
+    const uniqueRegions = new Set(getColoringTemplateRegionIds(tpl.svg));
+    const minRegions = tpl.tier === 'detailed' ? 16 : 5;
+    if (uniqueRegions.size < minRegions) {
       errors.push(
-        `Template "${tpl.id}" must have at least 5 distinct data-region elements (found ${uniqueRegions.size}).`,
+        `Template "${tpl.id}" must have at least ${minRegions} distinct data-region elements (found ${uniqueRegions.size}).`,
       );
     }
   }
@@ -455,17 +623,22 @@ export function mountColoring(container, options = {}) {
     const template =
       COLORING_TEMPLATES.find((item) => item.id === activeTemplateId) || COLORING_TEMPLATES[0];
 
-    const templatesHtml = COLORING_TEMPLATES.map(
-      (tpl) => `
+    const templatesHtml = COLORING_TEMPLATES.map((tpl) => {
+      const isDetailed = tpl.tier === 'detailed';
+      const tplLabel = t(`create.coloring.templates.${tpl.id}`);
+      return `
         <button
           type="button"
-          class="coloring-tpl-btn ${tpl.id === activeTemplateId ? 'active' : ''}"
+          class="coloring-tpl-btn ${isDetailed ? 'is-detailed' : ''} ${tpl.id === activeTemplateId ? 'active' : ''}"
           data-template-id="${tpl.id}"
+          aria-pressed="${tpl.id === activeTemplateId ? 'true' : 'false'}"
+          aria-label="${tplLabel}"
         >
+          ${isDetailed ? '<span class="coloring-tpl-stars" aria-hidden="true">⭐⭐⭐</span>' : ''}
           <span class="coloring-tpl-thumb">${tpl.svg.replace('class="coloring-svg"', 'aria-hidden="true"')}</span>
-          <span class="coloring-tpl-name">${t(`create.coloring.templates.${tpl.id}`)}</span>
-        </button>`,
-    ).join('');
+          <span class="coloring-tpl-name">${tplLabel}</span>
+        </button>`;
+    }).join('');
 
     const paletteHtml = renderPaletteSwatchesHtml(SHARED_COLOR_PALETTE, {
       selectedHex: selectedColor,

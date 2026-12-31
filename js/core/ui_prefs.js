@@ -66,6 +66,49 @@ export const AGES_3_4_HIDDEN_ACTIVITIES = Object.freeze(
 );
 
 /**
+ * Curated "Advanced (Pre-Reader)" quick preset (PR #24): 20 spatial, creative,
+ * logic, coding, visual math, and exploration challenge activities while keeping
+ * `preReaderMode: true` (hiding only the 4 reading/text-dependent activities).
+ */
+export const ADVANCED_PRE_READER_VISIBLE_ACTIVITIES = Object.freeze([
+  // Create & Art (4)
+  'tracing',
+  'connect_dots',
+  'color_lab',
+  'music_studio',
+  // Play & Logic (9)
+  'puzzles',
+  'maze',
+  'memory',
+  'tangram',
+  'logic_patterns',
+  'robot_coder',
+  'shadow_match',
+  'sorting',
+  'seasons_dressup',
+  // Explore (2)
+  'dinosaurs',
+  'space_quiz',
+  // Learn (5)
+  'animal_quiz',
+  'size_order',
+  'professions',
+  'number_match',
+  'visual_math',
+]);
+
+const ADVANCED_PRE_READER_VISIBLE_SET = new Set(ADVANCED_PRE_READER_VISIBLE_ACTIVITIES);
+
+/**
+ * Exact complement of `ADVANCED_PRE_READER_VISIBLE_ACTIVITIES` within the 24
+ * canonical activities: only the 4 text/reading-dependent activities
+ * (`word_builder`, `phonics_syllables`, `bedtime_stories`, `discovery_quiz`).
+ */
+export const ADVANCED_PRE_READER_HIDDEN_ACTIVITIES = Object.freeze(
+  DAILY_MISSION_ACTIVITY_IDS.filter((id) => !ADVANCED_PRE_READER_VISIBLE_SET.has(id)),
+);
+
+/**
  * Icon-first category filter definitions for the visual kid home screen.
  * Maps `'all'` plus the 4 existing top-level routes (`create`, `play`, `learn`, `explore`).
  */
@@ -326,22 +369,45 @@ export function toggleActivityVisibility(currentHidden, activityId, shouldBeVisi
 
 /**
  * Return the exact `hiddenActivities` array for a named Caregiver quick preset.
- * @param {'3-4' | 'all'} presetId
+ * @param {'3-4' | 'advanced-pre-reader' | 'all'} presetId
  * @returns {string[]}
  */
 export function getActivityPresetHiddenIds(presetId) {
   if (presetId === '3-4') {
     return [...AGES_3_4_HIDDEN_ACTIVITIES];
   }
+  if (presetId === 'advanced-pre-reader') {
+    return [...ADVANCED_PRE_READER_HIDDEN_ACTIVITIES];
+  }
   return [];
 }
 
 /**
- * Identify which quick preset currently matches `hiddenActivities`, if any.
- * @param {unknown} hiddenActivities
- * @returns {'all' | '3-4' | 'custom'}
+ * Return the full `uiPrefs` patch for a named Caregiver quick preset.
+ * `'advanced-pre-reader'` explicitly preserves `preReaderMode: true`.
+ * @param {'3-4' | 'advanced-pre-reader' | 'all'} presetId
+ * @returns {{ hiddenActivities: string[], preReaderMode?: boolean }}
  */
-export function detectActiveActivityPreset(hiddenActivities) {
+export function getActivityPresetUiPrefs(presetId) {
+  if (presetId === 'advanced-pre-reader') {
+    return {
+      preReaderMode: true,
+      hiddenActivities: [...ADVANCED_PRE_READER_HIDDEN_ACTIVITIES],
+    };
+  }
+  return {
+    hiddenActivities: getActivityPresetHiddenIds(presetId),
+  };
+}
+
+/**
+ * Identify which quick preset currently matches `hiddenActivities` (and optional
+ * `preReaderMode`), if any.
+ * @param {unknown} hiddenActivities
+ * @param {boolean} [preReaderMode]
+ * @returns {'all' | '3-4' | 'advanced-pre-reader' | 'custom'}
+ */
+export function detectActiveActivityPreset(hiddenActivities, preReaderMode) {
   const sanitized = sanitizeHiddenActivities(hiddenActivities);
   if (sanitized.length === 0) {
     return 'all';
@@ -350,6 +416,15 @@ export function detectActiveActivityPreset(hiddenActivities) {
     const hiddenSet = new Set(sanitized);
     if (AGES_3_4_HIDDEN_ACTIVITIES.every((id) => hiddenSet.has(id))) {
       return '3-4';
+    }
+  }
+  if (sanitized.length === ADVANCED_PRE_READER_HIDDEN_ACTIVITIES.length) {
+    const hiddenSet = new Set(sanitized);
+    if (
+      ADVANCED_PRE_READER_HIDDEN_ACTIVITIES.every((id) => hiddenSet.has(id)) &&
+      preReaderMode !== false
+    ) {
+      return 'advanced-pre-reader';
     }
   }
   return 'custom';

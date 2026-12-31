@@ -28,6 +28,21 @@ export const TANGRAM_BOARD_HEIGHT = 320;
 export const TANGRAM_SNAP_RADIUS = 48;
 export const TANGRAM_FIGURES_PER_STAR = 2;
 
+export const TANGRAM_BUILD_DIFFICULTIES = Object.freeze([
+  Object.freeze({
+    id: 'guided',
+    stars: '⭐',
+    shadowMode: false,
+    labelKey: 'play.tangram.tiers.guided',
+  }),
+  Object.freeze({
+    id: 'shadow',
+    stars: '⭐⭐⭐',
+    shadowMode: true,
+    labelKey: 'play.tangram.tiers.shadow',
+  }),
+]);
+
 export const TANGRAM_SHAPE_TYPES = Object.freeze([
   'triangle',
   'square',
@@ -152,6 +167,62 @@ export const TANGRAM_SILHOUETTES = Object.freeze([
       Object.freeze({ slotId: 'tail', shape: 'triangle', w: 76, h: 48, x: 98, y: 194, rotation: 270, color: '#15803D' }),
       Object.freeze({ slotId: 'leg_back', shape: 'square', w: 34, h: 52, x: 146, y: 250, rotation: 0, color: '#16A34A' }),
       Object.freeze({ slotId: 'leg_front', shape: 'square', w: 34, h: 52, x: 226, y: 250, rotation: 0, color: '#16A34A' }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'robot',
+    audioKey: 'create.connectDots.figures.robot',
+    labelKey: 'play.tangram.figures.robot',
+    icon: '🤖',
+    slots: Object.freeze([
+      Object.freeze({ slotId: 'head', shape: 'square', w: 72, h: 64, x: 200, y: 88, rotation: 0, color: '#38BDF8' }),
+      Object.freeze({ slotId: 'antenna', shape: 'circle', w: 28, h: 28, x: 200, y: 42, rotation: 0, color: '#FACC15' }),
+      Object.freeze({ slotId: 'body', shape: 'rect', w: 108, h: 104, x: 200, y: 174, rotation: 0, color: '#3B82F6' }),
+      Object.freeze({ slotId: 'arm_left', shape: 'rect', w: 48, h: 28, x: 120, y: 162, rotation: 0, color: '#F97316' }),
+      Object.freeze({ slotId: 'arm_right', shape: 'rect', w: 48, h: 28, x: 280, y: 162, rotation: 0, color: '#F97316' }),
+      Object.freeze({ slotId: 'legs', shape: 'rect', w: 92, h: 56, x: 200, y: 256, rotation: 0, color: '#6366F1' }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'train',
+    audioKey: 'create.connectDots.figures.train',
+    labelKey: 'play.tangram.figures.train',
+    icon: '🚂',
+    slots: Object.freeze([
+      Object.freeze({ slotId: 'boiler', shape: 'rect', w: 146, h: 74, x: 158, y: 190, rotation: 0, color: '#EF4444' }),
+      Object.freeze({ slotId: 'cab', shape: 'square', w: 84, h: 102, x: 274, y: 176, rotation: 0, color: '#3B82F6' }),
+      Object.freeze({ slotId: 'roof', shape: 'triangle', w: 104, h: 42, x: 274, y: 104, rotation: 0, color: '#FACC15' }),
+      Object.freeze({ slotId: 'chimney', shape: 'rect', w: 34, h: 52, x: 124, y: 126, rotation: 0, color: '#334155' }),
+      Object.freeze({ slotId: 'wheel_front', shape: 'circle', w: 56, h: 56, x: 136, y: 256, rotation: 0, color: '#F97316' }),
+      Object.freeze({ slotId: 'wheel_back', shape: 'circle', w: 64, h: 64, x: 266, y: 252, rotation: 0, color: '#F97316' }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'castle',
+    audioKey: 'create.connectDots.figures.castle',
+    labelKey: 'play.tangram.figures.castle',
+    icon: '🏰',
+    slots: Object.freeze([
+      Object.freeze({ slotId: 'wall_mid', shape: 'square', w: 116, h: 116, x: 200, y: 214, rotation: 0, color: '#FACC15' }),
+      Object.freeze({ slotId: 'tower_left', shape: 'rect', w: 62, h: 146, x: 110, y: 199, rotation: 0, color: '#FDBA74' }),
+      Object.freeze({ slotId: 'tower_right', shape: 'rect', w: 62, h: 146, x: 290, y: 199, rotation: 0, color: '#FDBA74' }),
+      Object.freeze({ slotId: 'roof_left', shape: 'triangle', w: 78, h: 64, x: 110, y: 94, rotation: 0, color: '#EF4444' }),
+      Object.freeze({ slotId: 'roof_right', shape: 'triangle', w: 78, h: 64, x: 290, y: 94, rotation: 0, color: '#EF4444' }),
+      Object.freeze({ slotId: 'gate', shape: 'rect', w: 46, h: 62, x: 200, y: 241, rotation: 0, color: '#92400E' }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'owl',
+    audioKey: 'create.connectDots.figures.owl',
+    labelKey: 'play.tangram.figures.owl',
+    icon: '🦉',
+    slots: Object.freeze([
+      Object.freeze({ slotId: 'body', shape: 'circle', w: 112, h: 120, x: 200, y: 204, rotation: 0, color: '#A855F7' }),
+      Object.freeze({ slotId: 'head', shape: 'circle', w: 96, h: 80, x: 200, y: 112, rotation: 0, color: '#C084FC' }),
+      Object.freeze({ slotId: 'ear_left', shape: 'triangle', w: 38, h: 42, x: 164, y: 66, rotation: -16, color: '#7E22CE' }),
+      Object.freeze({ slotId: 'ear_right', shape: 'triangle', w: 38, h: 42, x: 236, y: 66, rotation: 16, color: '#7E22CE' }),
+      Object.freeze({ slotId: 'wing_left', shape: 'rhombus', w: 64, h: 92, x: 134, y: 202, rotation: 14, color: '#F59E0B' }),
+      Object.freeze({ slotId: 'wing_right', shape: 'rhombus', w: 64, h: 92, x: 266, y: 202, rotation: -14, color: '#F59E0B' }),
     ]),
   }),
 ]);
@@ -343,6 +414,138 @@ export function renderShapeSvgElement(item, style) {
   }
 }
 
+/**
+ * Pure SVG markup builder for Build-the-Figure slots.
+ * - Guided mode (`shadowMode: false`): displays dashed internal guide outlines per slot.
+ * - Shadow-Only Hard Mode (`shadowMode: true`): hides every internal dividing line via
+ *   a two-pass unified outer silhouette (outer contour stroke + flat unified shadow fill),
+ *   rendering transparent hit areas for unplaced slots and full-color placed pieces on top.
+ *
+ * @param {typeof TANGRAM_SILHOUETTES[number]} silhouette
+ * @param {Iterable<string>} placedSlotIds
+ * @param {{ shadowMode?: boolean, selectedPiece?: object | null }} [options]
+ * @returns {string}
+ */
+export function renderTangramBuildSlotsMarkup(
+  silhouette,
+  placedSlotIds,
+  { shadowMode = false, selectedPiece = null } = {},
+) {
+  if (!silhouette || !Array.isArray(silhouette.slots)) {
+    return '';
+  }
+  const placedSet = placedSlotIds instanceof Set ? placedSlotIds : new Set(placedSlotIds || []);
+
+  if (!shadowMode) {
+    return silhouette.slots
+      .map((slot) => {
+        const isPlaced = placedSet.has(slot.slotId);
+        const isCompatibleHint =
+          !isPlaced && selectedPiece && isPieceCompatibleWithSlot(selectedPiece, slot);
+        const style = isPlaced
+          ? { fill: slot.color, stroke: '#1E293B', strokeWidth: 3.2, opacity: 1 }
+          : {
+              fill: isCompatibleHint ? 'rgba(99, 102, 241, 0.22)' : 'rgba(148, 163, 184, 0.20)',
+              stroke: isCompatibleHint ? '#4F46E5' : '#64748B',
+              strokeWidth: isCompatibleHint ? 3.5 : 2.6,
+              dash: '8 6',
+              opacity: 1,
+            };
+
+        return `
+          <g
+            class="tangram-slot ${isPlaced ? 'is-placed' : 'is-open'} ${isCompatibleHint ? 'is-target-hint' : ''}"
+            data-slot-id="${slot.slotId}"
+            transform="translate(${slot.x}, ${slot.y}) rotate(${slot.rotation || 0})"
+            style="cursor:${isPlaced ? 'default' : 'pointer'};"
+          >
+            ${renderShapeSvgElement(slot, style)}
+          </g>`;
+      })
+      .join('');
+  }
+
+  // Pass 1 & 2: Unified outer silhouette contour with ZERO internal dividing lines.
+  const outerHaloHtml = silhouette.slots
+    .map(
+      (slot) => `
+        <g transform="translate(${slot.x}, ${slot.y}) rotate(${slot.rotation || 0})">
+          ${renderShapeSvgElement(slot, {
+            fill: 'none',
+            stroke: '#1E293B',
+            strokeWidth: 10,
+            opacity: 0.9,
+          })}
+        </g>`,
+    )
+    .join('');
+
+  const unifiedShadowFillHtml = silhouette.slots
+    .map(
+      (slot) => `
+        <g transform="translate(${slot.x}, ${slot.y}) rotate(${slot.rotation || 0})">
+          ${renderShapeSvgElement(slot, {
+            fill: '#475569',
+            stroke: '#475569',
+            strokeWidth: 2,
+            opacity: 1,
+          })}
+        </g>`,
+    )
+    .join('');
+
+  // Pass 3: Transparent interactive hit areas for unplaced slots (no internal guides revealed).
+  const openHitAreasHtml = silhouette.slots
+    .filter((slot) => !placedSet.has(slot.slotId))
+    .map(
+      (slot) => `
+        <g
+          class="tangram-slot is-open is-shadow-slot"
+          data-slot-id="${slot.slotId}"
+          transform="translate(${slot.x}, ${slot.y}) rotate(${slot.rotation || 0})"
+          style="cursor:pointer;"
+        >
+          ${renderShapeSvgElement(slot, {
+            fill: 'transparent',
+            stroke: 'none',
+            strokeWidth: 0,
+            opacity: 1,
+          })}
+        </g>`,
+    )
+    .join('');
+
+  // Pass 4: Placed pieces rendered on top in full wooden color.
+  const placedPiecesHtml = silhouette.slots
+    .filter((slot) => placedSet.has(slot.slotId))
+    .map(
+      (slot) => `
+        <g
+          class="tangram-slot is-placed"
+          data-slot-id="${slot.slotId}"
+          transform="translate(${slot.x}, ${slot.y}) rotate(${slot.rotation || 0})"
+          style="cursor:default;"
+        >
+          ${renderShapeSvgElement(slot, {
+            fill: slot.color,
+            stroke: '#1E293B',
+            strokeWidth: 3.2,
+            opacity: 1,
+          })}
+        </g>`,
+    )
+    .join('');
+
+  return `
+    <g class="tangram-shadow-silhouette" data-shadow-mode="true" aria-hidden="true">
+      <g class="tangram-shadow-outline">${outerHaloHtml}</g>
+      <g class="tangram-shadow-fill">${unifiedShadowFillHtml}</g>
+    </g>
+    ${openHitAreasHtml}
+    ${placedPiecesHtml}
+  `;
+}
+
 /** Render a standalone miniature preview SVG for a tray piece button. */
 function renderTrayPiecePreview(slot) {
   const pad = 16;
@@ -362,6 +565,7 @@ function renderTrayPiecePreview(slot) {
  */
 export function mountTangram(container) {
   let mode = 'build'; // 'build' | 'free'
+  let shadowMode = false; // false = Guided (⭐), true = Shadow-Only Hard Mode (⭐⭐⭐)
   let activeFigureIndex = 0;
   let placedSlotIds = new Set();
   let placedPieceIds = new Set(); // piece index strings
@@ -440,6 +644,25 @@ export function mountTangram(container) {
 
   const renderBuildMode = () => {
     const silhouette = getActiveSilhouette();
+    const selectedPiece =
+      selectedTrayIndex !== null ? silhouette.slots[selectedTrayIndex] : null;
+
+    const difficultyBtnsHtml = TANGRAM_BUILD_DIFFICULTIES.map((tier) => {
+      const isActive = tier.shadowMode === shadowMode;
+      return `
+        <button
+          type="button"
+          class="tier-btn tangram-tier-btn ${isActive ? 'active' : ''}"
+          data-tangram-shadow="${tier.shadowMode ? 'true' : 'false'}"
+          aria-pressed="${isActive ? 'true' : 'false'}"
+          aria-label="${t(tier.labelKey)}"
+        >
+          <span class="tier-stars" aria-hidden="true">${tier.stars}</span>
+          <span class="tier-icon" aria-hidden="true">${tier.shadowMode ? '🌑' : '📐'}</span>
+          <span class="tier-text-label">${t(tier.labelKey)}</span>
+        </button>`;
+    }).join('');
+
     const figureTabsHtml = TANGRAM_SILHOUETTES.map(
       (fig, idx) => `
         <button
@@ -453,34 +676,10 @@ export function mountTangram(container) {
         </button>`,
     ).join('');
 
-    const slotsSvgHtml = silhouette.slots
-      .map((slot) => {
-        const isPlaced = placedSlotIds.has(slot.slotId);
-        const selectedPiece =
-          selectedTrayIndex !== null ? silhouette.slots[selectedTrayIndex] : null;
-        const isCompatibleHint =
-          !isPlaced && selectedPiece && isPieceCompatibleWithSlot(selectedPiece, slot);
-        const style = isPlaced
-          ? { fill: slot.color, stroke: '#1E293B', strokeWidth: 3.2, opacity: 1 }
-          : {
-              fill: isCompatibleHint ? 'rgba(99, 102, 241, 0.22)' : 'rgba(148, 163, 184, 0.20)',
-              stroke: isCompatibleHint ? '#4F46E5' : '#64748B',
-              strokeWidth: isCompatibleHint ? 3.5 : 2.6,
-              dash: '8 6',
-              opacity: 1,
-            };
-
-        return `
-          <g
-            class="tangram-slot ${isPlaced ? 'is-placed' : 'is-open'} ${isCompatibleHint ? 'is-target-hint' : ''}"
-            data-slot-id="${slot.slotId}"
-            transform="translate(${slot.x}, ${slot.y}) rotate(${slot.rotation || 0})"
-            style="cursor:${isPlaced ? 'default' : 'pointer'};"
-          >
-            ${renderShapeSvgElement(slot, style)}
-          </g>`;
-      })
-      .join('');
+    const slotsSvgHtml = renderTangramBuildSlotsMarkup(silhouette, placedSlotIds, {
+      shadowMode,
+      selectedPiece,
+    });
 
     const dragPreviewHtml =
       activeDrag && activeDrag.mode === 'build'
@@ -525,12 +724,16 @@ export function mountTangram(container) {
       : `<p class="activity-hint" style="margin:8px 0 0;">${t('play.tangram.buildHint')}</p>`;
 
     return `
+      <div class="tangram-tier-bar" role="group" aria-label="${t('play.tangram.chooseDifficulty')}">
+        ${difficultyBtnsHtml}
+      </div>
+
       <div class="tangram-fig-bar" role="group" aria-label="${t('play.tangram.chooseFigure')}">
         ${figureTabsHtml}
       </div>
 
       <div class="tangram-workspace">
-        <div class="tangram-board-wrap ${figureSolved ? 'is-solved' : ''}">
+        <div class="tangram-board-wrap ${figureSolved ? 'is-solved' : ''} ${shadowMode ? 'is-shadow-mode' : ''}">
           <svg
             id="tangram-board-svg"
             class="tangram-board-svg"
@@ -614,6 +817,16 @@ export function mountTangram(container) {
   const wireBuildEvents = () => {
     const silhouette = getActiveSilhouette();
     const boardSvg = container.querySelector('#tangram-board-svg');
+
+    container.querySelectorAll('[data-tangram-shadow]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextShadow = btn.getAttribute('data-tangram-shadow') === 'true';
+        if (nextShadow === shadowMode) return;
+        playTap();
+        shadowMode = nextShadow;
+        render();
+      });
+    });
 
     container.querySelectorAll('[data-tangram-fig]').forEach((btn) => {
       btn.addEventListener('click', () => {

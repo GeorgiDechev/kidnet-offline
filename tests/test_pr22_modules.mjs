@@ -24,7 +24,7 @@
  * 7. 100% BG/EN i18n parity across `bg.json`, `en.json`, `bg.js`, `en.js` for
  *    all 24 figures, 3 tiers, and 3 modes.
  * 8. Fail-closed state & signed SHA-256 JSON Backup backward compatibility.
- * 9. Service Worker `kidnet-offline-v24`, Range 206 preservation, Caregiver
+ * 9. Service Worker `kidnet-offline-v25`, Range 206 preservation, Caregiver
  *    `v24` fallback, CSS `>= 48px` touch targets, and Case B incremental audio
  *    pack parity (`822` MP3 clips: `413` BG + `409` EN; `123` WebP untouched).
  */
@@ -419,14 +419,14 @@ test('Legacy localStorage state and signed SHA-256 JSON Backups remain 100% comp
 
 /* ---------- 9. Service Worker v23, CSS Touch Targets & Case B Incremental Audio ---------- */
 
-test('SW v24 precache parity, Range 206, CSS >= 48px targets, and exact Case B audio/photo counts hold', () => {
+test('SW v25 precache parity, Range 206, CSS >= 48px targets, and exact Case B audio/photo counts hold', () => {
   const swText = fs.readFileSync(path.join(REPO_ROOT, 'sw.js'), 'utf-8');
-  assert.match(swText, /const CACHE_NAME = 'kidnet-offline-v24';/);
+  assert.match(swText, /const CACHE_NAME = 'kidnet-offline-v25';/);
   assert.match(swText, /importScripts\('\.\/js\/core\/sw_range\.js'\);/);
   assert.match(swText, /buildRangeResponse/);
 
   const caregiverText = fs.readFileSync(path.join(REPO_ROOT, 'js', 'core', 'caregiver.js'), 'utf-8');
-  assert.match(caregiverText, /kidnet-offline-v24/);
+  assert.match(caregiverText, /kidnet-offline-v25/);
 
   const cssText = fs.readFileSync(path.join(REPO_ROOT, 'css', 'styles.css'), 'utf-8');
   assert.match(cssText, /\.dots-tier-btn\s*\{[\s\S]*?min-height:\s*48px;/);

@@ -25,9 +25,11 @@ import { MAZE_THEME_SVGS } from '../data/svg_library.js';
 import { awardActivityStar } from '../core/state.js';
 
 export const MAZE_LEVELS = [
-  { id: 'easy', rows: 5, cols: 5, labelKey: 'play.maze.levels.easy' },
-  { id: 'medium', rows: 7, cols: 7, labelKey: 'play.maze.levels.medium' },
-  { id: 'hard', rows: 9, cols: 9, labelKey: 'play.maze.levels.hard' },
+  { id: 'easy', rows: 5, cols: 5, stars: '⭐', labelKey: 'play.maze.levels.easy' },
+  { id: 'medium', rows: 7, cols: 7, stars: '⭐', labelKey: 'play.maze.levels.medium' },
+  { id: 'hard', rows: 9, cols: 9, stars: '⭐⭐', labelKey: 'play.maze.levels.hard' },
+  { id: 'challenge', rows: 11, cols: 11, stars: '⭐⭐⭐', labelKey: 'play.maze.levels.challenge' },
+  { id: 'master', rows: 13, cols: 13, stars: '⭐⭐⭐', labelKey: 'play.maze.levels.master' },
 ];
 
 export const MAZE_THEMES = [
@@ -301,6 +303,95 @@ export function traceStraightCorridor(maze, fromCell, toCell) {
   return steps;
 }
 
+/**
+ * Count the number of dead-end cells (cells with 3 closed walls, excluding
+ * start and goal) to verify branching complexity on larger challenge mazes.
+ *
+ * @param {object} maze
+ * @returns {number}
+ */
+export function countMazeDeadEnds(maze) {
+  if (!maze || !Array.isArray(maze.grid)) {
+    return 0;
+  }
+  let deadEnds = 0;
+  for (let r = 0; r < maze.rows; r += 1) {
+    for (let c = 0; c < maze.cols; c += 1) {
+      if (
+        (r === maze.start.row && c === maze.start.col) ||
+        (r === maze.goal.row && c === maze.goal.col)
+      ) {
+        continue;
+      }
+      const w = maze.grid[r][c].walls;
+      const closed = (w.top ? 1 : 0) + (w.right ? 1 : 0) + (w.bottom ? 1 : 0) + (w.left ? 1 : 0);
+      if (closed === 3) {
+        deadEnds += 1;
+      }
+    }
+  }
+  return deadEnds;
+}
+
+/**
+ * Find a short wall-free step sequence (<= `maxSteps`, default 3) between
+ * `fromCell` and `toCell` so finger/stylus dragging smoothly rounds 90-degree
+ * corners inside tighter 11×11 and 13×13 corridors without ever crossing walls.
+ *
+ * @param {object} maze
+ * @param {{ row: number, col: number }} fromCell
+ * @param {{ row: number, col: number }} toCell
+ * @param {number} [maxSteps=3]
+ * @returns {Array<{ row: number, col: number }>}
+ */
+export function findShortDragPath(maze, fromCell, toCell, maxSteps = 3) {
+  if (!isInBounds(maze, fromCell) || !isInBounds(maze, toCell)) {
+    return [];
+  }
+  if (fromCell.row === toCell.row && fromCell.col === toCell.col) {
+    return [];
+  }
+  const limit = Math.max(1, Math.min(4, Math.floor(Number(maxSteps) || 3)));
+  const manhattan = Math.abs(toCell.row - fromCell.row) + Math.abs(toCell.col - fromCell.col);
+  if (manhattan > limit) {
+    return [];
+  }
+
+  const keyOf = (r, c) => `${r},${c}`;
+  const queue = [{ row: fromCell.row, col: fromCell.col, depth: 0 }];
+  const parentMap = new Map();
+  parentMap.set(keyOf(fromCell.row, fromCell.col), null);
+
+  let head = 0;
+  while (head < queue.length) {
+    const curr = queue[head];
+    head += 1;
+    if (curr.depth >= limit) {
+      continue;
+    }
+    for (const dir of DIRECTIONS) {
+      const next = { row: curr.row + dir.dr, col: curr.col + dir.dc };
+      const nextKey = keyOf(next.row, next.col);
+      if (parentMap.has(nextKey) || !canMove(maze, curr, next)) {
+        continue;
+      }
+      parentMap.set(nextKey, curr);
+      if (next.row === toCell.row && next.col === toCell.col) {
+        const steps = [];
+        let cursor = next;
+        while (cursor && !(cursor.row === fromCell.row && cursor.col === fromCell.col)) {
+          steps.push({ row: cursor.row, col: cursor.col });
+          cursor = parentMap.get(keyOf(cursor.row, cursor.col)) || null;
+        }
+        steps.reverse();
+        return steps;
+      }
+      queue.push({ row: next.row, col: next.col, depth: curr.depth + 1 });
+    }
+  }
+  return [];
+}
+
 /** Render a filled golden star SVG for the victory banner. */
 function renderVictoryStar() {
   return `<svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">
@@ -500,7 +591,10 @@ export function mountMaze(container) {
     const themeArt = MAZE_THEME_SVGS[theme.id] || MAZE_THEME_SVGS.bunny;
     const viewW = maze.cols * CELL_SIZE + PAD * 2;
     const viewH = maze.rows * CELL_SIZE + PAD * 2;
-    const wallWidth = maze.cols >= 9 ? 6.5 : maze.cols >= 7 ? 7.5 : 8.5;
+    const wallWidth =
+      maze.cols >= 13 ? 5.5 : maze.cols >= 11 ? 6 : maze.cols >= 9 ? 6.5 : maze.cols >= 7 ? 7.5 : 8.5;
+    const trailGlowWidth = maze.cols >= 11 ? 18 : 22;
+    const trailCoreWidth = maze.cols >= 11 ? 8 : 9;
 
     // Subtle corridor center dots for pre-readers to spot cell centers easily
     const dotsParts = [];
@@ -567,7 +661,7 @@ export function mountMaze(container) {
           points="${trailPts}"
           fill="none"
           stroke="${theme.trail}"
-          stroke-width="22"
+          stroke-width="${trailGlowWidth}"
           stroke-linecap="round"
           stroke-linejoin="round"
           opacity="0.34"
@@ -577,7 +671,7 @@ export function mountMaze(container) {
           points="${trailPts}"
           fill="none"
           stroke="${theme.accent}"
-          stroke-width="9"
+          stroke-width="${trailCoreWidth}"
           stroke-linecap="round"
           stroke-linejoin="round"
           opacity="0.85"
@@ -603,8 +697,16 @@ export function mountMaze(container) {
   const render = () => {
     const levelBtnsHtml = MAZE_LEVELS.map(
       (lvl) => `
-        <button type="button" class="tier-btn ${lvl.id === levelId ? 'active' : ''}" data-maze-level="${lvl.id}">
-          ${t(lvl.labelKey)}
+        <button
+          type="button"
+          class="tier-btn maze-tier-btn ${lvl.id === levelId ? 'active' : ''}"
+          data-maze-level="${lvl.id}"
+          aria-pressed="${lvl.id === levelId ? 'true' : 'false'}"
+          aria-label="${t(lvl.labelKey)}"
+        >
+          <span class="tier-stars" aria-hidden="true">${lvl.stars}</span>
+          <span class="tier-count" aria-hidden="true">${lvl.rows}×${lvl.cols}</span>
+          <span class="tier-text-label">${t(lvl.labelKey)}</span>
         </button>`,
     ).join('');
 
@@ -642,7 +744,9 @@ export function mountMaze(container) {
     container.innerHTML = `
       <div class="maze-panel">
         <div class="game-controls">
-          ${levelBtnsHtml}
+          <div class="tool-group maze-tier-group" role="group" aria-label="${t('play.maze.chooseDifficulty')}">
+            ${levelBtnsHtml}
+          </div>
           <span class="timer-chip">${t('play.maze.starsLabel', { count: stars })}</span>
           <button type="button" id="btn-maze-hint" class="pill-btn accent-btn maze-hint-btn" ${solved ? 'disabled' : ''}>
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
@@ -793,13 +897,15 @@ export function mountMaze(container) {
         if (!cell) return;
         if (cell.row === heroCell.row && cell.col === heroCell.col) return;
 
-        // Strictly wall-blocked cell-by-cell or straight-corridor step validation
+        // Strictly wall-blocked cell-by-cell, straight-corridor, or short 90-degree corner drag validation
         if (canMove(maze, heroCell, cell)) {
           applyValidatedStep(cell, false);
         } else {
           const straightSteps = traceStraightCorridor(maze, heroCell, cell);
-          if (straightSteps.length > 0) {
-            for (const stepCell of straightSteps) {
+          const dragSteps =
+            straightSteps.length > 0 ? straightSteps : findShortDragPath(maze, heroCell, cell, 3);
+          if (dragSteps.length > 0) {
+            for (const stepCell of dragSteps) {
               if (!applyValidatedStep(stepCell, false) || solved) {
                 break;
               }

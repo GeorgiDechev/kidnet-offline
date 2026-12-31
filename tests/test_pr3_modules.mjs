@@ -136,8 +136,12 @@ test('Shape & Color Sorting generator validates categories, baskets, and answer 
   }
 });
 
-test('Coloring Book validator confirms 6 valid templates each with >= 5 distinct data-region elements', () => {
-  assert.equal(COLORING_TEMPLATES.length, 6);
+test('Coloring Book validator confirms >= 6 valid templates (preserving all 6 originals) each with >= 5 distinct data-region elements', () => {
+  assert.ok(COLORING_TEMPLATES.length >= 6);
+  const templateIds = COLORING_TEMPLATES.map((tpl) => tpl.id);
+  for (const orig of ['dino', 'rocket', 'whale', 'firetruck', 'butterfly', 'castle']) {
+    assert.ok(templateIds.includes(orig), `Original coloring template "${orig}" must remain intact`);
+  }
   const result = validateColoringTemplates(COLORING_TEMPLATES);
   assert.equal(result.ok, true, `Validation errors: ${result.errors.join('; ')}`);
 

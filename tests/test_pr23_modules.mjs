@@ -24,7 +24,7 @@
  *    is missing or corrupted).
  * 5. 100% BG/EN i18n parity across `bg.json`, `en.json`, `bg.js`, `en.js` for
  *    all PR #23 tier, pack, hint, and challenge item labels.
- * 6. Service Worker `kidnet-offline-v24`, Range `206`, Caregiver `v24` fallback,
+ * 6. Service Worker `kidnet-offline-v25`, Range `206`, Caregiver `v25` fallback,
  *    CSS `>= 48px` touch targets, preserved `pointer_guard.js` & 13-color
  *    `TRACING_COLOR_PALETTE`, and Case A exact audio/photo asset invariance
  *    (`822` MP3 clips: `413` BG + `409` EN; `123` WebP photos untouched).
@@ -441,16 +441,16 @@ test('All PR #23 Tracing Studio difficulty, ghost-guide, and challenge shape i18
   }
 });
 
-/* ---------- 6. SW v24, Range 206, CSS >= 48px Targets, Palette/Guard & Case A Audio Invariance ---------- */
+/* ---------- 6. SW v25, Range 206, CSS >= 48px Targets, Palette/Guard & Case A Audio Invariance ---------- */
 
-test('SW v24, Range 206, CSS >= 48px touch targets, stylus palm guard, 13-color palette, and Case A audio invariance hold', () => {
+test('SW v25, Range 206, CSS >= 48px touch targets, stylus palm guard, 13-color palette, and Case A audio invariance hold', () => {
   const swText = fs.readFileSync(path.join(REPO_ROOT, 'sw.js'), 'utf-8');
-  assert.match(swText, /const CACHE_NAME = 'kidnet-offline-v24';/);
+  assert.match(swText, /const CACHE_NAME = 'kidnet-offline-v25';/);
   assert.match(swText, /importScripts\('\.\/js\/core\/sw_range\.js'\);/);
   assert.match(swText, /buildRangeResponse/);
 
   const caregiverText = fs.readFileSync(path.join(REPO_ROOT, 'js', 'core', 'caregiver.js'), 'utf-8');
-  assert.match(caregiverText, /kidnet-offline-v24/);
+  assert.match(caregiverText, /kidnet-offline-v25/);
 
   const tracingSrc = fs.readFileSync(path.join(REPO_ROOT, 'js', 'modules', 'tracing.js'), 'utf-8');
   assert.match(tracingSrc, /createPointerGuard/);

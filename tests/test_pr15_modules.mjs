@@ -420,9 +420,12 @@ test('Backup Compatibility: imports legacy PR #14 JSON backup cleanly and roundt
 
 /* ---------- 3. Module C1: Montessori Tangram & Geometric Builder ---------- */
 
-test('Tangram: all 8 silhouettes have 4–6 valid bounded pieces, audio clips, snap-to-slot & completion logic', () => {
-  assert.equal(TANGRAM_SILHOUETTES.length, 8);
-  assert.equal(new Set(TANGRAM_SILHOUETTES.map((s) => s.id)).size, 8);
+test('Tangram: all silhouettes (>= 8, preserving original 8) have 4–6 valid bounded pieces, audio clips, snap-to-slot & completion logic', () => {
+  assert.ok(TANGRAM_SILHOUETTES.length >= 8);
+  assert.equal(new Set(TANGRAM_SILHOUETTES.map((s) => s.id)).size, TANGRAM_SILHOUETTES.length);
+  for (const orig of ['house', 'rocket', 'fish', 'cat', 'pine_tree', 'boat', 'butterfly', 'dinosaur']) {
+    assert.ok(getSilhouetteById(orig), `Original tangram silhouette "${orig}" must remain intact`);
+  }
 
   for (const sil of TANGRAM_SILHOUETTES) {
     assert.equal(getSilhouetteById(sil.id), sil);
