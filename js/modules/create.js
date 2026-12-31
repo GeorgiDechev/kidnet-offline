@@ -28,6 +28,13 @@ import {
   resolveSafeSubtab,
 } from '../core/age_filter.js';
 import { playTap } from '../core/sfx.js';
+import {
+  SHARED_COLOR_PALETTE,
+  SHARED_PALETTE_HEXES,
+  resolveSafePaletteHex,
+  renderPaletteSwatchesHtml,
+  syncPaletteSwatchSelection,
+} from '../core/palette.js';
 import { mountColoring } from './coloring.js';
 import { mountTracing } from './tracing.js';
 import { mountConnectDots } from './connect_dots.js';
@@ -39,16 +46,24 @@ const CANVAS_W = 1200;
 const CANVAS_H = 750;
 const MAX_UNDO_STEPS = 15;
 
-const PALETTE = [
-  '#1E293B', // charcoal
-  '#EF4444', // red
-  '#F97316', // orange
-  '#FACC15', // yellow
-  '#22C55E', // green
-  '#3B82F6', // blue
-  '#8B5CF6', // purple
-  '#EC4899', // pink
-];
+export const SKETCH_PALETTE = SHARED_PALETTE_HEXES;
+const PALETTE = SKETCH_PALETTE;
+export const DEFAULT_SKETCH_BRUSH_HEX = '#1565C0';
+
+/**
+ * Resolve the effective Canvas2D stroke/fill hex color for Free Sketchpad.
+ * Keeps the dedicated eraser mode separate while allowing `#FFFFFF` as a normal
+ * white brush over colored strokes/fills, failing closed on invalid inputs.
+ * @param {'brush'|'eraser'|'stamp'} mode
+ * @param {unknown} selectedHex
+ * @returns {string}
+ */
+export function resolveSketchStrokeColor(mode, selectedHex) {
+  if (mode === 'eraser') {
+    return '#FFFFFF';
+  }
+  return resolveSafePaletteHex(selectedHex, { fallbackHex: DEFAULT_SKETCH_BRUSH_HEX });
+}
 
 const BRUSH_SIZES = [
   { id: 's', labelKey: 'create.sizeS', px: 8 },
@@ -183,7 +198,9 @@ export function mountCreate(container, options = {}) {
       ? 'xylophone'
       : resolveSafeSubtab('create', options.initialSubtab, createTabIds, getAgeProfile()); // 'sketch' | 'tracing' | 'connectDots' | 'musicStudio' | 'coloring' | 'stickerSandbox' | 'xylophone'
   let unmountSub = null;
-  let brushColor = PALETTE[5];
+  let brushColor = resolveSafePaletteHex(DEFAULT_SKETCH_BRUSH_HEX, {
+    fallbackHex: DEFAULT_SKETCH_BRUSH_HEX,
+  });
   let brushSizePx = BRUSH_SIZES[1].px;
   let toolMode = 'brush'; // 'brush' | 'eraser' | 'stamp'
   let activeStamp = 'star';
@@ -299,16 +316,12 @@ export function mountCreate(container, options = {}) {
   };
 
   const renderSketch = () => {
-    const swatchesHtml = PALETTE.map(
-      (hex) => `
-        <button
-          type="button"
-          class="color-swatch ${toolMode === 'brush' && brushColor === hex ? 'active' : ''}"
-          data-color="${hex}"
-          style="background:${hex};"
-          aria-label="${hex}"
-        ></button>`,
-    ).join('');
+    const swatchesHtml = renderPaletteSwatchesHtml(SHARED_COLOR_PALETTE, {
+      selectedHex: brushColor,
+      isToolActive: toolMode !== 'eraser',
+      dataAttr: 'data-color',
+      lang: getLang(),
+    });
 
     const sizesHtml = BRUSH_SIZES.map(
       (s) => `
@@ -326,11 +339,16 @@ export function mountCreate(container, options = {}) {
 
     return `
       <div class="studio-toolbar">
-        <div class="tool-group">
+        <div class="palette-grid" role="group" aria-label="${t('create.connectDots.colorPalette')}">
           ${swatchesHtml}
-          <button type="button" id="btn-eraser" class="studio-action-btn ${toolMode === 'eraser' ? 'active' : ''}">${t('create.eraser')}</button>
         </div>
         <div class="tool-group">
+          <button
+            type="button"
+            id="btn-eraser"
+            class="studio-action-btn ${toolMode === 'eraser' ? 'active' : ''}"
+            aria-pressed="${toolMode === 'eraser' ? 'true' : 'false'}"
+          >${t('create.eraser')}</button>
           ${sizesHtml}
         </div>
       </div>
@@ -422,7 +440,7 @@ export function mountCreate(container, options = {}) {
 
       if (toolMode === 'stamp') {
         const scale = brushSizePx === 8 ? 0.75 : brushSizePx === 34 ? 1.45 : 1.05;
-        drawStamp(bufferCtx, activeStamp, pt.x, pt.y, brushColor, scale);
+        drawStamp(bufferCtx, activeStamp, pt.x, pt.y, resolveSketchStrokeColor('stamp', brushColor), scale);
         syncBufferToVisible(ctx);
         playPop();
         activePointerId = null;
@@ -431,7 +449,7 @@ export function mountCreate(container, options = {}) {
 
       lastX = pt.x;
       lastY = pt.y;
-      const strokeColor = toolMode === 'eraser' ? '#FFFFFF' : brushColor;
+      const strokeColor = resolveSketchStrokeColor(toolMode, brushColor);
       const width = getStrokeWidth(event);
       bufferCtx.fillStyle = strokeColor;
       bufferCtx.beginPath();
@@ -444,7 +462,7 @@ export function mountCreate(container, options = {}) {
       if (activePointerId !== event.pointerId || toolMode === 'stamp') return;
       event.preventDefault();
       const pt = toCanvasPoint(event);
-      const strokeColor = toolMode === 'eraser' ? '#FFFFFF' : brushColor;
+      const strokeColor = resolveSketchStrokeColor(toolMode, brushColor);
       bufferCtx.strokeStyle = strokeColor;
       bufferCtx.lineWidth = getStrokeWidth(event);
       bufferCtx.lineCap = 'round';
@@ -465,21 +483,39 @@ export function mountCreate(container, options = {}) {
     canvas.addEventListener('pointerup', endStroke);
     canvas.addEventListener('pointercancel', endStroke);
 
+    const syncSketchToolStates = () => {
+      syncPaletteSwatchSelection(container, 'data-color', brushColor, toolMode !== 'eraser');
+      const eraserBtn = container.querySelector('#btn-eraser');
+      if (eraserBtn) {
+        const isEraser = toolMode === 'eraser';
+        eraserBtn.classList.toggle('active', isEraser);
+        eraserBtn.setAttribute('aria-pressed', isEraser ? 'true' : 'false');
+      }
+      container.querySelectorAll('.stamp-btn[data-stamp]').forEach((stBtn) => {
+        stBtn.classList.toggle(
+          'active',
+          toolMode === 'stamp' && stBtn.getAttribute('data-stamp') === activeStamp,
+        );
+      });
+    };
+
     container.querySelectorAll('.color-swatch[data-color]').forEach((btn) => {
       btn.addEventListener('click', () => {
         playPop();
-        brushColor = btn.getAttribute('data-color');
+        brushColor = resolveSafePaletteHex(btn.getAttribute('data-color'), {
+          fallbackHex: DEFAULT_SKETCH_BRUSH_HEX,
+        });
         if (toolMode === 'eraser') {
           toolMode = 'brush';
         }
-        render();
+        syncSketchToolStates();
       });
     });
 
     container.querySelector('#btn-eraser')?.addEventListener('click', () => {
       playPop();
       toolMode = toolMode === 'eraser' ? 'brush' : 'eraser';
-      render();
+      syncSketchToolStates();
     });
 
     container.querySelectorAll('.size-btn[data-size]').forEach((btn) => {

@@ -21,20 +21,21 @@ import {
   stopSpeech,
 } from '../core/audio.js';
 import { awardActivityStar } from '../core/state.js';
+import {
+  TRACING_COLOR_PALETTE,
+  TRACING_PALETTE_HEXES,
+  resolveSafePaletteHex,
+  renderPaletteSwatchesHtml,
+  syncPaletteSwatchSelection,
+} from '../core/palette.js';
 
 export const TRACING_CANVAS_W = 800;
 export const TRACING_CANVAS_H = 600;
 export const DEFAULT_TOLERANCE = 0.12;
 export const COMPLETION_THRESHOLD = 0.8;
 
-const CRAYON_COLORS = [
-  '#4F46E5', // indigo
-  '#EF4444', // red
-  '#F97316', // orange
-  '#16A34A', // green
-  '#0284C7', // sky blue
-  '#EC4899', // pink
-];
+export const TRACING_CRAYON_COLORS = TRACING_PALETTE_HEXES;
+const CRAYON_COLORS = TRACING_CRAYON_COLORS;
 
 /** Generate an elliptical arc polyline in normalized `[0..1, 0..1]` coordinates. */
 function makeArc(cx, cy, rx, ry, startDeg, endDeg, steps = 18) {
@@ -1054,7 +1055,10 @@ export function getTemplatesForPack(packId, lang) {
 export function mountTracing(container) {
   let activePack = 'lines'; // 'lines' | 'shapes' | 'numbers' | 'letters'
   let activeIndex = 0;
-  let activeColor = CRAYON_COLORS[0];
+  let activeColor = resolveSafePaletteHex(CRAYON_COLORS[0], {
+    tracingOnly: true,
+    fallbackHex: CRAYON_COLORS[0],
+  });
   let userStrokes = []; // Array<{ color: string, points: Array<{ x: number, y: number, width: number }> }>
   let sampledPoints = []; // Normalized points across all drawn strokes
   let completed = false;
@@ -1404,16 +1408,11 @@ export function mountTracing(container) {
       })
       .join('');
 
-    const crayonsHtml = CRAYON_COLORS.map(
-      (hex) => `
-        <button
-          type="button"
-          class="color-swatch ${hex === activeColor ? 'active' : ''}"
-          data-trace-color="${hex}"
-          style="background:${hex};"
-          aria-label="${hex}"
-        ></button>`,
-    ).join('');
+    const crayonsHtml = renderPaletteSwatchesHtml(TRACING_COLOR_PALETTE, {
+      selectedHex: activeColor,
+      dataAttr: 'data-trace-color',
+      lang: getLang(),
+    });
 
     container.innerHTML = `
       <div class="tracing-panel">
@@ -1450,7 +1449,7 @@ export function mountTracing(container) {
             </div>
           </div>
 
-          <div class="tool-group">
+          <div class="palette-grid palette-grid--tracing" role="group" aria-label="${t('create.connectDots.colorPalette')}">
             ${crayonsHtml}
           </div>
 
@@ -1510,10 +1509,11 @@ export function mountTracing(container) {
     container.querySelectorAll('[data-trace-color]').forEach((btn) => {
       btn.addEventListener('click', () => {
         playPop();
-        activeColor = btn.getAttribute('data-trace-color') || CRAYON_COLORS[0];
-        container.querySelectorAll('[data-trace-color]').forEach((sw) => {
-          sw.classList.toggle('active', sw.getAttribute('data-trace-color') === activeColor);
+        activeColor = resolveSafePaletteHex(btn.getAttribute('data-trace-color'), {
+          tracingOnly: true,
+          fallbackHex: CRAYON_COLORS[0],
         });
+        syncPaletteSwatchSelection(container, 'data-trace-color', activeColor, true);
       });
     });
 

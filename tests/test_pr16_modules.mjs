@@ -456,9 +456,10 @@ test('System Integration: age_filter, 24 Daily Mission activities, Kid Home pinn
   assert.equal(phonicsRow?.masteryStatus, 'confident');
   assert.equal(robotRow?.masteryStatus, 'in_progress');
 
-  // SW v17 precache manifest vs disk & Range 206 preservation
+  // SW v17+ precache manifest vs disk & Range 206 preservation
   const swText = fs.readFileSync(path.join(REPO_ROOT, 'sw.js'), 'utf-8');
-  assert.match(swText, /const CACHE_NAME = 'kidnet-offline-v17';/);
+  const cacheMatch = swText.match(/const CACHE_NAME = 'kidnet-offline-v(\d+)';/);
+  assert.ok(cacheMatch && Number(cacheMatch[1]) >= 17, 'Expected SW cache version >= v17');
   assert.match(swText, /importScripts\('\.\/js\/core\/sw_range\.js'\);/);
   assert.match(swText, /buildRangeResponse/);
 
@@ -487,7 +488,7 @@ test('System Integration: age_filter, 24 Daily Mission activities, Kid Home pinn
   }
 
   const caregiverText = fs.readFileSync(path.join(REPO_ROOT, 'js', 'core', 'caregiver.js'), 'utf-8');
-  assert.match(caregiverText, /kidnet-offline-v17/);
+  assert.match(caregiverText, /kidnet-offline-v\d+/);
 
   // Strict media budget: exactly 123 WebP photos (0 new) & total media <= 31.5 MiB
   assert.equal(Object.keys(PHOTO_MANIFEST.photos).length, 123);

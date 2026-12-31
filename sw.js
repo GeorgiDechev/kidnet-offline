@@ -15,7 +15,7 @@
 
 importScripts('./js/core/sw_range.js');
 
-const CACHE_NAME = 'kidnet-offline-v17';
+const CACHE_NAME = 'kidnet-offline-v18';
 const AUDIO_PRECACHE_CONCURRENCY = 5;
 const PROGRESS_BROADCAST_INTERVAL = 8;
 
@@ -37,6 +37,7 @@ const PRECACHE_ASSETS = [
   './js/core/kid_home.js',
   './js/core/scaffolding.js',
   './js/core/media.js',
+  './js/core/palette.js',
   './js/core/i18n.js',
   './js/core/sha256.js',
   './js/core/daily_mission.js',
