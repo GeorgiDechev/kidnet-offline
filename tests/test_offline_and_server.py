@@ -177,6 +177,7 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 ("js/core/daily_mission.js", "text/javascript"),
                 ("js/core/screen_timer.js", "text/javascript"),
                 ("js/core/backup.js", "text/javascript"),
+                ("js/core/artwork_store.js", "text/javascript"),
                 ("js/core/sw_range.js", "text/javascript"),
                 ("js/modules/maze.js", "text/javascript"),
                 ("js/modules/memory_match.js", "text/javascript"),
@@ -356,10 +357,10 @@ class TestOfflineAuditAndServer(unittest.TestCase):
             server.server_close()
             thread.join(timeout=5)
 
-    def test_sw_v21_precache_manifest_matches_disk(self) -> None:
-        """Verify SW v21 precache manifest lists every core asset on disk and keeps Range 206."""
+    def test_sw_v22_precache_manifest_matches_disk(self) -> None:
+        """Verify SW v22 precache manifest lists every core asset on disk and keeps Range 206."""
         sw_text = (REPO_ROOT / "sw.js").read_text(encoding="utf-8")
-        self.assertIn("const CACHE_NAME = 'kidnet-offline-v21';", sw_text)
+        self.assertIn("const CACHE_NAME = 'kidnet-offline-v22';", sw_text)
         self.assertIn("importScripts('./js/core/sw_range.js');", sw_text)
         self.assertIn("buildRangeResponse", sw_text)
 

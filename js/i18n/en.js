@@ -195,7 +195,15 @@ export default {
     "presetShowAll": "Show All (24)",
     "minVisibleError": "At least {min} activities must remain visible.",
     "presetApplied34": "Applied Ages 3–4 preset ({visible}/{total} visible activities).",
-    "presetAppliedAll": "All {total} activities are now visible."
+    "presetAppliedAll": "All {total} activities are now visible.",
+    "galleryTitle": "My Gallery (Offline Artworks)",
+    "galleryDesc": "Saved drawings are stored locally in IndexedDB on this device (up to 24 items) and never bloat JSON backups.",
+    "galleryCountLabel": "{count} / {max} artworks",
+    "clearGalleryBtn": "Clear Gallery",
+    "clearGalleryConfirm": "Are you sure? Only saved artworks will be deleted (stars and stickers stay safe).",
+    "clearGalleryYes": "Yes, clear",
+    "clearGalleryDone": "Gallery cleared.",
+    "clearGalleryError": "Could not clear the gallery."
   },
   "explore": {
     "title": "Space Planetarium",
@@ -2499,6 +2507,16 @@ export default {
     "galleryEmpty": "No saved drawings yet.",
     "galleryLoad": "Open",
     "galleryDelete": "Delete",
+    "galleryOpen": "My Gallery",
+    "galleryCount": "{count} / {max}",
+    "gallerySourceSketch": "Sketchpad",
+    "gallerySourceColoring": "Coloring",
+    "galleryReopenCanvas": "Open on Canvas",
+    "galleryDeleteArm": "Tap again to delete",
+    "galleryDeletedNotice": "Artwork removed.",
+    "galleryClose": "Close",
+    "galleryPreviewLabel": "Artwork preview",
+    "galleryStorageFullError": "Storage is unavailable or full on this device.",
     "xyloHint": "Tap the rainbow bars or slide your finger to play music!",
     "musicStudio": {
       "prompt": "Play the xylophone or piano, or repeat the melody!",

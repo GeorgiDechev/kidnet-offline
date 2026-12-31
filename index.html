@@ -553,6 +553,47 @@
           </div>
         </section>
 
+        <!-- My Gallery Offline Artwork Storage card (IndexedDB, up to 24 artworks) -->
+        <section class="dash-section dash-section-wide caregiver-gallery-section" id="caregiver-gallery-section" aria-live="polite">
+          <div class="offline-status-header">
+            <h3 class="dash-section-title" data-i18n="caregiver.galleryTitle">Моята галерия (Офлайн рисунки)</h3>
+            <span id="dash-gallery-count" class="offline-badge offline-badge-ready">0 / 24</span>
+          </div>
+          <p class="backup-hint" data-i18n="caregiver.galleryDesc">
+            Запазените рисунки се съхраняват само в IndexedDB на устройството (до 24 броя) и не натоварват JSON резервното копие.
+          </p>
+          <div class="action-row" id="clear-gallery-initial-row">
+            <button
+              id="btn-clear-gallery"
+              type="button"
+              class="pill-btn secondary-btn"
+              data-i18n="caregiver.clearGalleryBtn"
+            >
+              Изчисти галерията
+            </button>
+          </div>
+          <div class="action-row reset-stickers-confirm-row" id="clear-gallery-confirm-row" hidden>
+            <span class="setting-label" data-i18n="caregiver.clearGalleryConfirm">Сигурни ли сте? Ще изтриете само запазените рисунки (звездите и стикерите остават).</span>
+            <button
+              id="btn-clear-gallery-yes"
+              type="button"
+              class="pill-btn danger-btn"
+              data-i18n="caregiver.clearGalleryYes"
+            >
+              Да, изчисти
+            </button>
+            <button
+              id="btn-clear-gallery-no"
+              type="button"
+              class="pill-btn secondary-btn"
+              data-i18n="common.cancel"
+            >
+              Отказ
+            </button>
+          </div>
+          <p id="clear-gallery-feedback" class="form-feedback" role="status" aria-live="polite"></p>
+        </section>
+
         <!-- Local Module Statistics card (100% offline) -->
         <section class="dash-section dash-section-wide caregiver-stats-section" id="caregiver-stats-section" aria-live="polite">
           <div class="offline-status-header">

@@ -40,6 +40,11 @@ import {
   isScaffoldModuleId,
 } from './scaffolding.js';
 import { playCelebration } from './sfx.js';
+import {
+  saveArtwork as saveArtworkToStore,
+  listArtworks as listArtworksFromStore,
+  deleteArtwork as deleteArtworkFromStore,
+} from './artwork_store.js';
 
 const STORAGE_KEY = 'kidnet_state_v1';
 const SANDBOX_STORAGE_KEY = 'kidnet_sticker_sandbox_v1';
@@ -56,11 +61,6 @@ const STARS_PER_STICKER = 2;
 const MAX_PLACED_STICKERS = 80;
 const VALID_STICKER_ID_SET = new Set(STICKER_IDS);
 const VALID_PAGE_ID_SET = new Set(STICKER_PAGE_IDS);
-
-const GALLERY_DB_NAME = 'kidnet_gallery_v1';
-const GALLERY_DB_VERSION = 1;
-const GALLERY_STORE_NAME = 'drawings';
-const MAX_GALLERY_ITEMS = 24;
 
 let currentState = null;
 const listeners = new Set();
@@ -1343,116 +1343,38 @@ export function applyValidatedBackup(normalizedPayload) {
 /* ---------- IndexedDB Drawings Gallery ---------- */
 
 /**
- * Open (and upgrade if needed) the local IndexedDB database for saved drawings.
- * @returns {Promise<IDBDatabase>}
- */
-function openGalleryDb() {
-  return new Promise((resolve, reject) => {
-    if (typeof indexedDB === 'undefined') {
-      reject(new Error('IndexedDB is unavailable in this browser context.'));
-      return;
-    }
-    const request = indexedDB.open(GALLERY_DB_NAME, GALLERY_DB_VERSION);
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      if (!db.objectStoreNames.contains(GALLERY_STORE_NAME)) {
-        db.createObjectStore(GALLERY_STORE_NAME, { keyPath: 'id' });
-      }
-    };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error || new Error('Failed to open gallery IndexedDB.'));
-  });
-}
-
-/**
- * Validate a persisted drawing record read back from IndexedDB.
- * @param {unknown} item
- * @returns {boolean}
- */
-function isValidDrawingRecord(item) {
-  return (
-    typeof item === 'object' &&
-    item !== null &&
-    typeof item.id === 'string' &&
-    typeof item.createdAt === 'number' &&
-    typeof item.dataUrl === 'string' &&
-    item.dataUrl.startsWith('data:image/png;base64,') &&
-    typeof item.width === 'number' &&
-    typeof item.height === 'number'
-  );
-}
-
-/**
- * Save a PNG drawing data URL to the local IndexedDB gallery, pruning old entries beyond 24.
- * @param {string} dataUrl
+ * Save a drawing data URL or Blob to the unified IndexedDB artwork store
+ * (`kidnet-artworks-v1`), pruning old entries beyond 24 (FIFO).
+ * @param {string | Blob} dataUrl
  * @param {number} width
  * @param {number} height
+ * @param {{ source?: 'sketchpad' | 'coloring', templateId?: string | null }} [meta]
  * @returns {Promise<object>}
  */
-export async function saveDrawing(dataUrl, width, height) {
-  if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/png;base64,')) {
-    throw new Error('Only PNG data URLs can be stored in the gallery.');
-  }
-  const db = await openGalleryDb();
-  const record = {
-    id: `art_${Date.now()}_${generateSaltHex().slice(0, 8)}`,
-    createdAt: Date.now(),
-    dataUrl,
+export async function saveDrawing(dataUrl, width, height, meta = {}) {
+  const result = await saveArtworkToStore({
+    source: meta.source === 'coloring' ? 'coloring' : 'sketchpad',
+    templateId: meta.templateId || null,
+    blobOrDataUrl: dataUrl,
     width,
     height,
-  };
-
-  await new Promise((resolve, reject) => {
-    const tx = db.transaction(GALLERY_STORE_NAME, 'readwrite');
-    tx.objectStore(GALLERY_STORE_NAME).put(record);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error || new Error('Failed to write drawing record.'));
   });
-
-  // Keep the gallery bounded so tablet storage stays clean.
-  const all = await listDrawings();
-  if (all.length > MAX_GALLERY_ITEMS) {
-    const toRemove = all.slice(MAX_GALLERY_ITEMS);
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(GALLERY_STORE_NAME, 'readwrite');
-      const store = tx.objectStore(GALLERY_STORE_NAME);
-      for (const oldItem of toRemove) {
-        store.delete(oldItem.id);
-      }
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error || new Error('Failed to prune old gallery drawings.'));
-    });
+  if (!result.ok) {
+    throw new Error(`Failed to save artwork (${result.reason}).`);
   }
-
-  db.close();
-  return record;
+  return result.artwork;
 }
 
 /**
  * List all valid saved drawings from IndexedDB, newest first.
- * @returns {Promise<Array<{ id: string, createdAt: number, dataUrl: string, width: number, height: number }>>}
+ * @returns {Promise<Array<{ id: string, createdAt: number, dataUrl?: string, blobOrDataUrl: Blob | string, width: number, height: number }>>}
  */
 export async function listDrawings() {
-  const db = await openGalleryDb();
-  try {
-    const items = await new Promise((resolve, reject) => {
-      const tx = db.transaction(GALLERY_STORE_NAME, 'readonly');
-      const request = tx.objectStore(GALLERY_STORE_NAME).getAll();
-      request.onsuccess = () => resolve(Array.isArray(request.result) ? request.result : []);
-      request.onerror = () => reject(request.error || new Error('Failed to read gallery drawings.'));
-    });
-    return items
-      .filter((item) => {
-        const valid = isValidDrawingRecord(item);
-        if (!valid) {
-          console.warn('[KidNet Gallery] Skipping invalid drawing record:', item);
-        }
-        return valid;
-      })
-      .sort((a, b) => b.createdAt - a.createdAt);
-  } finally {
-    db.close();
-  }
+  const items = await listArtworksFromStore();
+  return items.map((item) => ({
+    ...item,
+    dataUrl: typeof item.blobOrDataUrl === 'string' ? item.blobOrDataUrl : '',
+  }));
 }
 
 /**
@@ -1464,15 +1386,5 @@ export async function deleteDrawing(id) {
   if (typeof id !== 'string' || id.length === 0) {
     return;
   }
-  const db = await openGalleryDb();
-  try {
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(GALLERY_STORE_NAME, 'readwrite');
-      tx.objectStore(GALLERY_STORE_NAME).delete(id);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error || new Error('Failed to delete drawing record.'));
-    });
-  } finally {
-    db.close();
-  }
+  await deleteArtworkFromStore(id);
 }
