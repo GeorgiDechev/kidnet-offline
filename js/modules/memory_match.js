@@ -47,11 +47,12 @@ export const MEMORY_THEMES = [
   { id: 'nature_wonders', labelKey: 'play.memory.themes.nature_wonders', icon: '🌈' },
 ];
 
-/** Difficulty tiers: Easy (3×2), Medium (4×3), Hard (4×4). */
+/** Difficulty tiers: Easy (3×2), Medium (4×3), Hard (4×4), Expert (4×5). */
 export const MEMORY_DIFFICULTIES = [
-  { id: 'easy', labelKey: 'play.memory.levels.easy', pairs: 3, cols: 3, rows: 2 },
-  { id: 'medium', labelKey: 'play.memory.levels.medium', pairs: 6, cols: 4, rows: 3 },
-  { id: 'hard', labelKey: 'play.memory.levels.hard', pairs: 8, cols: 4, rows: 4 },
+  { id: 'easy', labelKey: 'play.memory.levels.easy', stars: '⭐', pairs: 3, cols: 3, rows: 2 },
+  { id: 'medium', labelKey: 'play.memory.levels.medium', stars: '⭐⭐', pairs: 6, cols: 4, rows: 3 },
+  { id: 'hard', labelKey: 'play.memory.levels.hard', stars: '⭐⭐', pairs: 8, cols: 4, rows: 4 },
+  { id: 'expert', labelKey: 'play.memory.levels.expert', stars: '⭐⭐⭐', pairs: 10, cols: 5, rows: 4 },
 ];
 
 const PEEK_DURATION_MS = 2000;
@@ -199,6 +200,8 @@ export function createMemoryDeck(themeId = 'all', difficultyId = 'easy', rng = M
   const shuffledPool = fisherYatesShuffle(pool, nextRand);
 
   // Deduplicate defensively by `id` before slicing `tier.pairs` distinct items.
+  // If a narrow theme (e.g. nature_wonders with 8 photos) has fewer items than
+  // `tier.pairs` (10 for 4×5), top up cleanly from the rest of the offline catalog.
   const selected = [];
   const seenIds = new Set();
   for (const item of shuffledPool) {
@@ -206,6 +209,15 @@ export function createMemoryDeck(themeId = 'all', difficultyId = 'easy', rng = M
     seenIds.add(item.id);
     selected.push(item);
     if (selected.length >= tier.pairs) break;
+  }
+  if (selected.length < tier.pairs) {
+    const fallbackPool = fisherYatesShuffle(PHOTO_CARD_CATALOG, nextRand);
+    for (const item of fallbackPool) {
+      if (seenIds.has(item.id)) continue;
+      seenIds.add(item.id);
+      selected.push(item);
+      if (selected.length >= tier.pairs) break;
+    }
   }
 
   const doubled = [];
@@ -445,11 +457,14 @@ export function mountMemoryMatch(container) {
       (tier) => `
         <button
           type="button"
-          class="tier-btn ${tier.id === difficultyId ? 'active' : ''}"
+          class="tier-btn memory-tier-btn ${tier.id === difficultyId ? 'active' : ''}"
           data-mem-tier="${tier.id}"
           aria-pressed="${tier.id === difficultyId ? 'true' : 'false'}"
+          aria-label="${t(tier.labelKey)}"
         >
-          ${t(tier.labelKey)}
+          <span class="tier-stars" aria-hidden="true">${tier.stars}</span>
+          <span class="tier-count" aria-hidden="true">${tier.rows}×${tier.cols}</span>
+          <span class="tier-text-label">${t(tier.labelKey)}</span>
         </button>`,
     ).join('');
 
@@ -517,7 +532,7 @@ export function mountMemoryMatch(container) {
           ${themesHtml}
         </div>
         <div class="game-controls memory-controls">
-          <div class="tool-group">${tiersHtml}</div>
+          <div class="tool-group memory-tier-group" role="group" aria-label="${t('play.memory.chooseDifficulty')}">${tiersHtml}</div>
           <div class="tool-group">
             <span class="timer-chip">${t('play.memory.pairsCounter', { found: matchedPairIds.length, total: deck.totalPairs })}</span>
             <span class="timer-chip">${t('play.moves', { count: moves })}</span>
@@ -537,7 +552,7 @@ export function mountMemoryMatch(container) {
           </div>
         </div>
         ${matchStatusHtml}
-        <div class="memory-board memory-photo-board cols-${deck.cols} ${peeking ? 'is-peeking' : ''}">
+        <div class="memory-board memory-photo-board cols-${deck.cols} rows-${deck.rows} ${peeking ? 'is-peeking' : ''}">
           ${cardsHtml}
         </div>
         ${winHtml}

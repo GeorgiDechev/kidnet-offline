@@ -88,6 +88,7 @@ test('Memory Match: 111-item photo catalog covers all 5 themes with exact card c
     easy: { cards: 6, pairs: 3, cols: 3, rows: 2 },
     medium: { cards: 12, pairs: 6, cols: 4, rows: 3 },
     hard: { cards: 16, pairs: 8, cols: 4, rows: 4 },
+    expert: { cards: 20, pairs: 10, cols: 5, rows: 4 },
   };
 
   for (const theme of MEMORY_THEMES) {
@@ -105,7 +106,7 @@ test('Memory Match: 111-item photo catalog covers all 5 themes with exact card c
       const pairCounts = new Map();
       for (const card of deck.cards) {
         pairCounts.set(card.pairId, (pairCounts.get(card.pairId) || 0) + 1);
-        if (theme.id !== 'all') {
+        if (theme.id !== 'all' && pool.length >= exp.pairs) {
           assert.equal(card.category, theme.id);
         }
         assert.ok(card.photoKey.includes('.'));

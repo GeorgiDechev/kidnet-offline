@@ -47,6 +47,7 @@ import {
   VISUAL_HOME_ACTIVITY_CATALOG,
   detectActiveActivityPreset,
   getActivityPresetHiddenIds,
+  getActivityPresetUiPrefs,
   getVisibleActivityCount,
   sanitizeUiPrefs,
   toggleActivityVisibility,
@@ -211,7 +212,7 @@ export function renderOfflineReadiness() {
   metaEl.textContent = t('caregiver.offlineMeta', {
     cachedCore,
     totalCore,
-    version: status.cacheVersion || 'kidnet-offline-v24',
+    version: status.cacheVersion || 'kidnet-offline-v25',
   });
 
   syncBtn.disabled = isBusy;
@@ -707,8 +708,11 @@ function renderActivityFilterSettings(state) {
     countBadge.textContent = `${visibleCount} / ${TOTAL_ACTIVITIES_COUNT}`;
   }
 
-  const activePreset = detectActiveActivityPreset(uiPrefs.hiddenActivities);
+  const activePreset = detectActiveActivityPreset(uiPrefs.hiddenActivities, uiPrefs.preReaderMode);
   document.getElementById('btn-preset-ages-3-4')?.classList.toggle('active', activePreset === '3-4');
+  document
+    .getElementById('btn-preset-advanced-pre-reader')
+    ?.classList.toggle('active', activePreset === 'advanced-pre-reader');
   document.getElementById('btn-preset-show-all')?.classList.toggle('active', activePreset === 'all');
 
   const gridEl = document.getElementById('dash-activity-visibility-list');
@@ -1158,6 +1162,22 @@ export function initCaregiver() {
       fb.className = 'form-feedback ok';
       fb.textContent = t('caregiver.presetApplied34', {
         visible: TOTAL_ACTIVITIES_COUNT - hiddenIds.length,
+        total: TOTAL_ACTIVITIES_COUNT,
+      });
+    }
+  });
+
+  document.getElementById('btn-preset-advanced-pre-reader')?.addEventListener('click', () => {
+    playSuccess();
+    const presetPrefs = getActivityPresetUiPrefs('advanced-pre-reader');
+    updateSettings({
+      uiPrefs: presetPrefs,
+    });
+    const fb = document.getElementById('activity-filter-feedback');
+    if (fb) {
+      fb.className = 'form-feedback ok';
+      fb.textContent = t('caregiver.presetAppliedAdvancedPreReader', {
+        visible: TOTAL_ACTIVITIES_COUNT - presetPrefs.hiddenActivities.length,
         total: TOTAL_ACTIVITIES_COUNT,
       });
     }

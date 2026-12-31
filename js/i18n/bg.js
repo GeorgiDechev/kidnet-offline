@@ -192,9 +192,11 @@ export default {
     "menuFilterDesc": "Скрийте текстовете за деца, които още не четат, и изберете кои игри да се виждат на началния екран и в дневната мисия.",
     "preReaderToggle": "Режим без текст (за 3–4 г.)",
     "presetAges34": "3–4 год.",
+    "presetAdvancedPreReader": "Напреднал (без текст)",
     "presetShowAll": "Всички (24)",
     "minVisibleError": "Трябва да останат видими поне {min} игри.",
     "presetApplied34": "Приложен е профилът за 3–4 год. ({visible}/{total} видими игри).",
+    "presetAppliedAdvancedPreReader": "Приложен е профилът „Напреднал (без текст)“ ({visible}/{total} видими игри, режим без текст активен).",
     "presetAppliedAll": "Всички {total} игри са видими.",
     "galleryTitle": "Моята галерия (Офлайн рисунки)",
     "galleryDesc": "Запазените рисунки се съхраняват само в IndexedDB на устройството (до 24 броя) и не натоварват JSON резервното копие.",
@@ -2115,6 +2117,7 @@ export default {
       "prompt": "Намери еднаквите снимки!",
       "peekSpoken": "Запомни къде са картинките!",
       "chooseTheme": "Избери тема за мемори",
+      "chooseDifficulty": "Избери трудност за мемори",
       "themes": {
         "all": "Всички",
         "animals": "Животни",
@@ -2125,7 +2128,8 @@ export default {
       "levels": {
         "easy": "Лесно (3×2)",
         "medium": "Средно (4×3)",
-        "hard": "Трудно (4×4)"
+        "hard": "Трудно (4×4)",
+        "expert": "Майстор (4×5)"
       },
       "pairsCounter": "Двойки: {found}/{total}",
       "peekBtn": "Надникни (2 сек)",
@@ -2180,6 +2184,7 @@ export default {
       "peekSpoken": "Виж цялата картинка!",
       "controlsHint": "Плъзни парче на мястото му или го докосни, а после докосни квадратчето!",
       "chooseCategory": "Избери тема за пъзел",
+      "chooseDifficulty": "Избери трудност на пъзела",
       "peekBtn": "Надникни",
       "nextBtn": "Нов пъзел!",
       "starsLabel": "Звезди: {count}",
@@ -2189,7 +2194,9 @@ export default {
       "levels": {
         "easy": "Лесно (2×2)",
         "medium": "Средно (3×2)",
-        "hard": "Трудно (3×3)"
+        "hard": "Трудно (3×3)",
+        "challenge": "Предизвикателство (4×4)",
+        "master": "Майстор (5×5)"
       },
       "categories": {
         "animals": "Животни",
@@ -2203,6 +2210,7 @@ export default {
       "prompt": "Помогни на героя да стигне до целта!",
       "controlsHint": "Плъзни пръстче по пътеката, докосни квадратче или ползвай стрелките!",
       "chooseTheme": "Избери приключение",
+      "chooseDifficulty": "Избери трудност на лабиринта",
       "hintBtn": "Подсказка",
       "hintSpoken": "Следвай светещите стъпки!",
       "newMaze": "Нов лабиринт!",
@@ -2214,7 +2222,9 @@ export default {
       "levels": {
         "easy": "Лесно (5×5)",
         "medium": "Средно (7×7)",
-        "hard": "Трудно (9×9)"
+        "hard": "Трудно (9×9)",
+        "challenge": "Предизвикателство (11×11)",
+        "master": "Майстор (13×13)"
       },
       "themes": {
         "bunny": "Зайче → Морков",
@@ -2334,6 +2344,11 @@ export default {
     "tangram": {
       "prompt": "Сглоби фигурата от цветните форми!",
       "chooseMode": "Избери режим",
+      "chooseDifficulty": "Избери трудност за танграм",
+      "tiers": {
+        "guided": "С подсказки",
+        "shadow": "Само сянка"
+      },
       "modes": {
         "build": "Сглоби фигурата",
         "free": "Свободен конструктор"
@@ -2362,7 +2377,11 @@ export default {
         "pine_tree": "Елха",
         "boat": "Лодка",
         "butterfly": "Пеперуда",
-        "dinosaur": "Динозавър"
+        "dinosaur": "Динозавър",
+        "robot": "Робот",
+        "train": "Влак",
+        "castle": "Замък",
+        "owl": "Бухал"
       }
     },
     "robotCoder": {
@@ -2570,7 +2589,12 @@ export default {
         "whale": "Кит",
         "firetruck": "Пожарна",
         "butterfly": "Пеперуда",
-        "castle": "Замък"
+        "castle": "Замък",
+        "space_adventure": "Космическо приключение",
+        "underwater_reef": "Подводен риф",
+        "dino_valley": "Долината на динозаврите",
+        "medieval_castle": "Средновековен замък",
+        "express_train": "Експресен влак"
       }
     },
     "brushSize": "Четка",

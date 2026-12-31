@@ -46,13 +46,15 @@ function lookupKey(dict, dotKey) {
   return dotKey.split('.').reduce((acc, part) => (acc && typeof acc === 'object' ? acc[part] : undefined), dict);
 }
 
-test('Adventure Mazes: 5x5, 7x7, 9x9 mazes have symmetric walls, 100% BFS solvability, and strict wall blocking', () => {
+test('Adventure Mazes: 5x5, 7x7, 9x9, 11x11, 13x13 mazes have symmetric walls, 100% BFS solvability, and strict wall blocking', () => {
   assert.deepEqual(
     MAZE_LEVELS.map((lvl) => [lvl.rows, lvl.cols]),
     [
       [5, 5],
       [7, 7],
       [9, 9],
+      [11, 11],
+      [13, 13],
     ],
   );
 

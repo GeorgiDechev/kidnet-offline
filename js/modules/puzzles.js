@@ -32,9 +32,11 @@ export const PHOTO_WIDTH = 640;
 export const PHOTO_HEIGHT = 480;
 
 export const PUZZLE_DIFFICULTIES = [
-  { id: 'easy', cols: 2, rows: 2, labelKey: 'play.puzzles.levels.easy' },
-  { id: 'medium', cols: 3, rows: 2, labelKey: 'play.puzzles.levels.medium' },
-  { id: 'hard', cols: 3, rows: 3, labelKey: 'play.puzzles.levels.hard' },
+  { id: 'easy', cols: 2, rows: 2, stars: '⭐', labelKey: 'play.puzzles.levels.easy' },
+  { id: 'medium', cols: 3, rows: 2, stars: '⭐', labelKey: 'play.puzzles.levels.medium' },
+  { id: 'hard', cols: 3, rows: 3, stars: '⭐⭐', labelKey: 'play.puzzles.levels.hard' },
+  { id: 'challenge', cols: 4, rows: 4, stars: '⭐⭐', labelKey: 'play.puzzles.levels.challenge' },
+  { id: 'master', cols: 5, rows: 5, stars: '⭐⭐⭐', labelKey: 'play.puzzles.levels.master' },
 ];
 
 export const PUZZLE_CATEGORIES = [
@@ -162,8 +164,8 @@ function normalizeRng(rng) {
 export function createPuzzleRound(photoKey, cols = 2, rows = 2, rng = Math.random) {
   const safePhotoKey =
     typeof photoKey === 'string' && photoKey.includes('.') ? photoKey : 'animals.lion';
-  const safeCols = Math.max(2, Math.min(4, Math.floor(Number(cols) || 2)));
-  const safeRows = Math.max(2, Math.min(4, Math.floor(Number(rows) || 2)));
+  const safeCols = Math.max(2, Math.min(5, Math.floor(Number(cols) || 2)));
+  const safeRows = Math.max(2, Math.min(5, Math.floor(Number(rows) || 2)));
   const nextRand = normalizeRng(rng);
 
   const pieceW = PHOTO_WIDTH / safeCols;
@@ -492,8 +494,16 @@ export function mountPuzzles(container) {
 
     const diffBtnsHtml = PUZZLE_DIFFICULTIES.map(
       (diff) => `
-        <button type="button" class="tier-btn ${diff.id === difficultyId ? 'active' : ''}" data-puz-diff="${diff.id}">
-          ${t(diff.labelKey)}
+        <button
+          type="button"
+          class="tier-btn puzzle-tier-btn ${diff.id === difficultyId ? 'active' : ''}"
+          data-puz-diff="${diff.id}"
+          aria-pressed="${diff.id === difficultyId ? 'true' : 'false'}"
+          aria-label="${t(diff.labelKey)}"
+        >
+          <span class="tier-stars" aria-hidden="true">${diff.stars}</span>
+          <span class="tier-count" aria-hidden="true">${diff.cols}×${diff.rows}</span>
+          <span class="tier-text-label">${t(diff.labelKey)}</span>
         </button>`,
     ).join('');
 
@@ -553,10 +563,15 @@ export function mountPuzzles(container) {
         </div>`
       : '';
 
+    const isDenseGrid = round.cols >= 4 || round.rows >= 4;
+    const isMasterGrid = round.cols >= 5 || round.rows >= 5;
+
     container.innerHTML = `
       <div class="puzzle-panel">
         <div class="game-controls">
-          ${diffBtnsHtml}
+          <div class="tool-group puzzle-tier-group" role="group" aria-label="${t('play.puzzles.chooseDifficulty')}">
+            ${diffBtnsHtml}
+          </div>
           <span class="timer-chip">${t('play.puzzles.starsLabel', { count: stars })}</span>
           <button type="button" id="btn-puzzle-peek" class="pill-btn accent-btn" ${solved ? 'disabled' : ''}>
             <span aria-hidden="true">👁️</span>
@@ -579,7 +594,7 @@ export function mountPuzzles(container) {
         <div class="puzzle-workspace">
           <div
             id="puzzle-board"
-            class="puzzle-board ${solved ? 'solved' : ''} ${peeking ? 'peeking' : ''}"
+            class="puzzle-board ${solved ? 'solved' : ''} ${peeking ? 'peeking' : ''} ${isDenseGrid ? 'puzzle-grid-dense' : ''} ${isMasterGrid ? 'puzzle-grid-5x5' : ''}"
             style="grid-template-columns:repeat(${round.cols}, minmax(0, 1fr)); grid-template-rows:repeat(${round.rows}, minmax(0, 1fr));"
           >
             <img
@@ -593,8 +608,8 @@ export function mountPuzzles(container) {
 
           ${
             !solved
-              ? `<div class="puzzle-tray-wrap">
-                  <div class="puzzle-tray-grid" id="puzzle-tray">${trayHtml}</div>
+              ? `<div class="puzzle-tray-wrap ${isDenseGrid ? 'puzzle-tray-wrap-dense' : ''}">
+                  <div class="puzzle-tray-grid ${isDenseGrid ? 'puzzle-tray-dense' : ''} ${isMasterGrid ? 'puzzle-tray-5x5' : ''}" id="puzzle-tray">${trayHtml}</div>
                 </div>`
               : ''
           }
@@ -687,7 +702,8 @@ export function mountPuzzles(container) {
           const r = matchSlot.getBoundingClientRect();
           const cx = r.left + r.width / 2;
           const cy = r.top + r.height / 2;
-          const snapRadius = Math.max(r.width, r.height) * 0.68;
+          const snapFactor = round.cols >= 5 ? 0.6 : round.cols >= 4 ? 0.64 : 0.68;
+          const snapRadius = Math.max(r.width, r.height) * snapFactor;
           if (Math.hypot(clientX - cx, clientY - cy) <= snapRadius) {
             return matchSlot;
           }

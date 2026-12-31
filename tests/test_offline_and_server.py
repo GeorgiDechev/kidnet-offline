@@ -360,10 +360,10 @@ class TestOfflineAuditAndServer(unittest.TestCase):
             server.server_close()
             thread.join(timeout=5)
 
-    def test_sw_v24_precache_manifest_matches_disk(self) -> None:
-        """Verify SW v24 precache manifest lists every core asset on disk and keeps Range 206."""
+    def test_sw_v25_precache_manifest_matches_disk(self) -> None:
+        """Verify SW v25 precache manifest lists every core asset on disk and keeps Range 206."""
         sw_text = (REPO_ROOT / "sw.js").read_text(encoding="utf-8")
-        self.assertIn("const CACHE_NAME = 'kidnet-offline-v24';", sw_text)
+        self.assertIn("const CACHE_NAME = 'kidnet-offline-v25';", sw_text)
         self.assertIn("importScripts('./js/core/sw_range.js');", sw_text)
         self.assertIn("buildRangeResponse", sw_text)
 
