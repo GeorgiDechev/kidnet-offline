@@ -31,12 +31,14 @@ export const DEFAULT_UI_PREFS = Object.freeze({
 });
 
 /**
- * Curated "Ages 3–4" quick preset: 12 joyful, visual, pre-reader-friendly
- * activities across all 4 categories (create, play, explore, learn).
+ * Curated "Ages 3–4" quick preset: 13 joyful, visual, pre-reader-friendly
+ * activities across all 4 categories (create, play, explore, learn), including
+ * Connect-the-Dots for immediate home-screen discovery (PR #22).
  */
 export const AGES_3_4_VISIBLE_ACTIVITIES = Object.freeze([
-  // Create & Art (3)
+  // Create & Art (4)
   'tracing',
+  'connect_dots',
   'music_studio',
   'color_lab',
   // Play & Puzzles (4)
@@ -57,7 +59,7 @@ const AGES_3_4_VISIBLE_SET = new Set(AGES_3_4_VISIBLE_ACTIVITIES);
 
 /**
  * Exact complement of `AGES_3_4_VISIBLE_ACTIVITIES` within the 24 canonical
- * activities: 12 advanced reading, phonics, math, trivia, logic, and coding games.
+ * activities: 11 advanced reading, phonics, math, trivia, logic, and coding games.
  */
 export const AGES_3_4_HIDDEN_ACTIVITIES = Object.freeze(
   DAILY_MISSION_ACTIVITY_IDS.filter((id) => !AGES_3_4_VISIBLE_SET.has(id)),
