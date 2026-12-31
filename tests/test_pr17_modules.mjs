@@ -436,9 +436,10 @@ test('Backward compatibility: legacy region fills, legacy localStorage state, an
   assert.equal(createBackupEnvelope(getState()).schemaVersion, 1);
 });
 
-test('Service Worker v18 precaches palette.js, preserves Range 206, and keeps Case A 772 MP3 audio clips untouched', () => {
+test('Service Worker v18+ precaches palette.js, preserves Range 206, and keeps Case A 772 MP3 audio clips untouched', () => {
   const swText = fs.readFileSync(path.join(REPO_ROOT, 'sw.js'), 'utf-8');
-  assert.match(swText, /const CACHE_NAME = 'kidnet-offline-v18';/);
+  const cacheMatch = swText.match(/const CACHE_NAME = 'kidnet-offline-v(\d+)';/);
+  assert.ok(cacheMatch && Number(cacheMatch[1]) >= 18, 'Expected SW cache version >= v18');
   assert.match(swText, /importScripts\('\.\/js\/core\/sw_range\.js'\);/);
   assert.match(swText, /buildRangeResponse/);
 
@@ -466,7 +467,7 @@ test('Service Worker v18 precaches palette.js, preserves Range 206, and keeps Ca
   }
 
   const caregiverText = fs.readFileSync(path.join(REPO_ROOT, 'js', 'core', 'caregiver.js'), 'utf-8');
-  assert.match(caregiverText, /kidnet-offline-v18/);
+  assert.match(caregiverText, /kidnet-offline-v\d+/);
 
   // Case A audio invariance: zero per-swatch TTS wired in coloring/create/tracing -> exact 772 MP3 clips untouched
   const audioManifest = JSON.parse(

@@ -26,7 +26,15 @@
     "bedtimeCardBtn": "Listen",
     "allGamesBtn": "All Games",
     "backToSimpleHomeBtn": "Back to Simple Home",
-    "backToHomeBigBtn": "Back to Home"
+    "backToHomeBigBtn": "Back to Home",
+    "categoryBarLabel": "Activity categories",
+    "categories": {
+      "all": "All",
+      "create": "Create",
+      "play": "Play",
+      "learn": "Learn",
+      "explore": "Explore"
+    }
   },
   "modules": {
     "explore": {
@@ -172,7 +180,15 @@
     "kidHomePinnedResetOk": "Restored the 6 recommended games.",
     "masteryConfident": "Confident",
     "masteryInProgress": "In progress",
-    "masteryNeedsHints": "With hints"
+    "masteryNeedsHints": "With hints",
+    "menuFilterTitle": "Kid Menu & Visible Activities",
+    "menuFilterDesc": "Hide menu text for pre-readers and choose which activities appear on the home screen and in Daily Missions.",
+    "preReaderToggle": "Pre-Reader Mode (Hide Menu Text)",
+    "presetAges34": "Ages 3–4",
+    "presetShowAll": "Show All (24)",
+    "minVisibleError": "At least {min} activities must remain visible.",
+    "presetApplied34": "Applied Ages 3–4 preset ({visible}/{total} visible activities).",
+    "presetAppliedAll": "All {total} activities are now visible."
   },
   "explore": {
     "title": "Space Planetarium",

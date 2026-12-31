@@ -17,6 +17,11 @@ import {
 import { getDailyMissionSummary } from './core/daily_mission.js';
 import { getVisiblePinnedActivities } from './core/kid_home.js';
 import {
+  computeHomeMenuView,
+  getVisualActivityMeta,
+  sanitizeUiPrefs,
+} from './core/ui_prefs.js';
+import {
   attachScreenTimer,
   attachBreakBreathingController,
   computeTimerPhase,
@@ -105,6 +110,7 @@ let warningBannerDismissed = false;
 let missionToastEl = null;
 let missionToastTimer = null;
 let kidHomeShowAllGamesTemp = false;
+let activeHomeCategory = 'all';
 
 /** Render the Kid-Simple Home visual tile screen for pre-reading 3–5-year-olds. */
 function renderKidSimpleHome(state) {
@@ -117,10 +123,12 @@ function renderKidSimpleHome(state) {
     summary.items.find((item) => item.moduleEnabled) ||
     null;
 
+  const uiPrefs = sanitizeUiPrefs(state.uiPrefs);
   const pinnedItems = getVisiblePinnedActivities(
     state.pinnedActivities,
     state.enabledModules,
     state.ageProfile,
+    uiPrefs.hiddenActivities,
   );
 
   const pinnedTilesHtml = pinnedItems
@@ -131,6 +139,7 @@ function renderKidSimpleHome(state) {
           class="kid-tile kid-tile-activity"
           data-kid-route="${item.route}"
           data-kid-subtab="${item.subtab}"
+          aria-label="${t(item.labelKey)}"
           style="--tile-accent:${item.accent};"
         >
           <div class="kid-tile-art">${item.svg}</div>
@@ -139,13 +148,16 @@ function renderKidSimpleHome(state) {
     )
     .join('');
 
-  const bedtimeTileHtml = state.enabledModules.explore
-    ? `
+  const bedtimeHidden = uiPrefs.hiddenActivities.includes('bedtime_stories');
+  const bedtimeTileHtml =
+    state.enabledModules.explore && !bedtimeHidden
+      ? `
       <button
         type="button"
         class="kid-tile kid-tile-bedtime"
         data-kid-route="explore"
         data-kid-subtab="bedtimeStories"
+        aria-label="${t('home.bedtimeCardTitle')}"
       >
         <div class="kid-tile-art" aria-hidden="true">
           <svg viewBox="0 0 96 96" width="84" height="84">
@@ -157,7 +169,7 @@ function renderKidSimpleHome(state) {
         </div>
         <span class="kid-tile-label">${t('home.bedtimeCardTitle')}</span>
       </button>`
-    : '';
+      : '';
 
   const missionTileHtml = `
     <button
@@ -218,18 +230,21 @@ function renderKidSimpleHome(state) {
   });
 }
 
-/** Render the 4 module launch cards respecting caregiver `enabledModules` and `kidSimpleHome`. */
+/** Render the visual-first activity grid & category bar respecting `enabledModules`, `uiPrefs`, and `kidSimpleHome`. */
 function renderHomeCards(state) {
   const grid = document.getElementById('home-cards');
+  const categoryBar = document.getElementById('home-category-bar');
   const kidHomeHost = document.getElementById('kid-simple-home');
   const dailyCard = document.getElementById('daily-mission-card');
   const homeBedtimeBanner = document.getElementById('home-bedtime-banner');
   if (!grid) return;
 
+  const uiPrefs = sanitizeUiPrefs(state.uiPrefs);
   const isSimpleActive = Boolean(state.kidSimpleHome) && (!kidHomeShowAllGamesTemp || Boolean(state.kidHomeLockNav));
 
   if (isSimpleActive) {
     grid.hidden = true;
+    if (categoryBar) categoryBar.hidden = true;
     if (dailyCard) dailyCard.hidden = true;
     if (homeBedtimeBanner) homeBedtimeBanner.hidden = true;
     if (kidHomeHost) {
@@ -246,11 +261,55 @@ function renderHomeCards(state) {
   grid.hidden = false;
   if (dailyCard) dailyCard.hidden = false;
   if (homeBedtimeBanner) {
-    homeBedtimeBanner.hidden = !Boolean(state.enabledModules.explore);
+    const bedtimeHidden = uiPrefs.hiddenActivities.includes('bedtime_stories');
+    homeBedtimeBanner.hidden = !Boolean(state.enabledModules.explore) || bedtimeHidden;
   }
 
-  const keys = Object.keys(MODULE_REGISTRY).filter((key) => Boolean(state.enabledModules[key]));
-  if (keys.length === 0) {
+  const menuView = computeHomeMenuView({
+    hiddenActivities: uiPrefs.hiddenActivities,
+    enabledModules: state.enabledModules,
+    activeCategory: activeHomeCategory,
+  });
+  activeHomeCategory = menuView.resolvedCategory;
+
+  if (categoryBar) {
+    categoryBar.setAttribute('aria-label', t('home.categoryBarLabel'));
+    if (menuView.allVisibleActivities.length === 0) {
+      categoryBar.hidden = true;
+      categoryBar.innerHTML = '';
+    } else {
+      categoryBar.hidden = false;
+      categoryBar.innerHTML = menuView.visibleCategories
+        .map((cat) => {
+          const isSelected = cat.id === activeHomeCategory;
+          const catLabel = t(cat.labelKey);
+          return `
+            <button
+              type="button"
+              class="category-pill ${isSelected ? 'active' : ''}"
+              data-category-filter="${cat.id}"
+              aria-pressed="${isSelected ? 'true' : 'false'}"
+              aria-label="${catLabel}"
+            >
+              <span class="category-pill-icon" aria-hidden="true">${cat.icon}</span>
+              <span class="category-pill-label">${catLabel}</span>
+            </button>`;
+        })
+        .join('');
+
+      categoryBar.querySelectorAll('.category-pill[data-category-filter]').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const nextCat = pill.getAttribute('data-category-filter');
+          if (!nextCat || nextCat === activeHomeCategory) return;
+          playTap();
+          activeHomeCategory = nextCat;
+          renderHomeCards(getState());
+        });
+      });
+    }
+  }
+
+  if (menuView.filteredActivities.length === 0) {
     grid.innerHTML = `<div class="home-empty-state">${t('home.noModules')}</div>`;
     return;
   }
@@ -265,15 +324,25 @@ function renderHomeCards(state) {
 
   grid.innerHTML =
     backToSimpleHtml +
-    keys
-      .map(
-        (key) => `
-        <button type="button" class="module-card" data-module="${key}" role="listitem">
-          <div class="module-card-icon">${MODULE_REGISTRY[key].iconSvg}</div>
-          <h2 class="module-card-title">${t(`modules.${key}.title`)}</h2>
-          <p class="module-card-desc">${t(`modules.${key}.desc`)}</p>
-        </button>`,
-      )
+    menuView.filteredActivities
+      .map((item) => {
+        const label = t(item.labelKey);
+        return `
+        <button
+          type="button"
+          class="activity-card"
+          data-activity-id="${item.id}"
+          data-category="${item.category}"
+          data-route="${item.route}"
+          data-subtab="${item.subtab}"
+          role="listitem"
+          aria-label="${label}"
+          style="--card-accent:${item.accent};"
+        >
+          <div class="activity-card-visual" aria-hidden="true">${item.svg}</div>
+          <span class="activity-card-title">${label}</span>
+        </button>`;
+      })
       .join('');
 
   grid.querySelector('#btn-return-kid-simple')?.addEventListener('click', () => {
@@ -282,10 +351,14 @@ function renderHomeCards(state) {
     renderHomeCards(getState());
   });
 
-  grid.querySelectorAll('.module-card[data-module]').forEach((card) => {
+  grid.querySelectorAll('.activity-card[data-route]').forEach((card) => {
     card.addEventListener('click', () => {
       playTap();
-      navigateTo(card.getAttribute('data-module'));
+      const route = card.getAttribute('data-route');
+      const subtab = card.getAttribute('data-subtab');
+      if (route) {
+        navigateTo(route, { initialSubtab: subtab || undefined });
+      }
     });
   });
 }
@@ -314,21 +387,26 @@ function renderDailyMissionCard(state) {
   card.classList.toggle('is-complete', summary.isComplete);
 
   const chipsHtml = summary.items
-    .map(
-      (item) => `
+    .map((item) => {
+      const visualMeta = getVisualActivityMeta(item.id);
+      const visualArt = visualMeta
+        ? `<span class="daily-mission-chip-art" aria-hidden="true">${visualMeta.svg}</span>`
+        : `<span class="daily-mission-chip-icon" aria-hidden="true">${item.icon}</span>`;
+      return `
         <button
           type="button"
           class="daily-mission-chip ${item.done ? 'is-done' : ''}"
+          data-mission-id="${item.id}"
           data-mission-route="${item.route}"
           data-mission-subtab="${item.subtab}"
           ${!item.moduleEnabled ? 'disabled' : ''}
           aria-label="${t(item.labelKey)}${item.done ? ` (${t('dailyMission.doneLabel')})` : ''}"
         >
-          <span class="daily-mission-chip-icon" aria-hidden="true">${item.icon}</span>
+          ${visualArt}
           <span class="daily-mission-chip-label">${t(item.labelKey)}</span>
-          <span class="daily-mission-chip-status" aria-hidden="true">${item.done ? '✓' : '→'}</span>
-        </button>`,
-    )
+          <span class="daily-mission-chip-status" aria-hidden="true">${item.done ? '✓' : '⭐'}</span>
+        </button>`;
+    })
     .join('');
 
   const statusText = summary.isComplete
@@ -632,6 +710,9 @@ function handleStateUpdate(state) {
     ttsEnabled: state.ttsEnabled,
   });
   setSfxEnabled(Boolean(state.soundEnabled && state.sfxEnabled !== false));
+
+  const uiPrefs = sanitizeUiPrefs(state.uiPrefs);
+  document.body.classList.toggle('pre-reader-mode', Boolean(uiPrefs.preReaderMode));
 
   document.body.classList.toggle(
     'kid-home-locked-nav',

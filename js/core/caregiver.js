@@ -41,6 +41,16 @@ import {
   MIN_PINNED_ACTIVITIES,
   normalizePinnedActivities,
 } from './kid_home.js';
+import {
+  MIN_VISIBLE_ACTIVITIES,
+  TOTAL_ACTIVITIES_COUNT,
+  VISUAL_HOME_ACTIVITY_CATALOG,
+  detectActiveActivityPreset,
+  getActivityPresetHiddenIds,
+  getVisibleActivityCount,
+  sanitizeUiPrefs,
+  toggleActivityVisibility,
+} from './ui_prefs.js';
 import { t, applyTranslations } from './i18n.js';
 import { playPop, playSuccess, playGentleError, stopSpeech } from './audio.js';
 import { playTap } from './sfx.js';
@@ -195,7 +205,7 @@ export function renderOfflineReadiness() {
   metaEl.textContent = t('caregiver.offlineMeta', {
     cachedCore,
     totalCore,
-    version: status.cacheVersion || 'kidnet-offline-v18',
+    version: status.cacheVersion || 'kidnet-offline-v19',
   });
 
   syncBtn.disabled = isBusy;
@@ -520,6 +530,11 @@ function openDashboardModal() {
     backupFeedback.textContent = '';
     backupFeedback.className = 'form-feedback';
   }
+  const activityFilterFeedback = document.getElementById('activity-filter-feedback');
+  if (activityFilterFeedback) {
+    activityFilterFeedback.textContent = '';
+    activityFilterFeedback.className = 'form-feedback';
+  }
   if (modal) {
     modal.hidden = false;
   }
@@ -618,6 +633,7 @@ export function renderDashboard(state) {
     }
   });
 
+  renderActivityFilterSettings(state);
   renderKidHomeSettings(state);
 
   const stickersSummaryEl = document.getElementById('dash-stickers-summary');
@@ -631,6 +647,94 @@ export function renderDashboard(state) {
 
   renderCaregiverStatsCard(state);
   renderOfflineReadiness();
+}
+
+/**
+ * Render the Pre-Reader Mode toggle, quick age presets, visible count badge,
+ * and per-activity visibility checkboxes inside the Caregiver Dashboard (PR #18).
+ * @param {object} state
+ */
+function renderActivityFilterSettings(state) {
+  const uiPrefs = sanitizeUiPrefs(state.uiPrefs);
+
+  const preReaderToggle = document.getElementById('toggle-pre-reader-mode');
+  if (preReaderToggle) {
+    preReaderToggle.checked = Boolean(uiPrefs.preReaderMode);
+  }
+
+  const visibleCount = getVisibleActivityCount(uiPrefs.hiddenActivities);
+  const countBadge = document.getElementById('dash-visible-activities-count');
+  if (countBadge) {
+    countBadge.textContent = `${visibleCount} / ${TOTAL_ACTIVITIES_COUNT}`;
+  }
+
+  const activePreset = detectActiveActivityPreset(uiPrefs.hiddenActivities);
+  document.getElementById('btn-preset-ages-3-4')?.classList.toggle('active', activePreset === '3-4');
+  document.getElementById('btn-preset-show-all')?.classList.toggle('active', activePreset === 'all');
+
+  const gridEl = document.getElementById('dash-activity-visibility-list');
+  if (!gridEl) {
+    return;
+  }
+
+  const hiddenSet = new Set(uiPrefs.hiddenActivities);
+  gridEl.innerHTML = '';
+
+  for (const item of VISUAL_HOME_ACTIVITY_CATALOG) {
+    const isVisible = !hiddenSet.has(item.id);
+    const label = document.createElement('label');
+    label.className = `activity-vis-item${isVisible ? ' is-visible' : ''}`;
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.className = 'activity-vis-input';
+    checkbox.value = item.id;
+    checkbox.checked = isVisible;
+
+    checkbox.addEventListener('change', () => {
+      const fb = document.getElementById('activity-filter-feedback');
+      const currentPrefs = sanitizeUiPrefs(getState().uiPrefs);
+      const res = toggleActivityVisibility(
+        currentPrefs.hiddenActivities,
+        item.id,
+        checkbox.checked,
+      );
+      if (!res.ok) {
+        checkbox.checked = true;
+        playGentleError();
+        if (fb) {
+          fb.className = 'form-feedback err';
+          fb.textContent = t('caregiver.minVisibleError', { min: MIN_VISIBLE_ACTIVITIES });
+        }
+        return;
+      }
+
+      playTap();
+      if (fb) {
+        fb.className = 'form-feedback';
+        fb.textContent = '';
+      }
+      updateSettings({
+        uiPrefs: {
+          hiddenActivities: res.hiddenActivities,
+        },
+      });
+    });
+
+    const iconSpan = document.createElement('span');
+    iconSpan.className = 'activity-vis-icon';
+    iconSpan.setAttribute('aria-hidden', 'true');
+    iconSpan.textContent = item.icon;
+
+    const textSpan = document.createElement('span');
+    textSpan.className = 'activity-vis-label';
+    textSpan.textContent = t(item.labelKey);
+
+    label.appendChild(checkbox);
+    label.appendChild(iconSpan);
+    label.appendChild(textSpan);
+    gridEl.appendChild(label);
+  }
 }
 
 /**
@@ -991,6 +1095,49 @@ export function initCaregiver() {
       playPop();
       updateSettings({ enabledModules: { [modKey]: event.target.checked } });
     });
+  });
+
+  document.getElementById('toggle-pre-reader-mode')?.addEventListener('change', (event) => {
+    playTap();
+    updateSettings({
+      uiPrefs: {
+        preReaderMode: event.target.checked,
+      },
+    });
+  });
+
+  document.getElementById('btn-preset-ages-3-4')?.addEventListener('click', () => {
+    playSuccess();
+    const hiddenIds = getActivityPresetHiddenIds('3-4');
+    updateSettings({
+      uiPrefs: {
+        hiddenActivities: hiddenIds,
+      },
+    });
+    const fb = document.getElementById('activity-filter-feedback');
+    if (fb) {
+      fb.className = 'form-feedback ok';
+      fb.textContent = t('caregiver.presetApplied34', {
+        visible: TOTAL_ACTIVITIES_COUNT - hiddenIds.length,
+        total: TOTAL_ACTIVITIES_COUNT,
+      });
+    }
+  });
+
+  document.getElementById('btn-preset-show-all')?.addEventListener('click', () => {
+    playSuccess();
+    updateSettings({
+      uiPrefs: {
+        hiddenActivities: getActivityPresetHiddenIds('all'),
+      },
+    });
+    const fb = document.getElementById('activity-filter-feedback');
+    if (fb) {
+      fb.className = 'form-feedback ok';
+      fb.textContent = t('caregiver.presetAppliedAll', {
+        total: TOTAL_ACTIVITIES_COUNT,
+      });
+    }
   });
 
   document.getElementById('toggle-kid-simple-home')?.addEventListener('change', (event) => {

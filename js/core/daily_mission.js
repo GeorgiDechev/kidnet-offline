@@ -304,29 +304,84 @@ export function hashDateSeed(text) {
 }
 
 /**
+ * Build a sanitized set of hidden canonical activity IDs while guaranteeing
+ * that at least `DAILY_MISSION_TARGET_COUNT` (3) activities remain eligible.
+ * @param {unknown} hiddenActivities
+ * @returns {Set<string>}
+ */
+function buildSafeHiddenSet(hiddenActivities) {
+  if (!Array.isArray(hiddenActivities) || hiddenActivities.length === 0) {
+    return new Set();
+  }
+  const maxHidden = DAILY_MISSION_ACTIVITY_IDS.length - DAILY_MISSION_TARGET_COUNT;
+  const hiddenSet = new Set();
+  for (const id of hiddenActivities) {
+    if (isValidActivityId(id) && !hiddenSet.has(id)) {
+      hiddenSet.add(id);
+      if (hiddenSet.size >= maxHidden) {
+        break;
+      }
+    }
+  }
+  return hiddenSet;
+}
+
+/**
  * Deterministically select 3 unique valid activity IDs for `dateKey`
  * (1 from Learn/Explore, 1 from Play/Logic, 1 from Create/Music),
- * filtered strictly to activities permitted under `ageProfile`.
+ * filtered strictly to activities permitted under `ageProfile` and
+ * excluding any activity in `hiddenActivities`.
  *
  * @param {string} dateKey Local calendar date (`YYYY-MM-DD`)
  * @param {string} [ageProfile='all'] Caregiver age profile (`'all' | '3-4' | '5-6'`)
+ * @param {readonly string[]} [hiddenActivities=[]] Caregiver-hidden activity IDs
  * @returns {string[]} Tuple of 3 unique activity IDs
  */
-export function getDailyMissionActivities(dateKey, ageProfile = 'all') {
+export function getDailyMissionActivities(dateKey, ageProfile = 'all', hiddenActivities = []) {
   const safeKey = isValidDateKey(dateKey) ? dateKey : '2026-01-01';
   if (!isValidDateKey(dateKey)) {
     console.error('[KidNet DailyMission] Invalid dateKey passed; failing closed to fallback seed:', dateKey);
   }
 
   const normalizedAge = normalizeAgeProfile(ageProfile);
+  const hiddenSet = buildSafeHiddenSet(hiddenActivities);
 
-  return BUCKET_ORDER.map((bucketName, bucketIdx) => {
+  const selected = [];
+  const chosenSet = new Set();
+
+  for (let bucketIdx = 0; bucketIdx < BUCKET_ORDER.length; bucketIdx += 1) {
+    const bucketName = BUCKET_ORDER[bucketIdx];
     const fullPool = ACTIVITIES_BY_BUCKET[bucketName];
-    const filteredPool = filterActivitiesForAge(fullPool, normalizedAge);
-    const pool = filteredPool.length > 0 ? filteredPool : fullPool;
+    const agePool = filterActivitiesForAge(fullPool, normalizedAge);
+    const visibleAgePool = agePool.filter((id) => !hiddenSet.has(id) && !chosenSet.has(id));
+    const visibleFullPool = fullPool.filter((id) => !hiddenSet.has(id) && !chosenSet.has(id));
+
+    let pool = visibleAgePool;
+    if (pool.length === 0) {
+      pool = visibleFullPool;
+    }
+    if (pool.length === 0) {
+      // Bucket is completely hidden by caregiver: draw deterministically from
+      // remaining visible activities across all buckets (preferring age-allowed).
+      const allAgeVisible = filterActivitiesForAge(DAILY_MISSION_ACTIVITY_IDS, normalizedAge).filter(
+        (id) => !hiddenSet.has(id) && !chosenSet.has(id),
+      );
+      pool =
+        allAgeVisible.length > 0
+          ? allAgeVisible
+          : DAILY_MISSION_ACTIVITY_IDS.filter((id) => !hiddenSet.has(id) && !chosenSet.has(id));
+    }
+    if (pool.length === 0) {
+      pool = fullPool;
+    }
+
     const seed = hashDateSeed(`kidnet-daily-v1:${safeKey}:${bucketName}:${bucketIdx}`);
-    return pool[seed % pool.length];
-  });
+    const picked = pool[seed % pool.length];
+    selected.push(picked);
+    chosenSet.add(picked);
+  }
+
+  return selected;
 }
 
 /**
@@ -334,6 +389,7 @@ export function getDailyMissionActivities(dateKey, ageProfile = 'all') {
  * @param {string} dateKey
  * @param {number} [totalMissionsCompleted=0]
  * @param {string} [ageProfile='all']
+ * @param {readonly string[]} [hiddenActivities=[]]
  * @returns {{
  *   dateKey: string,
  *   activityIds: string[],
@@ -342,7 +398,12 @@ export function getDailyMissionActivities(dateKey, ageProfile = 'all') {
  *   totalMissionsCompleted: number
  * }}
  */
-export function createDailyMissionState(dateKey, totalMissionsCompleted = 0, ageProfile = 'all') {
+export function createDailyMissionState(
+  dateKey,
+  totalMissionsCompleted = 0,
+  ageProfile = 'all',
+  hiddenActivities = [],
+) {
   const safeKey = isValidDateKey(dateKey) ? dateKey : '2026-01-01';
   const safeTotal =
     typeof totalMissionsCompleted === 'number' &&
@@ -352,7 +413,7 @@ export function createDailyMissionState(dateKey, totalMissionsCompleted = 0, age
       : 0;
   return {
     dateKey: safeKey,
-    activityIds: getDailyMissionActivities(safeKey, ageProfile),
+    activityIds: getDailyMissionActivities(safeKey, ageProfile, hiddenActivities),
     completedIds: [],
     bonusClaimed: false,
     totalMissionsCompleted: safeTotal,
@@ -362,11 +423,12 @@ export function createDailyMissionState(dateKey, totalMissionsCompleted = 0, age
 /**
  * Strictly validate and sanitize a persisted `dailyMission` object fail-closed,
  * applying calendar day rollover when `todayKey` has advanced and ensuring all
- * activities comply with `ageProfile`.
+ * activities comply with `ageProfile` and `hiddenActivities`.
  *
  * @param {unknown} rawMission
  * @param {string} todayKey
  * @param {string} [ageProfile='all']
+ * @param {readonly string[]} [hiddenActivities=[]]
  * @returns {{
  *   dateKey: string,
  *   activityIds: string[],
@@ -375,13 +437,18 @@ export function createDailyMissionState(dateKey, totalMissionsCompleted = 0, age
  *   totalMissionsCompleted: number
  * }}
  */
-export function sanitizeDailyMissionState(rawMission, todayKey, ageProfile = 'all') {
+export function sanitizeDailyMissionState(
+  rawMission,
+  todayKey,
+  ageProfile = 'all',
+  hiddenActivities = [],
+) {
   if (rawMission === undefined) {
-    return createDailyMissionState(todayKey, 0, ageProfile);
+    return createDailyMissionState(todayKey, 0, ageProfile, hiddenActivities);
   }
   if (typeof rawMission !== 'object' || rawMission === null || Array.isArray(rawMission)) {
     console.error('[KidNet DailyMission] Corrupted dailyMission payload; failing closed to defaults.');
-    return createDailyMissionState(todayKey, 0, ageProfile);
+    return createDailyMissionState(todayKey, 0, ageProfile, hiddenActivities);
   }
 
   const totalMissionsCompleted =
@@ -394,11 +461,11 @@ export function sanitizeDailyMissionState(rawMission, todayKey, ageProfile = 'al
 
   if (!isValidDateKey(rawMission.dateKey) || rawMission.dateKey !== todayKey) {
     // New day (or invalid persisted date): roll over cleanly while preserving lifetime count.
-    return createDailyMissionState(todayKey, totalMissionsCompleted, ageProfile);
+    return createDailyMissionState(todayKey, totalMissionsCompleted, ageProfile, hiddenActivities);
   }
 
   // Recompute deterministic activities for today so tampered lists cannot inject invalid IDs.
-  const deterministicIds = getDailyMissionActivities(todayKey, ageProfile);
+  const deterministicIds = getDailyMissionActivities(todayKey, ageProfile, hiddenActivities);
   const deterministicSet = new Set(deterministicIds);
 
   const completedSet = new Set();
@@ -434,6 +501,7 @@ export function sanitizeDailyMissionState(rawMission, todayKey, ageProfile = 'al
  * @param {string} activityId
  * @param {string} todayKey
  * @param {string} [ageProfile='all']
+ * @param {readonly string[]} [hiddenActivities=[]]
  * @returns {{
  *   state: {
  *     dateKey: string,
@@ -447,8 +515,14 @@ export function sanitizeDailyMissionState(rawMission, todayKey, ageProfile = 'al
  *   bonusAwarded: boolean
  * }}
  */
-export function recordDailyMissionActivity(missionState, activityId, todayKey, ageProfile = 'all') {
-  const current = sanitizeDailyMissionState(missionState, todayKey, ageProfile);
+export function recordDailyMissionActivity(
+  missionState,
+  activityId,
+  todayKey,
+  ageProfile = 'all',
+  hiddenActivities = [],
+) {
+  const current = sanitizeDailyMissionState(missionState, todayKey, ageProfile, hiddenActivities);
   if (
     !isValidActivityId(activityId) ||
     !current.activityIds.includes(activityId) ||

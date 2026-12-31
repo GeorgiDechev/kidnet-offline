@@ -9119,3 +9119,419 @@ body.kid-home-locked-nav .subtab-bar {
     height: 44px;
   }
 }
+
+/* ==========================================================================
+   PR #18: Visual-First Kid Menu, Pre-Reader Mode & Caregiver Activity Filter
+   ========================================================================== */
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Prevent horizontal overflow across landscape & portrait 11.1" tablets */
+html,
+body,
+.main-viewport,
+.view-home {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* Minimal visual header star/progress badge */
+.header-sticker-badge {
+  min-height: 52px;
+  padding: 6px 14px;
+  gap: 8px;
+  margin: 0;
+  border-width: 2.5px;
+  font-size: 0.98rem;
+}
+
+.header-sticker-badge .home-sticker-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Accessible visually-hidden text rules when Pre-Reader Mode is active */
+body.pre-reader-mode .home-hero,
+body.pre-reader-mode .home-bedtime-banner,
+body.pre-reader-mode .home-sticker-label,
+body.pre-reader-mode #app-header .hold-label,
+body.pre-reader-mode #app-header .icon-btn .btn-label,
+body.pre-reader-mode #app-header .header-title,
+body.pre-reader-mode .daily-mission-title,
+body.pre-reader-mode .daily-mission-subtitle,
+body.pre-reader-mode .daily-mission-chip-label,
+body.pre-reader-mode .category-pill-label,
+body.pre-reader-mode .activity-card-title,
+body.pre-reader-mode .kid-tile-label {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Compact visual Daily Mission strip with big activity SVG slots + status badges */
+.daily-mission-card {
+  margin: 0 auto 18px;
+  padding: 14px 18px;
+}
+
+body.pre-reader-mode .daily-mission-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 16px;
+}
+
+body.pre-reader-mode .daily-mission-header {
+  margin-bottom: 0;
+  flex-shrink: 0;
+  gap: 10px;
+}
+
+body.pre-reader-mode .daily-mission-chips {
+  flex: 1;
+  max-width: 560px;
+}
+
+.daily-mission-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 76px;
+  padding: 10px 14px;
+  border-radius: 22px;
+}
+
+body.pre-reader-mode .daily-mission-chip {
+  min-height: 84px;
+  padding: 8px 10px;
+}
+
+.daily-mission-chip-art {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+}
+
+.daily-mission-chip-art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+body.pre-reader-mode .daily-mission-chip-art {
+  width: 66px;
+  height: 66px;
+}
+
+.daily-mission-chip-status {
+  width: 34px;
+  height: 34px;
+  font-size: 1.05rem;
+}
+
+body.pre-reader-mode .daily-mission-chip-status {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 30px;
+  height: 30px;
+  font-size: 0.95rem;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+}
+
+/* Icon-first Category Filter Bar (>= 48px touch targets) */
+.home-category-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 auto 18px;
+  padding: 4px 2px;
+}
+
+.category-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 64px;
+  min-height: 58px;
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  border: 3px solid #cbd5e1;
+  color: #1e293b;
+  font-size: 1.05rem;
+  font-weight: 900;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+body.pre-reader-mode .category-pill {
+  min-width: 72px;
+  min-height: 62px;
+  padding: 8px 16px;
+}
+
+.category-pill:hover {
+  transform: translateY(-2px);
+  border-color: #6366f1;
+}
+
+.category-pill-icon {
+  font-size: 1.85rem;
+  line-height: 1;
+}
+
+.category-pill-label {
+  line-height: 1.1;
+}
+
+.category-pill.active[data-category-filter="all"] {
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  border-color: #3730a3;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.32);
+}
+
+.category-pill.active[data-category-filter="create"] {
+  background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+  border-color: #9d174d;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(219, 39, 119, 0.3);
+}
+
+.category-pill.active[data-category-filter="play"] {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  border-color: #92400e;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(217, 119, 6, 0.3);
+}
+
+.category-pill.active[data-category-filter="learn"] {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border-color: #065f46;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.3);
+}
+
+.category-pill.active[data-category-filter="explore"] {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  border-color: #1e40af;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+}
+
+/* Picture-First Activity Cards Grid (dominant 65-75% illustration, zero descriptions) */
+.home-cards.visual-activity-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+}
+
+.activity-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 196px;
+  padding: 16px 12px;
+  border-radius: 28px;
+  background: var(--card-accent, #ffffff);
+  border: 4px solid #cbd5e1;
+  color: #0f172a;
+  text-align: center;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1);
+}
+
+body.pre-reader-mode .activity-card {
+  min-height: 180px;
+  padding: 14px;
+  gap: 0;
+}
+
+.activity-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.16);
+}
+
+.activity-card[data-category="create"] {
+  background: linear-gradient(155deg, #fdf2f8 0%, #fce7f3 100%);
+  border-color: #f472b6;
+}
+
+.activity-card[data-category="play"] {
+  background: linear-gradient(155deg, #fffbeb 0%, #fef3c7 100%);
+  border-color: #fbbf24;
+}
+
+.activity-card[data-category="learn"] {
+  background: linear-gradient(155deg, #ecfdf5 0%, #d1fae5 100%);
+  border-color: #34d399;
+}
+
+.activity-card[data-category="explore"] {
+  background: linear-gradient(155deg, #eff6ff 0%, #dbeafe 100%);
+  border-color: #60a5fa;
+}
+
+.activity-card-visual {
+  width: 72%;
+  max-width: 142px;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body.pre-reader-mode .activity-card-visual {
+  width: 76%;
+  max-width: 152px;
+}
+
+.activity-card-visual svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.12));
+}
+
+.activity-card-title {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 900;
+  line-height: 1.2;
+  color: #0f172a;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+/* Caregiver Activity Visibility Filter UI */
+.activity-filter-presets {
+  margin-top: 10px;
+  margin-bottom: 12px;
+}
+
+.activity-visibility-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 8px;
+}
+
+.activity-vis-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 2px solid #e2e8f0;
+  background: #f8fafc;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+}
+
+.activity-vis-item.is-visible {
+  border-color: #6366f1;
+  background: #eef2ff;
+  color: #0f172a;
+}
+
+.activity-vis-input {
+  width: 18px;
+  height: 18px;
+  accent-color: #4f46e5;
+  flex-shrink: 0;
+}
+
+.activity-vis-icon {
+  font-size: 1.2rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.activity-vis-label {
+  line-height: 1.2;
+}
+
+/* Responsive Tablet Breakpoints (Portrait 11.1" tablet & narrower phones) */
+@media (max-width: 960px) {
+  .home-cards.visual-activity-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+  }
+
+  body.pre-reader-mode .daily-mission-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  body.pre-reader-mode .daily-mission-header {
+    justify-content: space-between;
+  }
+
+  body.pre-reader-mode .daily-mission-chips {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-cards.visual-activity-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .activity-card {
+    min-height: 162px;
+    padding: 12px 10px;
+    border-radius: 22px;
+  }
+
+  body.pre-reader-mode .activity-card {
+    min-height: 152px;
+  }
+
+  .header-sticker-badge {
+    padding: 6px 10px;
+    font-size: 0.88rem;
+  }
+
+  .category-pill {
+    min-width: 56px;
+    min-height: 52px;
+    padding: 6px 14px;
+  }
+
+  body.pre-reader-mode .category-pill {
+    min-width: 60px;
+    min-height: 54px;
+    padding: 6px 12px;
+  }
+}
