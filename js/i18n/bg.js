@@ -33,7 +33,15 @@ export default {
     "bedtimeCardBtn": "Слушай",
     "allGamesBtn": "Всички игри",
     "backToSimpleHomeBtn": "Към опростения екран",
-    "backToHomeBigBtn": "Назад към Начало"
+    "backToHomeBigBtn": "Назад към Начало",
+    "categoryBarLabel": "Категории игри",
+    "categories": {
+      "all": "Всички",
+      "create": "Ателие",
+      "play": "Игри",
+      "learn": "Открития",
+      "explore": "Космос"
+    }
   },
   "modules": {
     "explore": {
@@ -179,7 +187,15 @@ export default {
     "kidHomePinnedResetOk": "Възстановени са препоръчаните 6 игри.",
     "masteryConfident": "Уверено",
     "masteryInProgress": "В процес",
-    "masteryNeedsHints": "С подсказки"
+    "masteryNeedsHints": "С подсказки",
+    "menuFilterTitle": "Детско меню и видими игри",
+    "menuFilterDesc": "Скрийте текстовете за деца, които още не четат, и изберете кои игри да се виждат на началния екран и в дневната мисия.",
+    "preReaderToggle": "Режим без текст (за 3–4 г.)",
+    "presetAges34": "3–4 год.",
+    "presetShowAll": "Всички (24)",
+    "minVisibleError": "Трябва да останат видими поне {min} игри.",
+    "presetApplied34": "Приложен е профилът за 3–4 год. ({visible}/{total} видими игри).",
+    "presetAppliedAll": "Всички {total} игри са видими."
   },
   "explore": {
     "title": "Планетариум",

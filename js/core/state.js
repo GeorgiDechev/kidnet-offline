@@ -29,6 +29,11 @@ import {
   normalizePinnedActivities,
 } from './kid_home.js';
 import {
+  createDefaultUiPrefs,
+  sanitizeHiddenActivities,
+  sanitizeUiPrefs,
+} from './ui_prefs.js';
+import {
   createDefaultScaffoldingMastery,
   sanitizeScaffoldingMastery,
   updateModuleMastery,
@@ -207,9 +212,10 @@ async function createDefaultState() {
     kidSimpleHome: false,
     kidHomeLockNav: false,
     pinnedActivities: [...DEFAULT_PINNED_ACTIVITIES],
+    uiPrefs: createDefaultUiPrefs(),
     pin: await createPinRecord(DEFAULT_PIN_PLAINTEXT, true),
     rewards: createDefaultRewards(),
-    dailyMission: createDailyMissionState(todayKey, 0, DEFAULT_AGE_PROFILE),
+    dailyMission: createDailyMissionState(todayKey, 0, DEFAULT_AGE_PROFILE, []),
     activityStats: createDefaultActivityStats(),
     scaffoldingMastery: createDefaultScaffoldingMastery(),
   };
@@ -443,6 +449,7 @@ export function getState() {
   for (const [modId, rec] of Object.entries(rawMastery)) {
     clonedMastery[modId] = { ...rec };
   }
+  const safeUiPrefs = sanitizeUiPrefs(currentState.uiPrefs);
   return {
     ...currentState,
     warningShownForSession: Boolean(currentState.warningShownForSession),
@@ -451,6 +458,10 @@ export function getState() {
     kidSimpleHome: Boolean(currentState.kidSimpleHome),
     kidHomeLockNav: Boolean(currentState.kidHomeLockNav),
     pinnedActivities: normalizePinnedActivities(currentState.pinnedActivities),
+    uiPrefs: {
+      preReaderMode: Boolean(safeUiPrefs.preReaderMode),
+      hiddenActivities: [...safeUiPrefs.hiddenActivities],
+    },
     enabledModules: { ...currentState.enabledModules },
     pin: {
       isDefaultPin: currentState.pin.isDefaultPin,
@@ -573,6 +584,7 @@ export async function initState() {
   }
 
   const normalizedPinnedActivities = normalizePinnedActivities(parsed.pinnedActivities);
+  const normalizedUiPrefs = sanitizeUiPrefs(parsed.uiPrefs);
 
   currentState = {
     ...parsed,
@@ -582,8 +594,14 @@ export async function initState() {
     kidSimpleHome: normalizedKidSimpleHome,
     kidHomeLockNav: normalizedKidHomeLockNav,
     pinnedActivities: normalizedPinnedActivities,
+    uiPrefs: normalizedUiPrefs,
     rewards: sanitizeRewards(parsed.rewards),
-    dailyMission: sanitizeDailyMissionState(parsed.dailyMission, todayKey, normalizedAgeProfile),
+    dailyMission: sanitizeDailyMissionState(
+      parsed.dailyMission,
+      todayKey,
+      normalizedAgeProfile,
+      normalizedUiPrefs.hiddenActivities,
+    ),
     activityStats: sanitizeActivityStats(parsed.activityStats),
     scaffoldingMastery: sanitizeScaffoldingMastery(parsed.scaffoldingMastery),
   };
@@ -639,6 +657,7 @@ export function applyActiveTimerDelta(deltaSec, options = {}) {
       currentState.dailyMission,
       todayKey,
       currentState.ageProfile,
+      sanitizeUiPrefs(currentState.uiPrefs).hiddenActivities,
     );
     rolledOver = true;
   }
@@ -794,6 +813,32 @@ export function updateSettings(partial) {
   if (partial.pinnedActivities !== undefined) {
     currentState.pinnedActivities = normalizePinnedActivities(partial.pinnedActivities);
   }
+  if (partial.uiPrefs !== undefined && typeof partial.uiPrefs === 'object' && partial.uiPrefs !== null && !Array.isArray(partial.uiPrefs)) {
+    const prevUi = sanitizeUiPrefs(currentState.uiPrefs);
+    const nextPreReader =
+      typeof partial.uiPrefs.preReaderMode === 'boolean'
+        ? partial.uiPrefs.preReaderMode
+        : prevUi.preReaderMode;
+    const nextHidden =
+      partial.uiPrefs.hiddenActivities !== undefined
+        ? sanitizeHiddenActivities(partial.uiPrefs.hiddenActivities)
+        : prevUi.hiddenActivities;
+    const hiddenChanged =
+      nextHidden.length !== prevUi.hiddenActivities.length ||
+      nextHidden.some((id, idx) => prevUi.hiddenActivities[idx] !== id);
+    currentState.uiPrefs = {
+      preReaderMode: nextPreReader,
+      hiddenActivities: nextHidden,
+    };
+    if (hiddenChanged) {
+      currentState.dailyMission = sanitizeDailyMissionState(
+        currentState.dailyMission,
+        getLocalDateKey(),
+        currentState.ageProfile,
+        nextHidden,
+      );
+    }
+  }
   if (partial.ageProfile !== undefined) {
     if (isValidAgeProfile(partial.ageProfile)) {
       if (currentState.ageProfile !== partial.ageProfile) {
@@ -802,6 +847,7 @@ export function updateSettings(partial) {
           currentState.dailyMission,
           getLocalDateKey(),
           currentState.ageProfile,
+          sanitizeUiPrefs(currentState.uiPrefs).hiddenActivities,
         );
       }
     } else {
@@ -1013,6 +1059,7 @@ export function awardActivityStar(sourceModule, count = 1, options = {}) {
     activityId,
     todayKey,
     currentState.ageProfile,
+    sanitizeUiPrefs(currentState.uiPrefs).hiddenActivities,
   );
   currentState.dailyMission = missionStep.state;
 
@@ -1209,7 +1256,12 @@ export function resetStickerAlbum() {
   const todayKey = getLocalDateKey();
   currentState.rewards = createDefaultRewards();
   currentState.activityStats = createDefaultActivityStats();
-  currentState.dailyMission = createDailyMissionState(todayKey, 0, currentState.ageProfile);
+  currentState.dailyMission = createDailyMissionState(
+    todayKey,
+    0,
+    currentState.ageProfile,
+    sanitizeUiPrefs(currentState.uiPrefs).hiddenActivities,
+  );
   currentState.scaffoldingMastery = createDefaultScaffoldingMastery();
   try {
     localStorage.removeItem(SANDBOX_STORAGE_KEY);
@@ -1245,6 +1297,7 @@ export function applyValidatedBackup(normalizedPayload) {
   const nextKidHomeLockNav =
     typeof settings.kidHomeLockNav === 'boolean' ? settings.kidHomeLockNav : false;
   const nextPinnedActivities = normalizePinnedActivities(settings.pinnedActivities);
+  const nextUiPrefs = sanitizeUiPrefs(settings.uiPrefs);
   const rawMastery =
     activityStats.scaffoldingMastery !== undefined
       ? activityStats.scaffoldingMastery
@@ -1259,10 +1312,16 @@ export function applyValidatedBackup(normalizedPayload) {
     kidSimpleHome: nextKidSimpleHome,
     kidHomeLockNav: nextKidHomeLockNav,
     pinnedActivities: nextPinnedActivities,
+    uiPrefs: nextUiPrefs,
     dailyLimitSec: settings.dailyLimitSec,
     enabledModules: { ...settings.enabledModules },
     rewards: sanitizeRewards(rewards),
-    dailyMission: sanitizeDailyMissionState(dailyMission, todayKey, nextAgeProfile),
+    dailyMission: sanitizeDailyMissionState(
+      dailyMission,
+      todayKey,
+      nextAgeProfile,
+      nextUiPrefs.hiddenActivities,
+    ),
     activityStats: sanitizeActivityStats(activityStats),
     scaffoldingMastery: sanitizeScaffoldingMastery(rawMastery),
   };

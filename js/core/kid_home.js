@@ -418,13 +418,18 @@ export function getVisiblePinnedActivities(
   pinnedActivities,
   enabledModules = null,
   ageProfile = 'all',
+  hiddenActivities = [],
 ) {
   const normalizedIds = normalizePinnedActivities(pinnedActivities);
   const safeAge = normalizeAgeProfile(ageProfile);
+  const hiddenSet = new Set(Array.isArray(hiddenActivities) ? hiddenActivities : []);
   return normalizedIds
     .map((id) => KID_HOME_BY_ID.get(id))
     .filter((meta) => {
       if (!meta) return false;
+      if (hiddenSet.has(meta.id)) {
+        return false;
+      }
       if (enabledModules && typeof enabledModules[meta.route] === 'boolean' && !enabledModules[meta.route]) {
         return false;
       }

@@ -31,6 +31,11 @@ import {
   normalizePinnedActivities,
 } from './kid_home.js';
 import {
+  createDefaultUiPrefs,
+  sanitizeHiddenActivities,
+  sanitizeUiPrefs,
+} from './ui_prefs.js';
+import {
   getMasteryBadgeStatus,
   isScaffoldModuleId,
   sanitizeScaffoldingMastery,
@@ -210,6 +215,7 @@ export function extractBackupPayload(state) {
       kidSimpleHome: Boolean(state?.kidSimpleHome),
       kidHomeLockNav: Boolean(state?.kidHomeLockNav),
       pinnedActivities: normalizePinnedActivities(state?.pinnedActivities),
+      uiPrefs: sanitizeUiPrefs(state?.uiPrefs),
       dailyLimitSec: isBoundedInt(state?.dailyLimitSec, MAX_DAILY_LIMIT_SEC)
         ? state.dailyLimitSec
         : 1800,
@@ -340,6 +346,36 @@ function validateBackupPayload(payload) {
       return { ok: false, reason: 'invalid settings.pinnedActivities' };
     }
     normalizedPinnedActivities = settings.pinnedActivities.slice();
+  }
+  // Backward-compatible optional PR #18 uiPrefs (preReaderMode & hiddenActivities):
+  // legacy backups without uiPrefs default cleanly to { preReaderMode: true, hiddenActivities: [] };
+  // when present, unknown/corrupted activity IDs are ignored and >= 3 visible floor is enforced.
+  let normalizedUiPrefs = createDefaultUiPrefs();
+  const rawUiPrefsSource =
+    settings.uiPrefs !== undefined ? settings.uiPrefs : payload.uiPrefs;
+  if (rawUiPrefsSource !== undefined) {
+    if (!isPlainObject(rawUiPrefsSource)) {
+      return { ok: false, reason: 'invalid settings.uiPrefs' };
+    }
+    if (
+      rawUiPrefsSource.preReaderMode !== undefined &&
+      typeof rawUiPrefsSource.preReaderMode !== 'boolean'
+    ) {
+      return { ok: false, reason: 'invalid settings.uiPrefs.preReaderMode' };
+    }
+    if (
+      rawUiPrefsSource.hiddenActivities !== undefined &&
+      !Array.isArray(rawUiPrefsSource.hiddenActivities)
+    ) {
+      return { ok: false, reason: 'invalid settings.uiPrefs.hiddenActivities' };
+    }
+    normalizedUiPrefs = {
+      preReaderMode:
+        typeof rawUiPrefsSource.preReaderMode === 'boolean'
+          ? rawUiPrefsSource.preReaderMode
+          : true,
+      hiddenActivities: sanitizeHiddenActivities(rawUiPrefsSource.hiddenActivities),
+    };
   }
   if (!isBoundedInt(settings.dailyLimitSec, MAX_DAILY_LIMIT_SEC)) {
     return { ok: false, reason: 'invalid settings.dailyLimitSec' };
@@ -503,6 +539,7 @@ function validateBackupPayload(payload) {
         kidSimpleHome: normalizedKidSimpleHome,
         kidHomeLockNav: normalizedKidHomeLockNav,
         pinnedActivities: normalizedPinnedActivities,
+        uiPrefs: normalizedUiPrefs,
         dailyLimitSec: settings.dailyLimitSec,
         enabledModules,
       },

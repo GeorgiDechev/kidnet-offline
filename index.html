@@ -38,6 +38,21 @@
     </div>
 
     <div class="header-right">
+      <button
+        id="btn-home-stickers"
+        type="button"
+        class="home-sticker-badge header-sticker-badge"
+        aria-label="Албум със стикери"
+      >
+        <span class="home-sticker-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="30" height="30">
+            <path d="M18 3l4.2 8.8 9.6 1.2-7 6.7 1.8 9.5L18 24.6 9.4 29.2l1.8-9.5-7-6.7 9.6-1.2z" fill="#FACC15" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="home-sticker-label" data-i18n="home.stickersBtn">Албум</span>
+        <span id="home-sticker-progress" class="home-sticker-progress">⭐ 0 • 0/36</span>
+      </button>
+
       <div id="timer-chip" class="timer-chip" aria-live="polite" hidden>
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
           <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4" />
@@ -87,22 +102,6 @@
       <div class="home-hero">
         <h1 id="home-greeting" class="home-greeting" data-i18n="home.greeting">Здравей, малък изследователю!</h1>
         <p class="home-subtitle" data-i18n="home.subtitle">Избери какво искаш да правим днес</p>
-        <div class="home-sticker-shortcut-wrap">
-          <button
-            id="btn-home-stickers"
-            type="button"
-            class="home-sticker-badge"
-            aria-label="Албум със стикери"
-          >
-            <span class="home-sticker-icon" aria-hidden="true">
-              <svg viewBox="0 0 36 36" width="32" height="32">
-                <path d="M18 3l4.2 8.8 9.6 1.2-7 6.7 1.8 9.5L18 24.6 9.4 29.2l1.8-9.5-7-6.7 9.6-1.2z" fill="#FACC15" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/>
-              </svg>
-            </span>
-            <span class="home-sticker-label" data-i18n="home.stickersBtn">Албум</span>
-            <span id="home-sticker-progress" class="home-sticker-progress">⭐ 0 • 0/36</span>
-          </button>
-        </div>
       </div>
 
       <!-- Compact colorful Daily Mission (X/3) card -->
@@ -131,8 +130,13 @@
         </button>
       </section>
 
-      <div id="home-cards" class="home-cards" role="list">
-        <!-- Populated dynamically by js/app.js so enabledModules stays in sync -->
+      <!-- Icon-first visual category filter bar (PR #18) -->
+      <nav id="home-category-bar" class="home-category-bar" role="group" aria-label="Категории игри">
+        <!-- Populated dynamically by js/app.js -->
+      </nav>
+
+      <div id="home-cards" class="home-cards visual-activity-grid" role="list">
+        <!-- Populated dynamically by js/app.js so enabledModules and uiPrefs stay in sync -->
       </div>
 
       <!-- Optional simplified Kid-Simple Home view (enabled by caregiver behind PIN) -->
@@ -422,6 +426,31 @@
             <input id="toggle-tts" type="checkbox" class="toggle-input" />
             <span class="toggle-track" aria-hidden="true"></span>
           </label>
+        </section>
+
+        <!-- Visual-First Kid Menu, Pre-Reader Mode & Activity Visibility Filter (PR #18) -->
+        <section class="dash-section dash-section-wide activity-filter-section" id="caregiver-activity-filter-section">
+          <div class="offline-status-header">
+            <h3 class="dash-section-title" data-i18n="caregiver.menuFilterTitle">Детско меню и видими игри</h3>
+            <span id="dash-visible-activities-count" class="stats-last-badge">24 / 24</span>
+          </div>
+          <p class="backup-hint" data-i18n="caregiver.menuFilterDesc">
+            Скрийте текстовете за деца, които още не четат, и изберете кои игри да се виждат на началния екран и в дневната мисия.
+          </p>
+
+          <label class="toggle-row">
+            <span class="setting-label" data-i18n="caregiver.preReaderToggle">Режим без текст (за 3–4 г.)</span>
+            <input id="toggle-pre-reader-mode" type="checkbox" class="toggle-input" />
+            <span class="toggle-track" aria-hidden="true"></span>
+          </label>
+
+          <div class="preset-row activity-filter-presets" role="group" aria-label="Quick presets">
+            <button id="btn-preset-ages-3-4" type="button" class="preset-btn" data-activity-preset="3-4" data-i18n="caregiver.presetAges34">3–4 год.</button>
+            <button id="btn-preset-show-all" type="button" class="preset-btn" data-activity-preset="all" data-i18n="caregiver.presetShowAll">Всички (24)</button>
+          </div>
+
+          <div id="dash-activity-visibility-list" class="activity-visibility-grid" role="group" aria-label="Visible activities"></div>
+          <p id="activity-filter-feedback" class="form-feedback" role="status" aria-live="polite"></p>
         </section>
 
         <!-- Parental Age Profile filter (all / 3-4 / 5-6) -->
