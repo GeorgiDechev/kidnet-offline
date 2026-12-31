@@ -54,6 +54,12 @@ import {
 import { t, applyTranslations } from './i18n.js';
 import { playPop, playSuccess, playGentleError, stopSpeech } from './audio.js';
 import { playTap } from './sfx.js';
+import {
+  MAX_ARTWORKS,
+  countArtworks,
+  clearArtworks,
+  onArtworksChanged,
+} from './artwork_store.js';
 
 const HOLD_DURATION_MS = 3000;
 const RING_CIRCUMFERENCE = 169.65;
@@ -205,7 +211,7 @@ export function renderOfflineReadiness() {
   metaEl.textContent = t('caregiver.offlineMeta', {
     cachedCore,
     totalCore,
-    version: status.cacheVersion || 'kidnet-offline-v21',
+    version: status.cacheVersion || 'kidnet-offline-v22',
   });
 
   syncBtn.disabled = isBusy;
@@ -525,6 +531,15 @@ function openDashboardModal() {
     resetFeedback.textContent = '';
     resetFeedback.className = 'form-feedback';
   }
+  const clearGalleryConfirmRow = document.getElementById('clear-gallery-confirm-row');
+  const clearGalleryInitialRow = document.getElementById('clear-gallery-initial-row');
+  const clearGalleryFeedback = document.getElementById('clear-gallery-feedback');
+  if (clearGalleryConfirmRow) clearGalleryConfirmRow.hidden = true;
+  if (clearGalleryInitialRow) clearGalleryInitialRow.hidden = false;
+  if (clearGalleryFeedback) {
+    clearGalleryFeedback.textContent = '';
+    clearGalleryFeedback.className = 'form-feedback';
+  }
   const backupFeedback = document.getElementById('backup-feedback');
   if (backupFeedback) {
     backupFeedback.textContent = '';
@@ -540,6 +555,7 @@ function openDashboardModal() {
   }
   renderDashboard(getState());
   void refreshOfflineStatus();
+  void refreshCaregiverGalleryCount();
   syncBodyModalClass();
 }
 
@@ -647,6 +663,29 @@ export function renderDashboard(state) {
 
   renderCaregiverStatsCard(state);
   renderOfflineReadiness();
+  void refreshCaregiverGalleryCount();
+}
+
+/**
+ * Refresh the saved offline artwork counter (`X / 24`) inside the Caregiver Dashboard.
+ * Reads directly from IndexedDB (`artwork_store.js`) without touching `localStorage`.
+ * @returns {Promise<number>}
+ */
+export async function refreshCaregiverGalleryCount() {
+  const countEl = document.getElementById('dash-gallery-count');
+  const clearBtn = document.getElementById('btn-clear-gallery');
+  if (!countEl) {
+    return 0;
+  }
+  const count = await countArtworks();
+  countEl.textContent = t('caregiver.galleryCountLabel', {
+    count,
+    max: MAX_ARTWORKS,
+  });
+  if (clearBtn) {
+    clearBtn.disabled = count === 0;
+  }
+  return count;
 }
 
 /**
@@ -1163,6 +1202,51 @@ export function initCaregiver() {
   document.getElementById('btn-sync-offline')?.addEventListener('click', () => {
     playPop();
     void triggerOfflinePrecache();
+  });
+
+  document.getElementById('btn-clear-gallery')?.addEventListener('click', () => {
+    playPop();
+    const initialRow = document.getElementById('clear-gallery-initial-row');
+    const confirmRow = document.getElementById('clear-gallery-confirm-row');
+    const fb = document.getElementById('clear-gallery-feedback');
+    if (initialRow) initialRow.hidden = true;
+    if (confirmRow) confirmRow.hidden = false;
+    if (fb) fb.textContent = '';
+  });
+
+  document.getElementById('btn-clear-gallery-no')?.addEventListener('click', () => {
+    playPop();
+    const initialRow = document.getElementById('clear-gallery-initial-row');
+    const confirmRow = document.getElementById('clear-gallery-confirm-row');
+    if (confirmRow) confirmRow.hidden = true;
+    if (initialRow) initialRow.hidden = false;
+  });
+
+  document.getElementById('btn-clear-gallery-yes')?.addEventListener('click', async () => {
+    const initialRow = document.getElementById('clear-gallery-initial-row');
+    const confirmRow = document.getElementById('clear-gallery-confirm-row');
+    const fb = document.getElementById('clear-gallery-feedback');
+    const res = await clearArtworks();
+    if (confirmRow) confirmRow.hidden = true;
+    if (initialRow) initialRow.hidden = false;
+    await refreshCaregiverGalleryCount();
+    if (res.ok) {
+      playSuccess();
+      if (fb) {
+        fb.className = 'form-feedback ok';
+        fb.textContent = t('caregiver.clearGalleryDone');
+      }
+    } else {
+      playGentleError();
+      if (fb) {
+        fb.className = 'form-feedback err';
+        fb.textContent = t('caregiver.clearGalleryError');
+      }
+    }
+  });
+
+  onArtworksChanged(() => {
+    void refreshCaregiverGalleryCount();
   });
 
   document.getElementById('btn-backup-export')?.addEventListener('click', () => {

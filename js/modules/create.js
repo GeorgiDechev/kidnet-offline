@@ -22,7 +22,17 @@ import {
   speakKey,
   stopSpeech,
 } from '../core/audio.js';
-import { saveDrawing, listDrawings, deleteDrawing, getState } from '../core/state.js';
+import { getState } from '../core/state.js';
+import {
+  MAX_ARTWORKS,
+  saveArtwork,
+  listArtworks,
+  deleteArtwork,
+  encodeCanvasForStorage,
+  resolveArtworkPreviewUrl,
+  revokeArtworkPreviewUrl,
+  onArtworksChanged,
+} from '../core/artwork_store.js';
 import {
   getAllowedSubtabs,
   isSubtabRecommendedForAge,
@@ -288,6 +298,466 @@ const STAMPS = [
   { id: 'heart', labelKey: 'create.stampHeart' },
 ];
 
+/**
+ * Show a brief, non-blocking celebratory sparkle toast inside `hostEl`
+ * after saving an artwork so creative play continues uninterrupted.
+ * @param {HTMLElement | null} hostEl
+ * @param {string} message
+ */
+export function showSparkleSaveToast(hostEl, message) {
+  const target = hostEl || document.body;
+  if (!target || typeof document === 'undefined') {
+    return;
+  }
+  target.querySelectorAll('.artwork-save-toast').forEach((node) => node.remove());
+
+  const toast = document.createElement('div');
+  toast.className = 'artwork-save-toast';
+  toast.setAttribute('role', 'status');
+  toast.setAttribute('aria-live', 'polite');
+
+  const sparkle = document.createElement('span');
+  sparkle.className = 'artwork-save-toast-icon';
+  sparkle.setAttribute('aria-hidden', 'true');
+  sparkle.textContent = '✨💖✨';
+
+  const label = document.createElement('span');
+  label.className = 'artwork-save-toast-text';
+  label.textContent = message;
+
+  toast.appendChild(sparkle);
+  toast.appendChild(label);
+  target.appendChild(toast);
+
+  window.setTimeout(() => {
+    toast.classList.add('is-fading');
+    window.setTimeout(() => {
+      toast.remove();
+    }, 320);
+  }, 1600);
+}
+
+/**
+ * Return the visual badge emoji & localized source label for a saved artwork.
+ * @param {{ source?: string }} artwork
+ * @returns {{ icon: string, label: string, sourceClass: string }}
+ */
+function getArtworkSourceBadge(artwork) {
+  if (artwork && artwork.source === 'coloring') {
+    return {
+      icon: '🖍️',
+      label: t('create.gallerySourceColoring'),
+      sourceClass: 'source-coloring',
+    };
+  }
+  return {
+    icon: '🎨',
+    label: t('create.gallerySourceSketch'),
+    sourceClass: 'source-sketchpad',
+  };
+}
+
+let activeArtworkLightboxCleanup = null;
+let activeGalleryModalCleanup = null;
+
+/**
+ * Close any currently open full-screen artwork lightbox cleanly.
+ */
+export function closeArtworkLightbox() {
+  if (activeArtworkLightboxCleanup) {
+    activeArtworkLightboxCleanup();
+    activeArtworkLightboxCleanup = null;
+  }
+}
+
+/**
+ * Close any currently open "My Gallery" drawer/modal cleanly.
+ */
+export function closeMyGalleryModal() {
+  closeArtworkLightbox();
+  if (activeGalleryModalCleanup) {
+    activeGalleryModalCleanup();
+    activeGalleryModalCleanup = null;
+  }
+}
+
+/**
+ * Open a kid-friendly Full-Screen Lightbox Preview for a saved artwork.
+ * Includes large (`>= 56x56px`) icon-led buttons:
+ * - Re-open on Canvas (shown for Sketchpad works when `onReopenSketch` is provided)
+ * - Kid-Safe 2-Tap Delete (first tap arms confirmation for 4s; second tap deletes)
+ * - Close button (`✕`)
+ *
+ * @param {object} artwork
+ * @param {{
+ *   onReopenSketch?: (artwork: object) => void,
+ *   onDeleted?: (id: string) => void | Promise<void>,
+ * }} [options]
+ * @returns {() => void}
+ */
+export function openArtworkLightbox(artwork, options = {}) {
+  closeArtworkLightbox();
+  if (!artwork || typeof document === 'undefined') {
+    return () => {};
+  }
+
+  const preview = resolveArtworkPreviewUrl(artwork);
+  if (!preview) {
+    playGentleError();
+    return () => {};
+  }
+
+  const badge = getArtworkSourceBadge(artwork);
+  const canReopen =
+    artwork.source === 'sketchpad' && typeof options.onReopenSketch === 'function';
+
+  const overlay = document.createElement('div');
+  overlay.id = 'kidnet-gallery-lightbox';
+  overlay.className = 'artwork-lightbox-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', t('create.galleryPreviewLabel'));
+
+  const card = document.createElement('div');
+  card.className = 'artwork-lightbox-card';
+
+  const header = document.createElement('div');
+  header.className = 'artwork-lightbox-header';
+
+  const sourcePill = document.createElement('span');
+  sourcePill.className = `artwork-source-badge ${badge.sourceClass}`;
+  sourcePill.innerHTML = `<span aria-hidden="true">${badge.icon}</span><span class="artwork-source-label">${badge.label}</span>`;
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.id = 'btn-lightbox-close';
+  closeBtn.className = 'artwork-lightbox-close';
+  closeBtn.setAttribute('aria-label', t('create.galleryClose'));
+  closeBtn.title = t('create.galleryClose');
+  closeBtn.textContent = '✕';
+
+  header.appendChild(sourcePill);
+  header.appendChild(closeBtn);
+
+  const stage = document.createElement('div');
+  stage.className = 'artwork-lightbox-stage';
+
+  const img = document.createElement('img');
+  img.className = 'artwork-lightbox-img';
+  img.src = preview.url;
+  img.alt = badge.label;
+  stage.appendChild(img);
+
+  const actions = document.createElement('div');
+  actions.className = 'artwork-lightbox-actions';
+
+  let deleteArmed = false;
+  let disarmTimerId = null;
+
+  const cleanup = () => {
+    if (disarmTimerId !== null) {
+      window.clearTimeout(disarmTimerId);
+      disarmTimerId = null;
+    }
+    document.removeEventListener('keydown', onKeyDown);
+    overlay.remove();
+    revokeArtworkPreviewUrl(preview);
+    if (activeArtworkLightboxCleanup === cleanup) {
+      activeArtworkLightboxCleanup = null;
+    }
+  };
+
+  const onKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      playPop();
+      cleanup();
+    }
+  };
+
+  if (canReopen) {
+    const reopenBtn = document.createElement('button');
+    reopenBtn.type = 'button';
+    reopenBtn.id = 'btn-lightbox-reopen';
+    reopenBtn.className = 'pill-btn primary-btn artwork-lightbox-action-btn';
+    reopenBtn.setAttribute('aria-label', t('create.galleryReopenCanvas'));
+    reopenBtn.title = t('create.galleryReopenCanvas');
+    reopenBtn.innerHTML = `
+      <svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+        <path d="M5 20.5V23h2.5l11.2-11.2-2.5-2.5L5 20.5z" fill="currentColor"/>
+        <path d="M21.8 8.7a1.75 1.75 0 0 0 0-2.5l-1.5-1.5a1.75 1.75 0 0 0-2.5 0l-1.3 1.3 4 4 1.3-1.3z" fill="currentColor"/>
+      </svg>
+      <span class="artwork-action-label">${t('create.galleryReopenCanvas')}</span>
+    `;
+    reopenBtn.addEventListener('click', () => {
+      cleanup();
+      closeMyGalleryModal();
+      options.onReopenSketch(artwork);
+    });
+    actions.appendChild(reopenBtn);
+  }
+
+  const deleteBtn = document.createElement('button');
+  deleteBtn.type = 'button';
+  deleteBtn.id = 'btn-lightbox-delete';
+  deleteBtn.className = 'pill-btn artwork-delete-btn artwork-lightbox-action-btn';
+  deleteBtn.setAttribute('data-confirm-armed', 'false');
+  deleteBtn.setAttribute('aria-label', t('create.galleryDelete'));
+  deleteBtn.title = t('create.galleryDelete');
+
+  const renderDeleteButtonState = () => {
+    deleteBtn.setAttribute('data-confirm-armed', deleteArmed ? 'true' : 'false');
+    deleteBtn.classList.toggle('is-armed', deleteArmed);
+    if (deleteArmed) {
+      deleteBtn.setAttribute('aria-label', t('create.galleryDeleteArm'));
+      deleteBtn.title = t('create.galleryDeleteArm');
+      deleteBtn.innerHTML = `
+        <svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+          <path d="M6 14.5l5.5 5.5L22 8.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="artwork-action-label">${t('create.galleryDeleteArm')}</span>
+      `;
+    } else {
+      deleteBtn.setAttribute('aria-label', t('create.galleryDelete'));
+      deleteBtn.title = t('create.galleryDelete');
+      deleteBtn.innerHTML = `
+        <svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+          <path d="M6 8h16M10 8V6a1.5 1.5 0 0 1 1.5-1.5h5A1.5 1.5 0 0 1 18 6v2M9 8l1 14a1.5 1.5 0 0 0 1.5 1.4h5A1.5 1.5 0 0 0 18 22l1-14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="artwork-action-label">${t('create.galleryDelete')}</span>
+      `;
+    }
+  };
+  renderDeleteButtonState();
+
+  deleteBtn.addEventListener('click', async () => {
+    if (!deleteArmed) {
+      deleteArmed = true;
+      renderDeleteButtonState();
+      playPop();
+      if (disarmTimerId !== null) {
+        window.clearTimeout(disarmTimerId);
+      }
+      disarmTimerId = window.setTimeout(() => {
+        deleteArmed = false;
+        disarmTimerId = null;
+        renderDeleteButtonState();
+      }, 4000);
+      return;
+    }
+
+    deleteBtn.disabled = true;
+    const res = await deleteArtwork(artwork.id);
+    if (res.ok) {
+      playPop();
+      cleanup();
+      if (typeof options.onDeleted === 'function') {
+        await options.onDeleted(artwork.id);
+      }
+    } else {
+      deleteBtn.disabled = false;
+      deleteArmed = false;
+      renderDeleteButtonState();
+      playGentleError();
+    }
+  });
+  actions.appendChild(deleteBtn);
+
+  closeBtn.addEventListener('click', () => {
+    playPop();
+    cleanup();
+  });
+
+  overlay.addEventListener('click', (event) => {
+    if (event.target === overlay) {
+      playPop();
+      cleanup();
+    }
+  });
+
+  card.appendChild(header);
+  card.appendChild(stage);
+  card.appendChild(actions);
+  overlay.appendChild(card);
+  document.body.appendChild(overlay);
+  document.addEventListener('keydown', onKeyDown);
+
+  activeArtworkLightboxCleanup = cleanup;
+  return cleanup;
+}
+
+/**
+ * Open the visual-first "My Gallery" modal drawer displaying up to 24 saved
+ * artworks (newest first) in a responsive 2–4 column tablet grid.
+ *
+ * @param {{
+ *   onReopenSketch?: (artwork: object) => void,
+ *   onChanged?: () => void | Promise<void>,
+ * }} [options]
+ * @returns {() => void}
+ */
+export function openMyGalleryModal(options = {}) {
+  closeMyGalleryModal();
+  if (typeof document === 'undefined') {
+    return () => {};
+  }
+
+  /** @type {Array<{ url: string, isObjectUrl: boolean }>} */
+  let modalPreviewHandles = [];
+
+  const revokeModalPreviews = () => {
+    for (const handle of modalPreviewHandles) {
+      revokeArtworkPreviewUrl(handle);
+    }
+    modalPreviewHandles = [];
+  };
+
+  const overlay = document.createElement('div');
+  overlay.id = 'kidnet-gallery-modal';
+  overlay.className = 'gallery-modal-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-labelledby', 'gallery-modal-title');
+
+  const card = document.createElement('div');
+  card.className = 'gallery-modal-card';
+
+  const header = document.createElement('div');
+  header.className = 'gallery-modal-header';
+
+  const titleWrap = document.createElement('div');
+  titleWrap.className = 'gallery-modal-title-wrap';
+  titleWrap.innerHTML = `
+    <span class="gallery-modal-icon" aria-hidden="true">🖼️</span>
+    <h2 id="gallery-modal-title" class="gallery-modal-title">${t('create.galleryTitle')}</h2>
+    <span id="gallery-modal-count" class="gallery-count-pill">0 / ${MAX_ARTWORKS}</span>
+  `;
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.id = 'btn-gallery-modal-close';
+  closeBtn.className = 'artwork-lightbox-close';
+  closeBtn.setAttribute('aria-label', t('create.galleryClose'));
+  closeBtn.title = t('create.galleryClose');
+  closeBtn.textContent = '✕';
+
+  header.appendChild(titleWrap);
+  header.appendChild(closeBtn);
+
+  const grid = document.createElement('div');
+  grid.id = 'gallery-modal-grid';
+  grid.className = 'gallery-modal-grid';
+
+  card.appendChild(header);
+  card.appendChild(grid);
+  overlay.appendChild(card);
+  document.body.appendChild(overlay);
+
+  const populateModal = async () => {
+    revokeModalPreviews();
+    const items = await listArtworks();
+    const countEl = card.querySelector('#gallery-modal-count');
+    if (countEl) {
+      countEl.textContent = t('create.galleryCount', {
+        count: items.length,
+        max: MAX_ARTWORKS,
+      });
+    }
+
+    grid.innerHTML = '';
+    if (items.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'gallery-empty-state';
+      empty.innerHTML = `
+        <span class="gallery-empty-icon" aria-hidden="true">🎨✨</span>
+        <p class="gallery-empty-text">${t('create.galleryEmpty')}</p>
+      `;
+      grid.appendChild(empty);
+      return;
+    }
+
+    for (const item of items) {
+      const preview = resolveArtworkPreviewUrl(item);
+      if (!preview) {
+        continue;
+      }
+      modalPreviewHandles.push(preview);
+      const badge = getArtworkSourceBadge(item);
+
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'gallery-thumb-card';
+      tile.setAttribute('data-artwork-id', item.id);
+      tile.setAttribute('data-artwork-source', item.source);
+      tile.setAttribute('aria-label', `${badge.label} — ${t('create.galleryPreviewLabel')}`);
+
+      const img = document.createElement('img');
+      img.className = 'gallery-thumb-img';
+      img.src = preview.url;
+      img.alt = '';
+      img.loading = 'lazy';
+
+      const sourceTag = document.createElement('span');
+      sourceTag.className = `gallery-source-chip ${badge.sourceClass}`;
+      sourceTag.setAttribute('aria-hidden', 'true');
+      sourceTag.textContent = badge.icon;
+
+      tile.appendChild(img);
+      tile.appendChild(sourceTag);
+
+      tile.addEventListener('click', () => {
+        playPop();
+        openArtworkLightbox(item, {
+          onReopenSketch: options.onReopenSketch,
+          onDeleted: async () => {
+            await populateModal();
+            if (typeof options.onChanged === 'function') {
+              await options.onChanged();
+            }
+          },
+        });
+      });
+
+      grid.appendChild(tile);
+    }
+  };
+
+  const cleanup = () => {
+    closeArtworkLightbox();
+    revokeModalPreviews();
+    document.removeEventListener('keydown', onKeyDown);
+    overlay.remove();
+    if (activeGalleryModalCleanup === cleanup) {
+      activeGalleryModalCleanup = null;
+    }
+  };
+
+  const onKeyDown = (event) => {
+    if (event.key === 'Escape' && !activeArtworkLightboxCleanup) {
+      event.preventDefault();
+      playPop();
+      cleanup();
+    }
+  };
+
+  closeBtn.addEventListener('click', () => {
+    playPop();
+    cleanup();
+  });
+
+  overlay.addEventListener('click', (event) => {
+    if (event.target === overlay) {
+      playPop();
+      cleanup();
+    }
+  });
+
+  document.addEventListener('keydown', onKeyDown);
+  activeGalleryModalCleanup = cleanup;
+  void populateModal();
+  return cleanup;
+}
+
 const XYLO_PADS = [
   { note: 'C', color: '#EF4444', height: 290 },
   { note: 'D', color: '#F97316', height: 270 },
@@ -461,71 +931,132 @@ export function mountCreate(container, options = {}) {
     }
   };
 
+  /** @type {Array<{ url: string, isObjectUrl: boolean }>} */
+  let inlinePreviewHandles = [];
+
+  const revokeInlinePreviews = () => {
+    for (const handle of inlinePreviewHandles) {
+      revokeArtworkPreviewUrl(handle);
+    }
+    inlinePreviewHandles = [];
+  };
+
+  /**
+   * Load a saved Sketchpad artwork onto the offscreen 1200x750 buffer canvas,
+   * capturing an Undo snapshot first so the previous drawing is always recoverable.
+   * Switches back to the Free Sketchpad tab automatically if invoked from Coloring.
+   * @param {object} artwork
+   */
+  const reopenArtworkOnSketchCanvas = (artwork) => {
+    if (!artwork) return;
+    const preview = resolveArtworkPreviewUrl(artwork);
+    if (!preview) {
+      playGentleError();
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      pushUndoSnapshot();
+      bufferCtx.fillStyle = '#FFFFFF';
+      bufferCtx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      bufferCtx.drawImage(img, 0, 0, CANVAS_W, CANVAS_H);
+      revokeArtworkPreviewUrl(preview);
+      if (activeTab !== 'sketch') {
+        activeTab = 'sketch';
+        stopSpeech();
+        render();
+      } else {
+        const canvas = container.querySelector('#sketch-canvas');
+        if (canvas) {
+          syncBufferToVisible(canvas.getContext('2d'));
+        }
+        syncUndoButtonState();
+      }
+      playSuccess();
+    };
+    img.onerror = (err) => {
+      revokeArtworkPreviewUrl(preview);
+      console.error('[KidNet Create] Failed to load drawing from gallery:', err);
+      playGentleError();
+    };
+    img.src = preview.url;
+  };
+
   const refreshGallery = async () => {
+    revokeInlinePreviews();
     const grid = container.querySelector('#gallery-grid');
-    if (!grid) return;
+    const badge = container.querySelector('#sketch-gallery-badge');
+    const countPill = container.querySelector('#sketch-gallery-section-count');
     try {
-      const items = await listDrawings();
+      const items = await listArtworks();
+      if (badge) {
+        badge.textContent = String(items.length);
+      }
+      if (countPill) {
+        countPill.textContent = t('create.galleryCount', {
+          count: items.length,
+          max: MAX_ARTWORKS,
+        });
+      }
+      if (!grid) return;
+      grid.innerHTML = '';
       if (items.length === 0) {
         grid.innerHTML = `<p style="color:#64748B; font-weight:700; grid-column:1 / -1;">${t('create.galleryEmpty')}</p>`;
         return;
       }
-      grid.innerHTML = items
-        .map(
-          (item) => `
-            <div class="gallery-item" data-id="${item.id}">
-              <img class="gallery-thumb" src="${item.dataUrl}" alt="" />
-              <div class="gallery-actions">
-                <button type="button" class="gallery-btn" data-action="load" data-id="${item.id}">${t('create.galleryLoad')}</button>
-                <button type="button" class="gallery-btn delete" data-action="delete" data-id="${item.id}">${t('create.galleryDelete')}</button>
-              </div>
-            </div>`,
-        )
-        .join('');
 
-      grid.querySelectorAll('button[data-action="load"]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-id');
-          const found = items.find((i) => i.id === id);
-          if (!found) return;
-          const img = new Image();
-          img.onload = () => {
-            pushUndoSnapshot();
-            bufferCtx.fillStyle = '#FFFFFF';
-            bufferCtx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-            bufferCtx.drawImage(img, 0, 0, CANVAS_W, CANVAS_H);
-            const canvas = container.querySelector('#sketch-canvas');
-            if (canvas) {
-              syncBufferToVisible(canvas.getContext('2d'));
-            }
-            playSuccess();
-          };
-          img.onerror = (err) => {
-            console.error('[KidNet Create] Failed to load drawing from gallery:', err);
-            playGentleError();
-          };
-          img.src = found.dataUrl;
-        });
-      });
+      for (const item of items) {
+        const preview = resolveArtworkPreviewUrl(item);
+        if (!preview) {
+          continue;
+        }
+        inlinePreviewHandles.push(preview);
+        const sourceBadge = getArtworkSourceBadge(item);
 
-      grid.querySelectorAll('button[data-action="delete"]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const id = btn.getAttribute('data-id');
-          try {
-            await deleteDrawing(id);
-            playPop();
-            await refreshGallery();
-          } catch (error) {
-            console.error('[KidNet Create] Failed to delete gallery item:', error);
-            playGentleError();
-          }
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'gallery-thumb-card';
+        tile.setAttribute('data-artwork-id', item.id);
+        tile.setAttribute('data-artwork-source', item.source);
+        tile.setAttribute('aria-label', `${sourceBadge.label} — ${t('create.galleryPreviewLabel')}`);
+
+        const img = document.createElement('img');
+        img.className = 'gallery-thumb-img';
+        img.src = preview.url;
+        img.alt = '';
+        img.loading = 'lazy';
+
+        const sourceChip = document.createElement('span');
+        sourceChip.className = `gallery-source-chip ${sourceBadge.sourceClass}`;
+        sourceChip.setAttribute('aria-hidden', 'true');
+        sourceChip.textContent = sourceBadge.icon;
+
+        tile.appendChild(img);
+        tile.appendChild(sourceChip);
+
+        tile.addEventListener('click', () => {
+          playPop();
+          openArtworkLightbox(item, {
+            onReopenSketch: reopenArtworkOnSketchCanvas,
+            onDeleted: () => refreshGallery(),
+          });
         });
-      });
+
+        grid.appendChild(tile);
+      }
     } catch (error) {
       console.error('[KidNet Create] Failed to list IndexedDB gallery:', error);
-      grid.innerHTML = `<p style="color:#DC2626; font-weight:700; grid-column:1 / -1;">${t('create.saveError')}</p>`;
+      if (grid) {
+        grid.innerHTML = `<p style="color:#DC2626; font-weight:700; grid-column:1 / -1;">${t('create.saveError')}</p>`;
+      }
     }
   };
+
+  const unsubscribeArtworks = onArtworksChanged(() => {
+    if (activeTab === 'sketch') {
+      void refreshGallery();
+    }
+  });
 
   const renderSketch = () => {
     const isSolidSwatchActive =
@@ -634,7 +1165,35 @@ export function mountCreate(container, options = {}) {
             <span>${t('create.undo')}</span>
           </button>
           <button type="button" id="btn-clear" class="studio-action-btn danger-btn">${t('create.clear')}</button>
-          <button type="button" id="btn-save-gallery" class="pill-btn accent-btn">${t('create.saveGallery')}</button>
+          <button
+            type="button"
+            id="btn-save-gallery"
+            class="pill-btn accent-btn studio-save-btn"
+            aria-label="${t('create.saveGallery')}"
+            title="${t('create.saveGallery')}"
+          >
+            <svg class="studio-btn-icon" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+              <rect x="3" y="6.5" width="22" height="16.5" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/>
+              <path d="M9.5 6.5l1.6-2.4h5.8l1.6 2.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M14 19.2s-4.8-2.9-4.8-5.9a2.7 2.7 0 0 1 4.8-1.6 2.7 2.7 0 0 1 4.8 1.6c0 3-4.8 5.9-4.8 5.9z" fill="currentColor"/>
+            </svg>
+            <span class="studio-btn-label">${t('create.saveGallery')}</span>
+          </button>
+          <button
+            type="button"
+            id="btn-open-gallery"
+            class="pill-btn secondary-btn studio-gallery-btn"
+            aria-label="${t('create.galleryOpen')}"
+            title="${t('create.galleryOpen')}"
+          >
+            <svg class="studio-btn-icon" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+              <rect x="3.5" y="4.5" width="21" height="19" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+              <circle cx="10" cy="11" r="2.2" fill="currentColor"/>
+              <path d="M5.5 20.5l5.2-5.4 3.8 3.6 3.2-3.2 4.8 5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="studio-btn-label">${t('create.galleryOpen')}</span>
+            <span id="sketch-gallery-badge" class="gallery-count-pill">0</span>
+          </button>
           <button type="button" id="btn-download-png" class="pill-btn primary-btn">${t('create.downloadPng')}</button>
         </div>
       </div>
@@ -643,7 +1202,10 @@ export function mountCreate(container, options = {}) {
       </div>
       <p id="studio-feedback" class="form-feedback" aria-live="polite" style="text-align:center; margin-top:10px;"></p>
       <section class="gallery-section">
-        <h3 style="margin:0; font-size:1.25rem; font-weight:900;">${t('create.galleryTitle')}</h3>
+        <div class="gallery-section-header">
+          <h3 style="margin:0; font-size:1.25rem; font-weight:900;">${t('create.galleryTitle')}</h3>
+          <span id="sketch-gallery-section-count" class="gallery-count-pill">0 / ${MAX_ARTWORKS}</span>
+        </div>
         <div id="gallery-grid" class="gallery-grid"></div>
       </section>
     `;
@@ -918,10 +1480,27 @@ export function mountCreate(container, options = {}) {
 
     container.querySelector('#btn-save-gallery')?.addEventListener('click', async () => {
       const feedback = container.querySelector('#studio-feedback');
+      const saveBtn = container.querySelector('#btn-save-gallery');
       try {
-        const dataUrl = bufferCanvas.toDataURL('image/png');
-        await saveDrawing(dataUrl, CANVAS_W, CANVAS_H);
+        const encoded = await encodeCanvasForStorage(bufferCanvas);
+        const res = await saveArtwork({
+          source: 'sketchpad',
+          templateId: null,
+          mimeType: encoded.mimeType,
+          blobOrDataUrl: encoded.blobOrDataUrl,
+          width: encoded.width,
+          height: encoded.height,
+        });
+        if (!res.ok) {
+          throw new Error(res.reason || 'save_failed');
+        }
         playSuccess();
+        if (saveBtn) {
+          saveBtn.classList.remove('is-saved-pop');
+          void saveBtn.offsetWidth;
+          saveBtn.classList.add('is-saved-pop');
+        }
+        showSparkleSaveToast(container.querySelector('#create-subview'), t('create.savedNotice'));
         if (feedback) {
           feedback.className = 'form-feedback ok';
           feedback.textContent = t('create.savedNotice');
@@ -933,9 +1512,20 @@ export function mountCreate(container, options = {}) {
         playGentleError();
         if (feedback) {
           feedback.className = 'form-feedback err';
-          feedback.textContent = t('create.saveError');
+          feedback.textContent =
+            error && String(error.message) === 'quota_exceeded'
+              ? t('create.galleryStorageFullError')
+              : t('create.saveError');
         }
       }
+    });
+
+    container.querySelector('#btn-open-gallery')?.addEventListener('click', () => {
+      playPop();
+      openMyGalleryModal({
+        onReopenSketch: reopenArtworkOnSketchCanvas,
+        onChanged: () => refreshGallery(),
+      });
     });
 
     container.querySelector('#btn-download-png')?.addEventListener('click', () => {
@@ -1010,6 +1600,7 @@ export function mountCreate(container, options = {}) {
   };
 
   const render = () => {
+    revokeInlinePreviews();
     detachKeyListener();
     cleanupSub();
     const ageProfile = getAgeProfile();
@@ -1076,7 +1667,20 @@ export function mountCreate(container, options = {}) {
       wireXylophone();
     } else {
       const host = container.querySelector('#create-subview');
-      if (host) unmountSub = mountColoring(host);
+      if (host) {
+        unmountSub = mountColoring(host, {
+          onOpenGallery: () =>
+            openMyGalleryModal({
+              onReopenSketch: reopenArtworkOnSketchCanvas,
+            }),
+          onOpenLightbox: (artwork, onDeleted) =>
+            openArtworkLightbox(artwork, {
+              onReopenSketch: reopenArtworkOnSketchCanvas,
+              onDeleted,
+            }),
+          onShowSaveToast: (targetEl, message) => showSparkleSaveToast(targetEl, message),
+        });
+      }
     }
   };
 
@@ -1090,6 +1694,9 @@ export function mountCreate(container, options = {}) {
   }
 
   return () => {
+    unsubscribeArtworks();
+    closeMyGalleryModal();
+    revokeInlinePreviews();
     detachKeyListener();
     cleanupSub();
     stopSpeech();

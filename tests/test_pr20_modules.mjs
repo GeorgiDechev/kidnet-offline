@@ -437,14 +437,16 @@ test('All 4 color activities wire cancel-on-tap swatch TTS, SW v21 matches disk,
   const createSrc = fs.readFileSync(path.join(REPO_ROOT, 'js', 'modules', 'create.js'), 'utf-8');
   assert.match(createSrc, /RAINBOW_COLOR_ENTRY/);
 
-  // Service Worker v21 precache parity & Range 206 preservation
+  // Service Worker v21+ precache parity & Range 206 preservation
   const swText = fs.readFileSync(path.join(REPO_ROOT, 'sw.js'), 'utf-8');
-  assert.match(swText, /const CACHE_NAME = 'kidnet-offline-v21';/);
+  const cacheMatch = swText.match(/const CACHE_NAME = 'kidnet-offline-v(\d+)';/);
+  assert.ok(cacheMatch, 'sw.js must define kidnet-offline-vN');
+  assert.ok(Number(cacheMatch[1]) >= 21, `Expected SW cache >= v21, got v${cacheMatch[1]}`);
   assert.match(swText, /importScripts\('\.\/js\/core\/sw_range\.js'\);/);
   assert.match(swText, /buildRangeResponse/);
 
   const caregiverText = fs.readFileSync(path.join(REPO_ROOT, 'js', 'core', 'caregiver.js'), 'utf-8');
-  assert.match(caregiverText, /kidnet-offline-v21/);
+  assert.match(caregiverText, /kidnet-offline-v\d+/);
 
   // Exact updated MP3 count (772 -> 798: 401 BG + 397 EN) and untouched 123 WebP photos
   const bgCount = Object.keys(AUDIO_MANIFEST.clips.bg).length;

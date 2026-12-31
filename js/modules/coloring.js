@@ -17,7 +17,15 @@ import {
   speakKey,
   stopSpeech,
 } from '../core/audio.js';
-import { saveDrawing, listDrawings, deleteDrawing } from '../core/state.js';
+import {
+  MAX_ARTWORKS,
+  saveArtwork,
+  listArtworks,
+  encodeCanvasForStorage,
+  resolveArtworkPreviewUrl,
+  revokeArtworkPreviewUrl,
+  onArtworksChanged,
+} from '../core/artwork_store.js';
 import {
   SHARED_COLOR_PALETTE,
   SHARED_PALETTE_HEXES,
@@ -249,12 +257,12 @@ export function validateColoringTemplates(templates = COLORING_TEMPLATES) {
 }
 
 /**
- * Serialize a live coloring SVG element onto a crisp 1200x840 PNG data URL
- * entirely offline via `data:image/svg+xml` + offscreen Canvas2D.
+ * Rasterize a live coloring SVG element onto an offscreen 1200x840 Canvas2D
+ * entirely offline via `data:image/svg+xml`.
  * @param {SVGSVGElement} svgEl
- * @returns {Promise<string>}
+ * @returns {Promise<HTMLCanvasElement>}
  */
-function exportSvgToPngDataUrl(svgEl) {
+function rasterizeSvgToCanvas(svgEl) {
   return new Promise((resolve, reject) => {
     try {
       const clone = svgEl.cloneNode(true);
@@ -284,7 +292,7 @@ function exportSvgToPngDataUrl(svgEl) {
           ctx.fillStyle = '#FFFFFF';
           ctx.fillRect(0, 0, EXPORT_W, EXPORT_H);
           ctx.drawImage(img, 0, 0, EXPORT_W, EXPORT_H);
-          resolve(canvas.toDataURL('image/png'));
+          resolve(canvas);
         } catch (error) {
           reject(error);
         }
@@ -300,11 +308,27 @@ function exportSvgToPngDataUrl(svgEl) {
 }
 
 /**
+ * Serialize a live coloring SVG element onto a crisp 1200x840 PNG data URL
+ * entirely offline via `data:image/svg+xml` + offscreen Canvas2D.
+ * @param {SVGSVGElement} svgEl
+ * @returns {Promise<string>}
+ */
+async function exportSvgToPngDataUrl(svgEl) {
+  const canvas = await rasterizeSvgToCanvas(svgEl);
+  return canvas.toDataURL('image/png');
+}
+
+/**
  * Mount the Tap-to-Color Coloring Book into `container`.
  * @param {HTMLElement} container
+ * @param {{
+ *   onOpenGallery?: () => void,
+ *   onOpenLightbox?: (artwork: object, onDeleted?: () => void | Promise<void>) => void,
+ *   onShowSaveToast?: (hostEl: HTMLElement | null, message: string) => void
+ * }} [options]
  * @returns {() => void} Cleanup callback invoked on unmount or tab switch.
  */
-export function mountColoring(container) {
+export function mountColoring(container, options = {}) {
   let activeTemplateId = COLORING_TEMPLATES[0].id;
   let selectedColor = resolveSafePaletteHex(COLORING_PALETTE[0], {
     fallbackHex: COLORING_PALETTE[0],
@@ -338,45 +362,94 @@ export function mountColoring(container) {
     });
   };
 
+  /** @type {Array<{ url: string, isObjectUrl: boolean }>} */
+  let previewHandles = [];
+
+  const revokePreviews = () => {
+    for (const handle of previewHandles) {
+      revokeArtworkPreviewUrl(handle);
+    }
+    previewHandles = [];
+  };
+
   const refreshGallery = async () => {
+    revokePreviews();
     const grid = container.querySelector('#coloring-gallery-grid');
-    if (!grid) return;
+    const badge = container.querySelector('#coloring-gallery-badge');
+    const sectionCount = container.querySelector('#coloring-gallery-section-count');
     try {
-      const items = await listDrawings();
+      const items = await listArtworks();
+      if (badge) {
+        badge.textContent = String(items.length);
+      }
+      if (sectionCount) {
+        sectionCount.textContent = t('create.galleryCount', {
+          count: items.length,
+          max: MAX_ARTWORKS,
+        });
+      }
+      if (!grid) return;
+      grid.innerHTML = '';
       if (items.length === 0) {
         grid.innerHTML = `<p style="color:#64748B; font-weight:700; grid-column:1 / -1;">${t('create.galleryEmpty')}</p>`;
         return;
       }
-      grid.innerHTML = items
-        .map(
-          (item) => `
-            <div class="gallery-item" data-id="${item.id}">
-              <img class="gallery-thumb" src="${item.dataUrl}" alt="" />
-              <div class="gallery-actions">
-                <button type="button" class="gallery-btn delete" data-action="delete" data-id="${item.id}">${t('create.galleryDelete')}</button>
-              </div>
-            </div>`,
-        )
-        .join('');
 
-      grid.querySelectorAll('button[data-action="delete"]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const id = btn.getAttribute('data-id');
-          try {
-            await deleteDrawing(id);
-            playPop();
-            await refreshGallery();
-          } catch (error) {
-            console.error('[KidNet Coloring] Failed to delete gallery item:', error);
-            playGentleError();
+      for (const item of items) {
+        const preview = resolveArtworkPreviewUrl(item);
+        if (!preview) {
+          continue;
+        }
+        previewHandles.push(preview);
+        const isColoring = item.source === 'coloring';
+        const badgeIcon = isColoring ? '🖍️' : '🎨';
+        const badgeLabel = isColoring
+          ? t('create.gallerySourceColoring')
+          : t('create.gallerySourceSketch');
+
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'gallery-thumb-card';
+        tile.setAttribute('data-artwork-id', item.id);
+        tile.setAttribute('data-artwork-source', item.source);
+        tile.setAttribute('aria-label', `${badgeLabel} — ${t('create.galleryPreviewLabel')}`);
+
+        const img = document.createElement('img');
+        img.className = 'gallery-thumb-img';
+        img.src = preview.url;
+        img.alt = '';
+        img.loading = 'lazy';
+
+        const sourceChip = document.createElement('span');
+        sourceChip.className = `gallery-source-chip ${isColoring ? 'source-coloring' : 'source-sketchpad'}`;
+        sourceChip.setAttribute('aria-hidden', 'true');
+        sourceChip.textContent = badgeIcon;
+
+        tile.appendChild(img);
+        tile.appendChild(sourceChip);
+
+        tile.addEventListener('click', () => {
+          playPop();
+          if (typeof options.onOpenLightbox === 'function') {
+            options.onOpenLightbox(item, () => refreshGallery());
+          } else if (typeof options.onOpenGallery === 'function') {
+            options.onOpenGallery();
           }
         });
-      });
+
+        grid.appendChild(tile);
+      }
     } catch (error) {
       console.error('[KidNet Coloring] Failed to list IndexedDB gallery:', error);
-      grid.innerHTML = `<p style="color:#DC2626; font-weight:700; grid-column:1 / -1;">${t('create.saveError')}</p>`;
+      if (grid) {
+        grid.innerHTML = `<p style="color:#DC2626; font-weight:700; grid-column:1 / -1;">${t('create.saveError')}</p>`;
+      }
     }
   };
+
+  const unsubscribeArtworks = onArtworksChanged(() => {
+    void refreshGallery();
+  });
 
   const render = () => {
     const template =
@@ -408,14 +481,45 @@ export function mountColoring(container) {
         <div class="tool-group">
           <button type="button" id="btn-color-undo" class="studio-action-btn">${t('create.undo')}</button>
           <button type="button" id="btn-color-reset" class="studio-action-btn danger-btn">${t('create.coloring.reset')}</button>
-          <button type="button" id="btn-color-save" class="pill-btn accent-btn">${t('create.saveGallery')}</button>
+          <button
+            type="button"
+            id="btn-color-save"
+            class="pill-btn accent-btn studio-save-btn"
+            aria-label="${t('create.saveGallery')}"
+            title="${t('create.saveGallery')}"
+          >
+            <svg class="studio-btn-icon" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+              <rect x="3" y="6.5" width="22" height="16.5" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/>
+              <path d="M9.5 6.5l1.6-2.4h5.8l1.6 2.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M14 19.2s-4.8-2.9-4.8-5.9a2.7 2.7 0 0 1 4.8-1.6 2.7 2.7 0 0 1 4.8 1.6c0 3-4.8 5.9-4.8 5.9z" fill="currentColor"/>
+            </svg>
+            <span class="studio-btn-label">${t('create.saveGallery')}</span>
+          </button>
+          <button
+            type="button"
+            id="btn-color-open-gallery"
+            class="pill-btn secondary-btn studio-gallery-btn"
+            aria-label="${t('create.galleryOpen')}"
+            title="${t('create.galleryOpen')}"
+          >
+            <svg class="studio-btn-icon" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+              <rect x="3.5" y="4.5" width="21" height="19" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+              <circle cx="10" cy="11" r="2.2" fill="currentColor"/>
+              <path d="M5.5 20.5l5.2-5.4 3.8 3.6 3.2-3.2 4.8 5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="studio-btn-label">${t('create.galleryOpen')}</span>
+            <span id="coloring-gallery-badge" class="gallery-count-pill">0</span>
+          </button>
           <button type="button" id="btn-color-download" class="pill-btn primary-btn">${t('create.downloadPng')}</button>
         </div>
       </div>
       <div class="coloring-stage">${template.svg}</div>
       <p id="coloring-feedback" class="form-feedback" aria-live="polite" style="text-align:center; margin-top:10px;"></p>
       <section class="gallery-section">
-        <h3 style="margin:0; font-size:1.25rem; font-weight:900;">${t('create.galleryTitle')}</h3>
+        <div class="gallery-section-header">
+          <h3 style="margin:0; font-size:1.25rem; font-weight:900;">${t('create.galleryTitle')}</h3>
+          <span id="coloring-gallery-section-count" class="gallery-count-pill">0 / ${MAX_ARTWORKS}</span>
+        </div>
         <div id="coloring-gallery-grid" class="gallery-grid"></div>
       </section>
     `;
@@ -495,11 +599,31 @@ export function mountColoring(container) {
     container.querySelector('#btn-color-save')?.addEventListener('click', async () => {
       const liveSvg = container.querySelector('.coloring-svg');
       const feedback = container.querySelector('#coloring-feedback');
+      const saveBtn = container.querySelector('#btn-color-save');
       if (!liveSvg) return;
       try {
-        const dataUrl = await exportSvgToPngDataUrl(liveSvg);
-        await saveDrawing(dataUrl, EXPORT_W, EXPORT_H);
+        const canvas = await rasterizeSvgToCanvas(liveSvg);
+        const encoded = await encodeCanvasForStorage(canvas);
+        const res = await saveArtwork({
+          source: 'coloring',
+          templateId: activeTemplateId,
+          mimeType: encoded.mimeType,
+          blobOrDataUrl: encoded.blobOrDataUrl,
+          width: encoded.width,
+          height: encoded.height,
+        });
+        if (!res.ok) {
+          throw new Error(res.reason || 'save_failed');
+        }
         playSuccess();
+        if (saveBtn) {
+          saveBtn.classList.remove('is-saved-pop');
+          void saveBtn.offsetWidth;
+          saveBtn.classList.add('is-saved-pop');
+        }
+        if (typeof options.onShowSaveToast === 'function') {
+          options.onShowSaveToast(container, t('create.savedNotice'));
+        }
         if (feedback) {
           feedback.className = 'form-feedback ok';
           feedback.textContent = t('create.savedNotice');
@@ -511,8 +635,21 @@ export function mountColoring(container) {
         playGentleError();
         if (feedback) {
           feedback.className = 'form-feedback err';
-          feedback.textContent = t('create.saveError');
+          feedback.textContent =
+            error && String(error.message) === 'quota_exceeded'
+              ? t('create.galleryStorageFullError')
+              : t('create.saveError');
         }
+      }
+    });
+
+    container.querySelector('#btn-color-open-gallery')?.addEventListener('click', () => {
+      playPop();
+      if (typeof options.onOpenGallery === 'function') {
+        options.onOpenGallery();
+      } else {
+        const gallerySection = container.querySelector('.gallery-section');
+        gallerySection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     });
 
@@ -541,6 +678,8 @@ export function mountColoring(container) {
   void speakKey('create.coloring.prompt', t('create.coloring.prompt'), getLang());
 
   return () => {
+    unsubscribeArtworks();
+    revokePreviews();
     stopSpeech();
   };
 }

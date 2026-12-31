@@ -188,7 +188,15 @@
     "presetShowAll": "Всички (24)",
     "minVisibleError": "Трябва да останат видими поне {min} игри.",
     "presetApplied34": "Приложен е профилът за 3–4 год. ({visible}/{total} видими игри).",
-    "presetAppliedAll": "Всички {total} игри са видими."
+    "presetAppliedAll": "Всички {total} игри са видими.",
+    "galleryTitle": "Моята галерия (Офлайн рисунки)",
+    "galleryDesc": "Запазените рисунки се съхраняват само в IndexedDB на устройството (до 24 броя) и не натоварват JSON резервното копие.",
+    "galleryCountLabel": "{count} / {max} рисунки",
+    "clearGalleryBtn": "Изчисти галерията",
+    "clearGalleryConfirm": "Сигурни ли сте? Ще изтриете само запазените рисунки (звездите и стикерите остават).",
+    "clearGalleryYes": "Да, изчисти",
+    "clearGalleryDone": "Галерията е изчистена.",
+    "clearGalleryError": "Не успяхме да изчистим галерията."
   },
   "explore": {
     "title": "Планетариум",
@@ -2524,6 +2532,16 @@
     "galleryEmpty": "Все още няма запазени рисунки.",
     "galleryLoad": "Отвори",
     "galleryDelete": "Изтрий",
+    "galleryOpen": "Моята галерия",
+    "galleryCount": "{count} / {max}",
+    "gallerySourceSketch": "Рисунка",
+    "gallerySourceColoring": "Оцветяване",
+    "galleryReopenCanvas": "Отвори на листа",
+    "galleryDeleteArm": "Натисни пак за изтриване",
+    "galleryDeletedNotice": "Рисунката е изтрита.",
+    "galleryClose": "Затвори",
+    "galleryPreviewLabel": "Преглед на рисунка",
+    "galleryStorageFullError": "Няма достатъчно място на устройството.",
     "xyloHint": "Докосни цветните плочки или плъзни пръстче за музика!",
     "musicStudio": {
       "prompt": "Свири на ксилофон или пиано, или повтори мелодията!",
