@@ -168,6 +168,7 @@ class TestOfflineAuditAndServer(unittest.TestCase):
                 ("sw.js", "text/javascript"),
                 ("js/app.js", "text/javascript"),
                 ("js/core/media.js", "text/javascript"),
+                ("js/core/palette.js", "text/javascript"),
                 ("js/core/age_filter.js", "text/javascript"),
                 ("js/core/kid_home.js", "text/javascript"),
                 ("js/core/scaffolding.js", "text/javascript"),
@@ -350,17 +351,17 @@ class TestOfflineAuditAndServer(unittest.TestCase):
             server.server_close()
             thread.join(timeout=5)
 
-    def test_sw_v17_precache_manifest_matches_disk(self) -> None:
-        """Verify SW v17 precache manifest lists every core asset on disk and keeps Range 206."""
+    def test_sw_v18_precache_manifest_matches_disk(self) -> None:
+        """Verify SW v18 precache manifest lists every core asset on disk and keeps Range 206."""
         sw_text = (REPO_ROOT / "sw.js").read_text(encoding="utf-8")
-        self.assertIn("const CACHE_NAME = 'kidnet-offline-v17';", sw_text)
+        self.assertIn("const CACHE_NAME = 'kidnet-offline-v18';", sw_text)
         self.assertIn("importScripts('./js/core/sw_range.js');", sw_text)
         self.assertIn("buildRangeResponse", sw_text)
 
         match = re.search(r"const PRECACHE_ASSETS = \[(.*?)\];", sw_text, re.DOTALL)
         self.assertIsNotNone(match, "Could not locate PRECACHE_ASSETS in sw.js")
         entries = re.findall(r"'([^']+)'", match.group(1))
-        self.assertGreaterEqual(len(entries), 59)
+        self.assertGreaterEqual(len(entries), 60)
 
         for rel in entries:
             self.assertTrue(rel.startswith("./"), f"SW asset must be subpath-safe: {rel}")

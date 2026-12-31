@@ -17,23 +17,96 @@ import {
   stopSpeech,
 } from '../core/audio.js';
 import { saveDrawing, listDrawings, deleteDrawing } from '../core/state.js';
+import {
+  SHARED_COLOR_PALETTE,
+  SHARED_PALETTE_HEXES,
+  resolveSafePaletteHex,
+  sanitizeSavedFillHex,
+  renderPaletteSwatchesHtml,
+  syncPaletteSwatchSelection,
+} from '../core/palette.js';
 
 const MAX_UNDO_FILLS = 20;
 const EXPORT_W = 1200;
 const EXPORT_H = 840;
 
-export const COLORING_PALETTE = [
-  '#EF4444', // red
-  '#F97316', // orange
-  '#FACC15', // yellow
-  '#22C55E', // green
-  '#06B6D4', // cyan
-  '#3B82F6', // blue
-  '#8B5CF6', // purple
-  '#EC4899', // pink
-  '#92400E', // brown
-  '#FFFFFF', // white / erase fill
-];
+export const COLORING_PALETTE = SHARED_PALETTE_HEXES;
+
+/**
+ * Sanitize a persisted or legacy region-fill map so valid `#RRGGBB` fills
+ * (including `#FFFFFF` and legacy palette colors) survive intact while
+ * malformed values fail closed to `#FFFFFF`.
+ * @param {unknown} rawFills
+ * @returns {Record<string, string>}
+ */
+export function sanitizeRegionFills(rawFills) {
+  const clean = {};
+  if (!rawFills || typeof rawFills !== 'object' || Array.isArray(rawFills)) {
+    return clean;
+  }
+  for (const [regionId, rawHex] of Object.entries(rawFills)) {
+    if (typeof regionId === 'string' && regionId.trim().length > 0) {
+      clean[regionId] = sanitizeSavedFillHex(rawHex, '#FFFFFF');
+    }
+  }
+  return clean;
+}
+
+/**
+ * Apply a region color fill (including `#FFFFFF` white) with case-insensitive
+ * no-op detection and bounded undo history.
+ * @param {Record<string, string>} fills
+ * @param {Array<{ regionId: string, prevColor: string }>} undoStack
+ * @param {string} regionId
+ * @param {unknown} nextColorHex
+ * @param {number} [maxUndo=MAX_UNDO_FILLS]
+ * @returns {{ changed: boolean, fill: string, prevColor: string }}
+ */
+export function applyRegionFill(
+  fills,
+  undoStack,
+  regionId,
+  nextColorHex,
+  maxUndo = MAX_UNDO_FILLS,
+) {
+  const safeNext = resolveSafePaletteHex(nextColorHex, {
+    fallbackHex: COLORING_PALETTE[0],
+  });
+  if (!fills || typeof fills !== 'object' || typeof regionId !== 'string' || !regionId.trim()) {
+    return { changed: false, fill: safeNext, prevColor: '#FFFFFF' };
+  }
+  const prevColor = sanitizeSavedFillHex(fills[regionId], '#FFFFFF');
+  if (prevColor === safeNext) {
+    return { changed: false, fill: prevColor, prevColor };
+  }
+  if (Array.isArray(undoStack)) {
+    undoStack.push({ regionId, prevColor });
+    if (undoStack.length > maxUndo) {
+      undoStack.shift();
+    }
+  }
+  fills[regionId] = safeNext;
+  return { changed: true, fill: safeNext, prevColor };
+}
+
+/**
+ * Pop and restore the most recent region fill operation from `undoStack`.
+ * @param {Record<string, string>} fills
+ * @param {Array<{ regionId: string, prevColor: string }>} undoStack
+ * @returns {{ undone: boolean, regionId: string | null, fill: string | null }}
+ */
+export function undoRegionFill(fills, undoStack) {
+  if (!fills || typeof fills !== 'object' || !Array.isArray(undoStack) || undoStack.length === 0) {
+    return { undone: false, regionId: null, fill: null };
+  }
+  const last = undoStack.pop();
+  if (!last || typeof last.regionId !== 'string' || !last.regionId.trim()) {
+    return { undone: false, regionId: null, fill: null };
+  }
+  const restored = sanitizeSavedFillHex(last.prevColor, '#FFFFFF');
+  fills[last.regionId] = restored;
+  return { undone: true, regionId: last.regionId, fill: restored };
+}
 
 /**
  * 6 multi-region inline SVG line-art templates (`viewBox="0 0 600 420"`).
@@ -231,7 +304,9 @@ function exportSvgToPngDataUrl(svgEl) {
  */
 export function mountColoring(container) {
   let activeTemplateId = COLORING_TEMPLATES[0].id;
-  let selectedColor = COLORING_PALETTE[0];
+  let selectedColor = resolveSafePaletteHex(COLORING_PALETTE[0], {
+    fallbackHex: COLORING_PALETTE[0],
+  });
   /** Per-template fill maps so switching pictures preserves coloring progress. */
   const fillsByTemplate = new Map();
   /** Per-template undo stacks (up to 20 fill operations). */
@@ -257,7 +332,7 @@ export function mountColoring(container) {
     const fills = getFills(activeTemplateId);
     svgEl.querySelectorAll('[data-region]').forEach((node) => {
       const regionId = node.getAttribute('data-region');
-      node.setAttribute('fill', fills[regionId] || '#FFFFFF');
+      node.setAttribute('fill', sanitizeSavedFillHex(fills[regionId], '#FFFFFF'));
     });
   };
 
@@ -317,22 +392,17 @@ export function mountColoring(container) {
         </button>`,
     ).join('');
 
-    const paletteHtml = COLORING_PALETTE.map(
-      (hex) => `
-        <button
-          type="button"
-          class="color-swatch ${selectedColor === hex ? 'active' : ''} ${hex === '#FFFFFF' ? 'swatch-white' : ''}"
-          data-fill-color="${hex}"
-          style="background:${hex};"
-          aria-label="${hex}"
-        ></button>`,
-    ).join('');
+    const paletteHtml = renderPaletteSwatchesHtml(SHARED_COLOR_PALETTE, {
+      selectedHex: selectedColor,
+      dataAttr: 'data-fill-color',
+      lang: getLang(),
+    });
 
     container.innerHTML = `
       <p class="activity-hint" style="margin-top:0;">${t('create.coloring.prompt')}</p>
       <div class="coloring-tpl-bar">${templatesHtml}</div>
       <div class="studio-toolbar">
-        <div class="tool-group">${paletteHtml}</div>
+        <div class="palette-grid" role="group" aria-label="${t('create.connectDots.colorPalette')}">${paletteHtml}</div>
         <div class="tool-group">
           <button type="button" id="btn-color-undo" class="studio-action-btn">${t('create.undo')}</button>
           <button type="button" id="btn-color-reset" class="studio-action-btn danger-btn">${t('create.coloring.reset')}</button>
@@ -363,10 +433,10 @@ export function mountColoring(container) {
     container.querySelectorAll('.color-swatch[data-fill-color]').forEach((btn) => {
       btn.addEventListener('click', () => {
         playPop();
-        selectedColor = btn.getAttribute('data-fill-color') || COLORING_PALETTE[0];
-        container.querySelectorAll('.color-swatch[data-fill-color]').forEach((swatch) => {
-          swatch.classList.toggle('active', swatch.getAttribute('data-fill-color') === selectedColor);
+        selectedColor = resolveSafePaletteHex(btn.getAttribute('data-fill-color'), {
+          fallbackHex: COLORING_PALETTE[0],
         });
+        syncPaletteSwatchSelection(container, 'data-fill-color', selectedColor, true);
       });
     });
 
@@ -380,30 +450,29 @@ export function mountColoring(container) {
         if (!regionId) return;
 
         const fills = getFills(activeTemplateId);
-        const prevColor = fills[regionId] || '#FFFFFF';
-        if (prevColor === selectedColor) {
+        const undoStack = getUndoStack(activeTemplateId);
+        const fillResult = applyRegionFill(
+          fills,
+          undoStack,
+          regionId,
+          selectedColor,
+          MAX_UNDO_FILLS,
+        );
+        if (!fillResult.changed) {
           playPop();
           return;
         }
 
-        const undoStack = getUndoStack(activeTemplateId);
-        undoStack.push({ regionId, prevColor });
-        if (undoStack.length > MAX_UNDO_FILLS) {
-          undoStack.shift();
-        }
-
-        fills[regionId] = selectedColor;
-        target.setAttribute('fill', selectedColor);
+        target.setAttribute('fill', fillResult.fill);
         playPop();
       });
     }
 
     container.querySelector('#btn-color-undo')?.addEventListener('click', () => {
       const undoStack = getUndoStack(activeTemplateId);
-      if (undoStack.length === 0) return;
-      const last = undoStack.pop();
       const fills = getFills(activeTemplateId);
-      fills[last.regionId] = last.prevColor;
+      const undone = undoRegionFill(fills, undoStack);
+      if (!undone.undone) return;
       applySavedFillsToDom();
       playPop();
     });
