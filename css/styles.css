@@ -10264,3 +10264,112 @@ body.pre-reader-mode .dots-thumb-svg {
   width: 44px;
   height: 33px;
 }
+
+/* ---------- PR 23: Tracing Studio Precision Tiers, Ghost Guide & Challenge Shapes ---------- */
+
+.tracing-top-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.tracing-pack-group,
+.tracing-tier-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tracing-pack-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+}
+
+.tracing-tier-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  min-height: 48px;
+  padding: 8px 14px;
+  font-weight: 900;
+}
+
+.tracing-tier-stars {
+  font-size: 1.12rem;
+  line-height: 1;
+  letter-spacing: 1px;
+}
+
+.tracing-item-pill--visual {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 6px 12px;
+}
+
+.tracing-thumb-svg {
+  width: 38px;
+  height: 28px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.tracing-ghost-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #ede9fe;
+  border: 2px solid #c4b5fd;
+  color: #5b21b6;
+  font-size: 0.85rem;
+  font-weight: 900;
+}
+
+.tracing-hint--nudge {
+  color: #b45309;
+  font-weight: 800;
+}
+
+.tracing-canvas-wrap--ghost {
+  border-color: #a78bfa;
+}
+
+.tracing-canvas-wrap--nudge {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22), var(--shadow-md);
+}
+
+/* Pre-Reader Mode: emphasize SVG thumbnails & star badges while keeping aria-labels accessible */
+body.pre-reader-mode .tracing-pill-label,
+body.pre-reader-mode .tracing-ghost-badge-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+body.pre-reader-mode .tracing-item-pill--visual {
+  padding: 8px 10px;
+}
+
+body.pre-reader-mode .tracing-thumb-svg {
+  width: 44px;
+  height: 33px;
+}
